@@ -1,0 +1,9 @@
+fixture_id,league,kickoff,home_team,away_team,bookmaker,home_odds,draw_odds,away_odds
+mci-mun-sample,Premier League,2026-09-12T14:00:00Z,Manchester City,Manchester United,NorthBet,1.61,4.60,5.30
+mci-mun-sample,Premier League,2026-09-12T14:00:00Z,Manchester City,Manchester United,CityOdds,1.65,4.45,5.15
+mci-mun-sample,Premier League,2026-09-12T14:00:00Z,Manchester City,Manchester United,ExchangeView,1.68,4.70,5.40
+mci-mun-sample,Premier League,2026-09-12T14:00:00Z,Manchester City,Manchester United,NordicBook,1.63,4.55,5.25
+eve-whu-sample,Premier League,2026-09-12T16:30:00Z,Everton,West Ham,NorthBet,2.40,3.35,3.05
+eve-whu-sample,Premier League,2026-09-12T16:30:00Z,Everton,West Ham,CityOdds,2.45,3.30,3.00
+eve-whu-sample,Premier League,2026-09-12T16:30:00Z,Everton,West Ham,ExchangeView,2.50,3.45,3.10
+eve-whu-sample,Premier League,2026-09-12T16:30:00Z,Everton,West Ham,NordicBook,2.42,3.40,3.08
