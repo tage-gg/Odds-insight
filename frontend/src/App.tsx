@@ -7,7 +7,6 @@ import {
     resetDemo,
     runPaperBot,
     saveMatchResult,
-    uploadCsv,
 } from './api';
 import type {
     Fixture,
@@ -1179,33 +1178,6 @@ export default function App() {
         );
     }, [fixtures]);
 
-    const upload = async (file?: File) => {
-        if (!file) {
-            return;
-        }
-
-        setBusy(true);
-
-        try {
-            const result =
-                await uploadCsv(file);
-
-            await load();
-
-            setStatus(
-                `Imported ${result.odds_rows_imported} odds rows`
-            );
-        } catch (error) {
-            setStatus(
-                error instanceof Error
-                    ? error.message
-                    : 'Import failed'
-            );
-        } finally {
-            setBusy(false);
-        }
-    };
-
     const reset = async () => {
         setBusy(true);
 
@@ -1396,24 +1368,6 @@ export default function App() {
             </header>
 
             <section className="controls">
-                <label className="upload">
-                    <input
-                        type="file"
-                        accept=".csv"
-                        disabled={busy}
-                        onChange={(event) =>
-                            upload(
-                                event.target
-                                    .files?.[0]
-                            )
-                        }
-                    />
-
-                    <span>
-                        Import bookmaker CSV
-                    </span>
-                </label>
-
                 <label className="slider">
                     <span>Minimum edge</span>
 
