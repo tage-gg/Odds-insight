@@ -1,8 +1,0 @@
-{
-    "python-envs.defaultEnvManager": "ms-python.python:system",
-    "python-envs.pythonProjects": [],
-    "python.defaultInterpreterPath": "/Users/tagepedersen/Desktop/premier-league-odds-analyser/backend/.venv/bin/python",
-    "python.analysis.extraPaths": [
-        "/Users/tagepedersen/Desktop/premier-league-odds-analyser/backend/.venv/lib/python3.13/site-packages"
-    ]
-}
