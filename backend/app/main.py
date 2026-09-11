@@ -1,6 +1,11 @@
 from contextlib import asynccontextmanager
+import os
+import secrets
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Header, HTTPException, UploadFile
+from pydantic import BaseModel, Field
+
+from .target_quotes import TargetQuote, store_quotes
 from fastapi.middleware.cors import CORSMiddleware
 
 from .database import initialize_database
@@ -8,7 +13,9 @@ from .models import (
     CsvImportResult,
     FixtureAnalysis,
     RefreshResult,
+    RecommendationFeed,
 )
+from .recommendations import get_recommendations
 from .service import (
     ensure_demo_data,
     get_all_analyses,
@@ -94,3 +101,37 @@ async def import_csv(file: UploadFile = File(...)):
 def reset_demo():
     replace_with_demo_data()
     return {"status": "ok"}
+
+
+@app.get("/api/recommendations", response_model=RecommendationFeed)
+def recommendations():
+    return get_recommendations()
+
+
+class QuoteImport(BaseModel):
+    quotes: list[TargetQuote] = Field(min_length=1, max_length=500)
+
+
+@app.post("/api/import/target-quotes")
+def import_target_quotes(request: QuoteImport, x_import_token: str = Header(default="")):
+    expected = os.getenv("TARGET_QUOTES_IMPORT_TOKEN", "")
+    if not expected:
+        raise HTTPException(503, "Set TARGET_QUOTES_IMPORT_TOKEN in backend/.env to enable adapters")
+    if not secrets.compare_digest(x_import_token, expected):
+        raise HTTPException(401, "Invalid adapter token")
+    try:
+        count = store_quotes(request.quotes)
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from error
+    return {"imported": count}
+
+
+@app.post("/api/recommendations/{recommendation_id}/prepare")
+def prepare_recommendation(recommendation_id: str):
+    # Re-evaluate current stored prices. This endpoint has no placement side effect.
+    feed = get_recommendations()
+    pick = next((item for item in feed.recommendations if item.id == recommendation_id), None)
+    if pick is None:
+        raise HTTPException(409, "Selection changed or expired. Refresh the shortlist and review again.")
+    return {"recommendation": pick, "checked_at": feed.checked_at,
+            "placement_mode": "bookmaker_confirmation", "bet_placed": False}

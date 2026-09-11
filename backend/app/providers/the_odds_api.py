@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from typing import Any
 
 import httpx
@@ -61,6 +62,8 @@ async def fetch_football_odds() -> list[dict[str, Any]]:
         "markets": markets,
         "oddsFormat": "decimal",
         "dateFormat": "iso",
+        "includeLinks": "true",
+        "includeSids": "true",
     }
 
     events: list[dict[str, Any]] = []
@@ -179,6 +182,22 @@ def _extract_total_prices(
     return over_odds, under_odds
 
 
+def _quote_updated_at(bookmaker, markets):
+    timestamps = []
+    for market in markets:
+        if market is None:
+            continue
+        value = market.get("last_update") or bookmaker.get("last_update")
+        try:
+            timestamp = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+            if timestamp.tzinfo is None:
+                return None
+            timestamps.append(timestamp.astimezone(timezone.utc))
+        except (TypeError, ValueError):
+            return None
+    return min(timestamps).isoformat() if timestamps else None
+
+
 def convert_odds_api_to_rows(
     events: list[dict[str, Any]],
 ) -> list[tuple]:
@@ -241,6 +260,9 @@ def convert_odds_api_to_rows(
                     else None,
                     over_odds,
                     under_odds,
+                    _quote_updated_at(bookmaker, [
+                        h2h_market, totals_market if over_odds and under_odds else None,
+                    ]),
                 )
             )
 

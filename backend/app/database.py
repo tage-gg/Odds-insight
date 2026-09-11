@@ -1,5 +1,5 @@
 import sqlite3
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 
 from .config import DATA_DIR, DATABASE_PATH
 
@@ -26,7 +26,7 @@ def _add_column_if_missing(
 def initialize_database():
     DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-    with sqlite3.connect(DATABASE_PATH) as connection:
+    with closing(sqlite3.connect(DATABASE_PATH)) as connection, connection:
         connection.executescript(
             """
             CREATE TABLE IF NOT EXISTS fixtures (
@@ -52,12 +52,26 @@ def initialize_database():
                 FOREIGN KEY(fixture_id) REFERENCES fixtures(fixture_id)
             );
 
+            CREATE TABLE IF NOT EXISTS target_quotes (
+                id TEXT PRIMARY KEY,
+                fixture_id TEXT NOT NULL,
+                bookmaker_id TEXT NOT NULL,
+                source TEXT NOT NULL,
+                payload TEXT NOT NULL
+            );
+
             -- Remove storage for the retired simulation feature.
             DROP TABLE IF EXISTS paper_bets;
             DROP TABLE IF EXISTS paper_bankroll;
             DROP TABLE IF EXISTS match_results;
             """
         )
+
+        _add_column_if_missing(
+            connection, "odds", "source", "TEXT NOT NULL DEFAULT 'unknown'"
+        )
+
+        _add_column_if_missing(connection, "odds", "quote_updated_at", "TEXT")
 
         # Oppgraderer en eksisterende database som ble laget
         # før over/under-feltene ble lagt til.

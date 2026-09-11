@@ -1,66 +1,28 @@
-export type Outcome = {
-    outcome: 'home' | 'draw' | 'away';
-    consensus_probability: number;
-    fair_odds: number;
-    best_odds: number;
-    best_bookmaker: string;
-    edge: number;
-    is_best_price: boolean;
-    anomaly: boolean;
-    anomaly_reason: string | null;
-};
-
-export type TotalOutcome = {
-    outcome: 'over' | 'under';
-    line: number;
-    consensus_probability: number;
-    fair_odds: number;
-    best_odds: number;
-    best_bookmaker: string;
-    edge: number;
-    likely: boolean;
-    assessment: string;
-    anomaly: boolean;
-    anomaly_reason: string | null;
-};
-
-export type BookmakerOdds = {
-    bookmaker: string;
-
-    home_odds: number;
-    draw_odds: number;
-    away_odds: number;
-
-    overround: number;
-
-    normalized_home_probability: number;
-    normalized_draw_probability: number;
-    normalized_away_probability: number;
-
-    total_line: number | null;
-    over_odds: number | null;
-    under_odds: number | null;
-    totals_overround: number | null;
-    normalized_over_probability: number | null;
-    normalized_under_probability: number | null;
-};
-
-export type Fixture = {
+export type Recommendation = {
+    id: string;
     fixture_id: string;
     league: string;
     kickoff: string;
     home_team: string;
     away_team: string;
+    market: string;
+    selection: string;
+    bookmaker: string;
+    bookmaker_id: string;
+    bookmaker_url: string;
+    link_type: 'provider_link' | 'homepage';
+    quote_source: string;
+    quote_observed_at: string;
+    fetched_at: string;
+    expires_at: string;
+};
 
-    bookmaker_count: number;
-    totals_bookmaker_count: number;
-
-    confidence: number;
-    totals_confidence: number | null;
-
-    market_expected_goals: number | null;
-
-    outcomes: Outcome[];
-    totals: TotalOutcome[];
-    bookmakers: BookmakerOdds[];
+export type RecommendationFeed = {
+    checked_at: string;
+    last_fetched_at: string | null;
+    fixtures_checked: number;
+    needs_refresh: boolean;
+    recommendations: Recommendation[];
+    placement_mode: 'bookmaker_confirmation';
+    bookmakers: { id: string; name: string; url: string; fresh_quotes: number; feed_available: boolean; status: string }[];
 };

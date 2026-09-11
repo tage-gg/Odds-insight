@@ -1,801 +1,170 @@
-import { useEffect, useMemo, useState } from 'react';
-import {
-    getFixtures,
-    refreshRealOdds,
-    resetDemo,
-} from './api';
-import type {
-    Fixture,
-    Outcome,
-    TotalOutcome,
-} from './types';
+import { useEffect, useRef, useState } from 'react';
+import { getRecommendations, refreshRealOdds, prepareRecommendation } from './api';
+import type { Recommendation, RecommendationFeed } from './types';
 
-const pct = (value: number) =>
-    `${(value * 100).toFixed(1)}%`;
+const dateTime = (value: string) => new Date(value).toLocaleString([], {
+    weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+});
 
-const dec = (value: number) =>
-    value.toFixed(2);
-
-const outcomeName = (
-    fixture: Fixture,
-    outcome: Outcome
-) => {
-    if (outcome.outcome === 'home') {
-        return fixture.home_team;
-    }
-
-    if (outcome.outcome === 'away') {
-        return fixture.away_team;
-    }
-
-    return 'Draw';
-};
-
-const totalName = (outcome: TotalOutcome) => {
-    const direction =
-        outcome.outcome === 'over'
-            ? 'Over'
-            : 'Under';
-
-    return `${direction} ${outcome.line}`;
-};
-
-function MatchOutcomeCard({
-    fixture,
-    outcome,
-    minimumEdge,
-}: {
-    fixture: Fixture;
-    outcome: Outcome;
-    minimumEdge: number;
-}) {
-    const qualifies =
-        outcome.edge * 100 >= minimumEdge;
+function PickCard({ pick, disabled }: { pick: Recommendation; disabled: boolean }) {
+    const [copyStatus, setCopyStatus] = useState('');
+    const [prepared, setPrepared] = useState<Recommendation | null>(null);
+    const [preparing, setPreparing] = useState(false);
+    const [reviewError, setReviewError] = useState('');
+    const [confirmed, setConfirmed] = useState(false);
+    const review = async () => {
+        setPreparing(true);
+        setPrepared(null);
+        setConfirmed(false);
+        setReviewError('');
+        try {
+            const result = await prepareRecommendation(pick.id);
+            setPrepared(result.recommendation);
+        } catch (cause) {
+            setReviewError(cause instanceof Error ? cause.message : 'Could not prepare this selection.');
+        } finally {
+            setPreparing(false);
+        }
+    };
+    const copy = async () => {
+        try {
+            await navigator.clipboard.writeText([
+                `${pick.home_team} vs ${pick.away_team}`,
+                `${pick.league} · ${dateTime(pick.kickoff)}`,
+                `${pick.market}: ${pick.selection}`,
+                `Bookmaker: ${pick.bookmaker}`,
+            ].join('\n'));
+            setCopyStatus('Selection copied');
+        } catch {
+            setCopyStatus('Could not copy. Select the details above to copy manually.');
+        }
+    };
 
     return (
-        <section
-            className={`outcome ${qualifies ? 'qualifies' : ''
-                }`}
-        >
-            <strong>
-                {outcomeName(fixture, outcome)}
-            </strong>
-
-            <div className="prob">
-                {pct(outcome.consensus_probability)}
+        <article className="pickCard">
+            <div className="matchHeader">
+                <span className="league">{pick.league}</span>
+                <time dateTime={pick.kickoff}>{dateTime(pick.kickoff)}</time>
             </div>
-
-            <p>
-                <span>Fair odds</span>
-                <b>{dec(outcome.fair_odds)}</b>
-            </p>
-
-            <p>
-                <span>Best odds</span>
-                <b>{dec(outcome.best_odds)}</b>
-            </p>
-
-            <p>
-                <span>At</span>
-                <b>{outcome.best_bookmaker}</b>
-            </p>
-
-            <div
-                className={`edge ${outcome.edge > 0
-                    ? 'positive'
-                    : 'negative'
-                    }`}
-            >
-                {outcome.edge > 0 ? '+' : ''}
-                {pct(outcome.edge)} edge
+            <h2>{pick.home_team} <span>vs</span> {pick.away_team}</h2>
+            <div className="selection">
+                <span className="label">{pick.market}</span>
+                <strong>{pick.selection}</strong>
             </div>
-
-            {outcome.anomaly && (
-                <div className="warning">
-                    ⚠ Possible wrong odds:{' '}
-                    {outcome.anomaly_reason}
-                </div>
-            )}
-        </section>
-    );
-}
-
-function TotalCard({
-    outcome,
-    minimumEdge,
-}: {
-    outcome: TotalOutcome;
-    minimumEdge: number;
-}) {
-    const qualifies =
-        outcome.edge * 100 >= minimumEdge;
-
-    return (
-        <section
-            className={`totalOutcome ${qualifies ? 'qualifies' : ''
-                }`}
-        >
-            <div className="totalTop">
-                <strong>{totalName(outcome)}</strong>
-
-                <span
-                    className={
-                        outcome.likely
-                            ? 'likelihood likely'
-                            : 'likelihood unlikely'
-                    }
-                >
-                    {outcome.likely
-                        ? 'More likely'
-                        : 'Less likely'}
-                </span>
+            <div className="placement">
+                <div><span className="label">Find this selection at</span><b>{pick.bookmaker}</b></div>
+                <button className="secondary" onClick={copy} disabled={disabled}>Copy selection <span aria-hidden="true">↗</span></button>
             </div>
-
-            <div className="prob">
-                {pct(outcome.consensus_probability)}
+            <button className="primary reviewButton" onClick={review} disabled={disabled || preparing}>
+                {preparing ? 'Checking selection…' : 'Review & open bookmaker'}
+            </button>
+            {reviewError && <p className="reviewError" role="alert">{reviewError}</p>}
+            {prepared && <section className="reviewPanel" aria-label="Verify selection">
+                <strong>Verify before continuing</strong>
+                <p>{prepared.home_team} vs {prepared.away_team}<br />{prepared.market}<br /><b>{prepared.selection}</b></p>
+                <p>Quote observed {dateTime(prepared.quote_observed_at)}. The check uses the latest saved data. Confirm the current price, stake and market terms at {prepared.bookmaker}.</p>
+                {prepared.link_type === 'homepage' && <p>No direct event link is available. The link opens the bookmaker homepage; search for this match.</p>}
+                <label className="confirmSelection"><input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} /> I checked the match, market and selection.</label>
+                {confirmed && <a className="primary bookmakerLink" href={prepared.bookmaker_url} target="_blank" rel="noopener noreferrer">Open {prepared.bookmaker} to place ↗</a>}
+                <small>Opening this link does not place a bet. Complete the final confirmation in your bookmaker account.</small>
+            </section>}
+            <div className="cardFoot">
+                <span>Place manually in your bookmaker account</span>
+                <span role="status">{copyStatus}</span>
             </div>
-
-            <p>
-                <span>Fair odds</span>
-                <b>{dec(outcome.fair_odds)}</b>
-            </p>
-
-            <p>
-                <span>Best odds</span>
-                <b>{dec(outcome.best_odds)}</b>
-            </p>
-
-            <p>
-                <span>At</span>
-                <b>{outcome.best_bookmaker}</b>
-            </p>
-
-            <div
-                className={`edge ${outcome.edge > 0
-                    ? 'positive'
-                    : 'negative'
-                    }`}
-            >
-                {outcome.edge > 0 ? '+' : ''}
-                {pct(outcome.edge)} edge
-            </div>
-
-            <div
-                className={`assessment ${outcome.edge >= 0.03
-                    ? 'assessmentGood'
-                    : ''
-                    }`}
-            >
-                {outcome.assessment}
-            </div>
-
-            {outcome.anomaly && (
-                <div className="warning">
-                    ⚠ {outcome.anomaly_reason}
-                </div>
-            )}
-        </section>
-    );
-}
-
-function Card({
-    fixture,
-    minimumEdge,
-}: {
-    fixture: Fixture;
-    minimumEdge: number;
-}) {
-    const [open, setOpen] = useState(false);
-
-    const likely = [...fixture.outcomes].sort(
-        (a, b) =>
-            b.consensus_probability
-            - a.consensus_probability
-    )[0];
-
-    const matchSelections =
-        fixture.outcomes.filter(
-            (outcome) =>
-                outcome.edge * 100 >= minimumEdge
-        ).length;
-
-    const totalSelections =
-        fixture.totals.filter(
-            (outcome) =>
-                outcome.edge * 100 >= minimumEdge
-        ).length;
-
-    return (
-        <article className="card">
-            <div className="head">
-                <div>
-                    <span className="kick">
-                        {fixture.league} ·{' '}
-                        {new Date(
-                            fixture.kickoff
-                        ).toLocaleString([], {
-                            weekday: 'short',
-                            day: '2-digit',
-                            month: 'short',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                        })}
-                    </span>
-
-                    <h2>
-                        {fixture.home_team}{' '}
-                        <i>vs</i>{' '}
-                        {fixture.away_team}
-                    </h2>
-                </div>
-
-                <div className="confidence">
-                    <span>Market agreement</span>
-                    <b>{pct(fixture.confidence)}</b>
-                </div>
-            </div>
-
-            <div className="summary">
-                <span>Most probable</span>
-
-                <b>
-                    {outcomeName(
-                        fixture,
-                        likely
-                    )}{' '}
-                    ·{' '}
-                    {pct(
-                        likely.consensus_probability
-                    )}
-                </b>
-
-                <small>
-                    {fixture.bookmaker_count}{' '}
-                    bookmakers
-                </small>
-            </div>
-
-            <div className="grid">
-                {fixture.outcomes.map((outcome) => (
-                    <MatchOutcomeCard
-                        key={outcome.outcome}
-                        fixture={fixture}
-                        outcome={outcome}
-                        minimumEdge={minimumEdge}
-                    />
-                ))}
-            </div>
-
-            <section className="totalsSection">
-                <div className="totalsHeader">
-                    <div>
-                        <span className="sectionEyebrow">
-                            GOALS MARKET
-                        </span>
-
-                        <h3>Over / under analysis</h3>
-                    </div>
-
-                    {fixture.market_expected_goals !==
-                        null && (
-                            <div className="expectedGoals">
-                                <span>
-                                    Market expected goals
-                                </span>
-
-                                <b>
-                                    {fixture.market_expected_goals.toFixed(
-                                        2
-                                    )}
-                                </b>
-
-                                <small>
-                                    Total goals, not team xG
-                                </small>
-                            </div>
-                        )}
-                </div>
-
-                {fixture.totals.length > 0 ? (
-                    <>
-                        <div className="totalsMeta">
-                            <span>
-                                {
-                                    fixture.totals_bookmaker_count
-                                }{' '}
-                                bookmakers with totals
-                            </span>
-
-                            {fixture.totals_confidence !==
-                                null && (
-                                    <span>
-                                        Agreement:{' '}
-                                        {pct(
-                                            fixture.totals_confidence
-                                        )}
-                                    </span>
-                                )}
-                        </div>
-
-                        <div className="totalsGrid">
-                            {fixture.totals.map(
-                                (outcome) => (
-                                    <TotalCard
-                                        key={
-                                            outcome.outcome
-                                        }
-                                        outcome={
-                                            outcome
-                                        }
-                                        minimumEdge={
-                                            minimumEdge
-                                        }
-                                    />
-                                )
-                            )}
-                        </div>
-                    </>
-                ) : (
-                    <div className="noTotals">
-                        No over/under 2.5 odds were
-                        returned for this fixture.
-                    </div>
-                )}
-            </section>
-
-            <div className="footer">
-                <span>
-                    {matchSelections
-                        + totalSelections}{' '}
-                    outcomes above filter
-                </span>
-
-                <button
-                    onClick={() => setOpen(!open)}
-                >
-                    {open
-                        ? 'Hide details'
-                        : 'Bookmaker details'}
-                </button>
-            </div>
-
-            {open && (
-                <div className="table">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Bookmaker</th>
-                                <th>Home</th>
-                                <th>Draw</th>
-                                <th>Away</th>
-                                <th>1X2 margin</th>
-                                <th>Over 2.5</th>
-                                <th>Under 2.5</th>
-                                <th>O/U margin</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {fixture.bookmakers.map(
-                                (row) => (
-                                    <tr
-                                        key={
-                                            row.bookmaker
-                                        }
-                                    >
-                                        <td>
-                                            {
-                                                row.bookmaker
-                                            }
-                                        </td>
-
-                                        <td>
-                                            {dec(
-                                                row.home_odds
-                                            )}
-                                        </td>
-
-                                        <td>
-                                            {dec(
-                                                row.draw_odds
-                                            )}
-                                        </td>
-
-                                        <td>
-                                            {dec(
-                                                row.away_odds
-                                            )}
-                                        </td>
-
-                                        <td>
-                                            {pct(
-                                                row.overround
-                                                - 1
-                                            )}
-                                        </td>
-
-                                        <td>
-                                            {row.over_odds !==
-                                                null
-                                                ? dec(
-                                                    row.over_odds
-                                                )
-                                                : '—'}
-                                        </td>
-
-                                        <td>
-                                            {row.under_odds !==
-                                                null
-                                                ? dec(
-                                                    row.under_odds
-                                                )
-                                                : '—'}
-                                        </td>
-
-                                        <td>
-                                            {row.totals_overround !==
-                                                null
-                                                ? pct(
-                                                    row.totals_overround
-                                                    - 1
-                                                )
-                                                : '—'}
-                                        </td>
-                                    </tr>
-                                )
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-            )}
         </article>
     );
 }
 
 export default function App() {
-    const [fixtures, setFixtures] = useState<
-        Fixture[]
-    >([]);
-
-    const [minimumEdge, setMinimumEdge] =
-        useState(0);
-
-    const [status, setStatus] = useState(
-        'Connecting…'
-    );
-
+    const [feed, setFeed] = useState<RecommendationFeed | null>(null);
     const [busy, setBusy] = useState(false);
-
-    const load = async () => {
-        try {
-            const data = await getFixtures();
-
-            setFixtures(data);
-
-            setStatus(
-                `${data.length} fixtures loaded`
-            );
-        } catch (error) {
-            setStatus(
-                error instanceof Error
-                    ? error.message
-                    : 'Load failed'
-            );
-        }
-    };
+    const [error, setError] = useState('');
+    const [now, setNow] = useState(Date.now());
+    const requestVersion = useRef(0);
+    const scanning = useRef(false);
 
     useEffect(() => {
-        load();
+        let active = true;
+        const load = async () => {
+            if (scanning.current) return;
+            const version = ++requestVersion.current;
+            try {
+                const result = await getRecommendations();
+                if (active && version === requestVersion.current) {
+                    setFeed(result);
+                    setError('');
+                }
+            } catch (cause) {
+                if (active && version === requestVersion.current) {
+                    setFeed(null);
+                    setError(cause instanceof Error ? cause.message : 'Unable to load selections.');
+                }
+            }
+        };
+        void load();
+        const poll = window.setInterval(load, 60_000);
+        const clock = window.setInterval(() => setNow(Date.now()), 1_000);
+        return () => { active = false; window.clearInterval(poll); window.clearInterval(clock); };
     }, []);
 
-    const selectionCount = useMemo(() => {
-        return fixtures.reduce(
-            (total, fixture) => {
-                const matchCount =
-                    fixture.outcomes.filter(
-                        (outcome) =>
-                            outcome.edge * 100
-                            >= minimumEdge
-                    ).length;
-
-                const totalsCount =
-                    fixture.totals.filter(
-                        (outcome) =>
-                            outcome.edge * 100
-                            >= minimumEdge
-                    ).length;
-
-                return (
-                    total
-                    + matchCount
-                    + totalsCount
-                );
-            },
-            0
-        );
-    }, [fixtures, minimumEdge]);
-
-    const bookmakerOverview = useMemo(() => {
-        const map = new Map<
-            string,
-            {
-                fixtureCount: number;
-                totalsCount: number;
-            }
-        >();
-
-        fixtures.forEach((fixture) => {
-            fixture.bookmakers.forEach(
-                (bookmaker) => {
-                    const previous =
-                        map.get(
-                            bookmaker.bookmaker
-                        ) ?? {
-                            fixtureCount: 0,
-                            totalsCount: 0,
-                        };
-
-                    map.set(
-                        bookmaker.bookmaker,
-                        {
-                            fixtureCount:
-                                previous.fixtureCount
-                                + 1,
-
-                            totalsCount:
-                                previous.totalsCount
-                                + (bookmaker.over_odds !==
-                                    null
-                                    && bookmaker.under_odds !==
-                                    null
-                                    ? 1
-                                    : 0),
-                        }
-                    );
-                }
-            );
-        });
-
-        return [...map.entries()]
-            .map(
-                ([
-                    bookmaker,
-                    {
-                        fixtureCount,
-                        totalsCount,
-                    },
-                ]) => ({
-                    bookmaker,
-                    fixtureCount,
-                    totalsCount,
-                })
-            )
-            .sort((a, b) =>
-                a.bookmaker.localeCompare(
-                    b.bookmaker
-                )
-            );
-    }, [fixtures]);
-
-    const fixturesByKickoff = useMemo(() => {
-        return [...fixtures].sort(
-            (a, b) =>
-                new Date(a.kickoff).getTime()
-                - new Date(b.kickoff).getTime()
-        );
-    }, [fixtures]);
-
-    const reset = async () => {
+    const scan = async () => {
+        scanning.current = true;
+        ++requestVersion.current;
         setBusy(true);
-
+        setError('');
+        setFeed(null);
         try {
-            await resetDemo();
-            await load();
-
-            setStatus('Demo restored');
-        } catch (error) {
-            setStatus(
-                error instanceof Error
-                    ? error.message
-                    : 'Reset failed'
-            );
+            await refreshRealOdds();
+            setFeed(await getRecommendations());
+            setNow(Date.now());
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : 'Scan failed. Please try again.');
         } finally {
+            scanning.current = false;
             setBusy(false);
         }
     };
 
-    const refresh = async () => {
-        setBusy(true);
-
-        try {
-            const result =
-                await refreshRealOdds();
-
-            await load();
-
-            setStatus(
-                `Fetched real odds: ${result.fixtures_imported} fixtures, ${result.odds_rows_imported} bookmaker rows`
-            );
-        } catch (error) {
-            setStatus(
-                error instanceof Error
-                    ? error.message
-                    : 'Real odds refresh failed'
-            );
-        } finally {
-            setBusy(false);
-        }
-    };
+    const picks = feed?.recommendations.filter(pick => new Date(pick.expires_at).getTime() > now) ?? [];
+    const expired = !!feed && feed.recommendations.length > 0 && picks.length === 0;
+    const needsRefresh = feed?.needs_refresh || expired;
 
     return (
         <main>
-            <header className="hero">
-                <div className="eyebrow">
-                    PRIVATE · LOCALHOST ·
-                    PREMIER LEAGUE
-                </div>
-
-                <div className="heroGrid">
-                    <div>
-                        <h1>
-                            Market Consensus
-                            <br />
-                            Odds Analyser
-                        </h1>
-
-                        <p>
-                            Analyse de-vigged 1X2
-                            and over/under
-                            probabilities, market
-                            expected goals, fair
-                            prices and possible
-                            value.
-                        </p>
-                    </div>
-
-                    <div className="stat">
-                        <span>
-                            Potential selections
-                        </span>
-
-                        <b>
-                            {selectionCount}
-                        </b>
-
-                        <small>
-                            at or above your filter
-                        </small>
-                    </div>
-                </div>
+            <header className="topbar">
+                <a className="brand" href="/" aria-label="Odds Insight home"><span className="brandMark" aria-hidden="true">i</span> Odds Insight</a>
+                <span className="mode"><span aria-hidden="true" /> Manual placement</span>
             </header>
-
-            <section className="controls">
-                <label className="slider">
-                    <span>Minimum edge</span>
-
-                    <input
-                        type="range"
-                        min="-10"
-                        max="20"
-                        step="0.5"
-                        value={minimumEdge}
-                        onChange={(event) =>
-                            setMinimumEdge(
-                                Number(
-                                    event.target
-                                        .value
-                                )
-                            )
-                        }
-                    />
-
-                    <b>
-                        {minimumEdge.toFixed(
-                            1
-                        )}
-                        %
-                    </b>
-                </label>
-
-                <button
-                    className="secondary"
-                    onClick={refresh}
-                    disabled={busy}
-                >
-                    Fetch real odds
-                </button>
-
-                <button
-                    className="secondary"
-                    onClick={reset}
-                    disabled={busy}
-                >
-                    Restore demo
-                </button>
+            <section className="intro">
+                <div><p className="eyebrow">YOUR BETTING SHORTLIST</p><h1>Found for your review.</h1><p>The bot finds selections. You decide what to place.</p></div>
+                <button className="primary" onClick={scan} disabled={busy}>{busy ? 'Scanning matches…' : 'Scan for selections'} <span aria-hidden="true">↗</span></button>
             </section>
-
-            <details className="bookmakerDropdown">
-                <summary>
-                    <span>
-                        Bookmakers on this page
-                    </span>
-
-                    <b>
-                        {
-                            bookmakerOverview.length
-                        }
-                    </b>
-                </summary>
-
-                {bookmakerOverview.length > 0 ? (
-                    <div className="bookmakerList">
-                        {bookmakerOverview.map(
-                            (item) => (
-                                <div
-                                    className="bookmakerChip"
-                                    key={
-                                        item.bookmaker
-                                    }
-                                >
-                                    <strong>
-                                        {
-                                            item.bookmaker
-                                        }
-                                    </strong>
-
-                                    <span>
-                                        {
-                                            item.fixtureCount
-                                        }{' '}
-                                        fixtures
-                                    </span>
-
-                                    <span>
-                                        {
-                                            item.totalsCount
-                                        }{' '}
-                                        with O/U
-                                    </span>
-                                </div>
-                            )
-                        )}
-                    </div>
-                ) : (
-                    <p className="emptyBookmakers">
-                        No bookmakers loaded yet.
-                    </p>
-                )}
-            </details>
-
-            <div className="status">
-                {status}
+            <div className="scanSummary" aria-live="polite">
+                <span><b>{picks.length}</b> selections to review</span>
+                <span>{feed ? `${feed.fixtures_checked} upcoming matches screened` : busy ? 'Fetching current markets' : 'Connecting to the bot'}</span>
+                <span>{feed?.last_fetched_at ? `Last fetched ${dateTime(feed.last_fetched_at)}` : 'No current scan'}</span>
             </div>
-
-            <section className="fixtures">
-                {fixturesByKickoff.map(
-                    (fixture) => (
-                        <Card
-                            key={
-                                fixture.fixture_id
-                            }
-                            fixture={
-                                fixture
-                            }
-                            minimumEdge={
-                                minimumEdge
-                            }
-                        />
-                    )
-                )}
+            {feed && <details className="connections" open>
+                <summary>Your five bookmakers</summary>
+                <div className="bookmakerConnections">{feed.bookmakers.map(book => <div key={book.id}>
+                    <a href={book.url} target="_blank" rel="noopener noreferrer">{book.name} ↗</a>
+                    <span>{book.status}</span>
+                    <small>{book.fresh_quotes ? `${book.fresh_quotes} recent prices` : book.feed_available ? 'Included when returned by The Odds API' : 'Needs an approved price feed'}</small>
+                </div>)}</div>
+                <p>Account balances and login sessions are not connected. Only selections priced at these bookmakers appear below.</p>
+            </details>}
+            {error && <div className="error" role="alert"><strong>Couldn’t update the shortlist.</strong><p>{error}</p><button className="secondary" onClick={scan} disabled={busy}>Try again</button></div>}
+            <section className="shortlist" aria-label="Selections to review" aria-busy={busy}>
+                {picks.map(pick => <PickCard key={pick.id} pick={pick} disabled={busy} />)}
+                {!error && picks.length === 0 && <div className="empty">
+                    <span className="emptyMark" aria-hidden="true">{busy || !feed ? '···' : '—'}</span>
+                    <h2>{busy ? 'Looking for selections' : !feed ? 'Loading your shortlist' : needsRefresh ? 'Start with a fresh scan' : 'No selections made the shortlist'}</h2>
+                    <p>{busy ? 'Checking upcoming matches across your configured competitions.' : !feed ? 'Checking the bot’s latest findings.' : needsRefresh ? 'Scan current markets to find upcoming matches to review.' : 'No qualifying selections at your five bookmakers. Check the connection statuses above and scan again when current prices are available.'}</p>
+                </div>}
             </section>
-
-            <footer>
-                Market estimates are not
-                certainty. The expected-goals
-                figure is derived from market
-                odds and is not a shot-based xG
-                model.
-            </footer>
+            <aside className="manualNote"><span aria-hidden="true">↗</span><div><strong>Your account. Your final decision.</strong><p>Find the match, market and selection at the listed bookmaker. Check the current price and market terms there before placing a bet. Suggestions can expire or change.</p></div></aside>
+            <footer>Odds Insight · No bets are placed by this app.</footer>
         </main>
     );
 }

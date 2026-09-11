@@ -48,6 +48,33 @@ The goal is to turn raw bookmaker data into structured and understandable market
 
 ## Key Features
 
+### Funded-Bookmaker Review Workflow
+
+Read [BETTING_SETUP.mp](BETTING_SETUP.mp) for the complete setup guide and the
+remaining access requirements for Reddice, Marathonbet.com, BetInAsia BLACK,
+Coolbet and Norsk Tipping.
+
+The Odds API provides the reference market. A separate current quote from one
+of your five destinations is required for a suggestion. Coolbet quotes are
+imported from the provider when available. Marathon's regional mapping is opt-in;
+the other destinations need an approved feed adapter. The app includes a validated,
+authenticated target-quote import contract and a command-line import helper.
+
+The frontend displays a shortlist and connection statuses. **Review & open bookmaker**
+rechecks the stored quote, presents the selection for confirmation, and provides a
+supplied bookmaker link or an explicitly labelled homepage fallback. Final wager
+confirmation happens on the bookmaker website. No account login, stake submission
+or accepted-bet tracking is connected.
+
+The backend excludes your five target brands from reference calculations, requires
+three reference bookmaker families, and compares their de-vigged probabilities with
+the actual target price. Target quotes expire after five minutes; reference data
+after thirty minutes. Numeric odds and edge remain in the backend.
+
+External provider scans run on button press. The page reloads stored results every
+minute without spending provider credits. See the setup guide for supported
+markets, screening thresholds, token setup, source adapters and limitations.
+
 ### Market Analysis
 
 Odds from multiple bookmakers are converted into implied probabilities and adjusted to remove the bookmaker margin.
@@ -192,3 +219,13 @@ Building Odds Insight gave me practical experience with:
 Odds Insight is intended for software development, data analysis and educational purposes.
 
 The calculated probabilities are estimates derived from market prices. An estimated positive edge does not guarantee a profitable outcome, and the application does not place real-money bets.
+
+## Backend Checks
+
+From the project root, run:
+
+```bash
+backend/.venv/bin/python -m unittest discover -s backend/tests -v
+```
+
+These checks use an isolated temporary database and mocked provider responses.

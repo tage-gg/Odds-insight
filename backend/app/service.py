@@ -1,5 +1,8 @@
 import csv
 import io
+from contextlib import nullcontext
+
+from .target_quotes import provider_quotes, store_quotes
 
 from .analysis import analyse_fixture
 from .database import database
@@ -22,12 +25,14 @@ def _optional_float(value):
     return float(text)
 
 
-def _insert_rows(rows):
+def _insert_rows(rows, source="csv", connection=None):
     fixture_ids = set()
     count = 0
 
-    with database() as connection:
+    with (database() if connection is None else nullcontext(connection)) as connection:
         for row in rows:
+            quote_updated_at = row[12] if len(row) == 13 else None
+            row = row[:12]
             if len(row) == 11:
                 (
                     fixture_id,
@@ -89,9 +94,11 @@ def _insert_rows(rows):
                     away_odds,
                     total_line,
                     over_odds,
-                    under_odds
+                    under_odds,
+                    source,
+                    quote_updated_at
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     fixture_id,
@@ -102,6 +109,8 @@ def _insert_rows(rows):
                     total_line,
                     over_odds,
                     under_odds,
+                    source,
+                    quote_updated_at,
                 ),
             )
 
@@ -115,8 +124,9 @@ def replace_with_demo_data():
     with database() as connection:
         connection.execute("DELETE FROM odds")
         connection.execute("DELETE FROM fixtures")
+        connection.execute("DELETE FROM target_quotes")
 
-    return _insert_rows(DEMO_ROWS)
+    return _insert_rows(DEMO_ROWS, source="demo")
 
 
 def ensure_demo_data():
@@ -142,7 +152,14 @@ async def refresh_real_odds():
         connection.execute("DELETE FROM odds")
         connection.execute("DELETE FROM fixtures")
 
-    return _insert_rows(rows)
+        result = _insert_rows(rows, source="live", connection=connection)
+        connection.execute("DELETE FROM target_quotes WHERE source = 'the-odds-api'")
+        # Remove expired fixture mappings from external adapters as well.
+        connection.execute("DELETE FROM target_quotes WHERE fixture_id NOT IN (SELECT fixture_id FROM fixtures)")
+        fixture_ids = {row[0] for row in rows}
+        quotes = [quote for quote in provider_quotes(events) if quote.fixture_id in fixture_ids]
+        store_quotes(quotes, connection=connection, source='the-odds-api')
+        return result
 
 
 def get_all_analyses():

@@ -83,3 +83,32 @@ class CsvImportResult(BaseModel):
 class RefreshResult(BaseModel):
     fixtures_imported: int
     odds_rows_imported: int
+
+
+class Recommendation(BaseModel):
+    id: str
+    fixture_id: str
+    league: str
+    kickoff: str
+    home_team: str
+    away_team: str
+    market: str
+    selection: str
+    bookmaker: str
+    bookmaker_id: str
+    bookmaker_url: str
+    link_type: str
+    quote_source: str
+    quote_observed_at: str
+    fetched_at: str
+    expires_at: str
+
+
+class RecommendationFeed(BaseModel):
+    checked_at: str
+    last_fetched_at: str | None
+    fixtures_checked: int
+    needs_refresh: bool
+    recommendations: list[Recommendation]
+    bookmakers: list[dict]
+    placement_mode: str = "bookmaker_confirmation"

@@ -40,3 +40,7 @@ ODDS_API_SPORTS = os.getenv(
 ODDS_API_REGIONS = os.getenv("ODDS_API_REGIONS", "uk,eu")
 ODDS_API_MARKETS = os.getenv("ODDS_API_MARKETS", "h2h,totals")
 ODDS_API_TOTAL_LINE = float(os.getenv("ODDS_API_TOTAL_LINE", "2.5"))
+
+# Provider lists Marathon Bet with a UK domain. Enable only after confirming
+# that its prices and markets match this user's marathonbet.com account.
+MARATHONBET_FEED_MATCHES_ACCOUNT = os.getenv("MARATHONBET_FEED_MATCHES_ACCOUNT", "false").lower() == "true"
