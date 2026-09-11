@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from backend.app import database as db
 from backend.app.main import app
 from backend.app.bookmakers import safe_link
-from backend.app.recommendations import get_recommendations
+from backend.app.recommendations import get_recommendations, suggested_stake
 from backend.app.service import _insert_rows
 from backend.app.target_quotes import TargetQuote, store_quotes
 
@@ -58,10 +58,24 @@ class RecommendationTests(unittest.TestCase):
         pick = get_recommendations(self.now).recommendations[0]
         self.assertEqual(pick.bookmaker, 'Coolbet')
         self.assertEqual(pick.selection, 'Home to win')
+        expected_probability = (1 / 2.0) / (1 / 2.0 + 1 / 3.4 + 1 / 4.0)
+        self.assertAlmostEqual(pick.edge, expected_probability * 2.4 - 1)
+        self.assertEqual(pick.reference_bankroll_eur, 10)
+        self.assertEqual(pick.suggested_stake_eur, 1.06)
         self.assertEqual(pick.link_type, 'homepage')
         self.assertEqual(pick.bookmaker_url, 'https://coolbet.com/')
-        for key in ('edge', 'decimal_odds', 'consensus_probability', 'fair_odds'):
+        for key in ('decimal_odds', 'consensus_probability', 'fair_odds'):
             self.assertNotIn(key, pick.model_dump())
+
+    def test_stakes_use_full_kelly_round_down_and_respect_minimum(self):
+        self.assertEqual(suggested_stake(.04, 3), .20)
+        self.assertEqual(suggested_stake(.10, 2.5), .66)
+        self.assertEqual(suggested_stake(.20, 2), 2.00)
+        self.assertEqual(suggested_stake(.03, 100), 0)
+        self.assertEqual(suggested_stake(.03, 4), .10)
+        self.assertEqual(suggested_stake(.03, 4.1), 0)
+        self.assertEqual(suggested_stake(-.01, 2), 0)
+        self.assertEqual(suggested_stake(2, 2), 10)
 
     def test_all_five_targets_supported_and_no_other_destinations(self):
         self.seed()
@@ -174,6 +188,21 @@ class RecommendationTests(unittest.TestCase):
         picks = get_recommendations(self.now).recommendations
         self.assertEqual(len(picks), 10)
         self.assertEqual(len({pick.fixture_id for pick in picks}), 10)
+
+    def test_startup_local_scans_and_review_never_call_provider(self):
+        self.seed()
+        self.save()
+        with patch('backend.app.service.fetch_football_odds', AsyncMock(side_effect=AssertionError('Unexpected provider request'))) as provider:
+            with TestClient(app) as client:
+                for _ in range(3):
+                    response = client.get('/api/recommendations')
+                    self.assertEqual(response.status_code, 200)
+                pick = response.json()['recommendations'][0]
+                self.assertEqual(client.post('/api/recommendations/' + pick['id'] + '/prepare').status_code, 200)
+                with db.database() as connection:
+                    connection.execute("UPDATE odds SET quote_updated_at = '2000-01-01T00:00:00Z'")
+                self.assertEqual(client.get('/api/recommendations').json()['recommendations'], [])
+            provider.assert_not_awaited()
 
     def test_provider_refresh_imports_targets_and_clears_missing_prices(self):
         event = {'id': 'match', 'commence_time': (self.now + timedelta(hours=2)).isoformat(),

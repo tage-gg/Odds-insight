@@ -20,13 +20,13 @@ for a price available in your funded account.
 
 Implemented now:
 
-1. Scan current reference markets using your existing The Odds API key.
+1. Use **Fetch latest odds** to request current reference markets with your existing The Odds API key. Use **Scan saved odds** to recalculate locally without provider requests.
 2. Import Coolbet target prices when the provider returns them.
 3. Optionally import Marathon Bet prices after you confirm the regional match.
 4. Accept authenticated, normalized target quotes for all five destinations.
 5. Compare target prices with an independent-of-target market consensus.
 6. Show match, kickoff, market, selection, bookmaker and connection status.
-7. Recheck the saved quote before showing a review panel and bookmaker link.
+7. Open the bookmaker directly from each selection card with one click.
 8. Open a supplied event/market/betslip link when available; otherwise explicitly
    show that only the bookmaker homepage can be opened.
 
@@ -36,9 +36,9 @@ Not implemented or connected:
 - A scraper or official data adapter for Reddice, BetInAsia BLACK or Norsk Tipping.
 - Guaranteed prefilled betslips for any of the sites.
 - Submitting wagers from this app, or detecting a bookmaker's acceptance receipt.
-- Scheduled background provider scans. Scanning is triggered with the frontend button.
+- Scheduled background provider scans. Provider requests run only through **Fetch latest odds**.
 
-**Checking the review box and opening a link do not place a bet.** You must verify
+**Opening a link does not place a bet.** You must verify
 the current price, enter your stake and make the final confirmation on the
 bookmaker's own site. Only its accepted-bet receipt confirms placement.
 
@@ -103,9 +103,9 @@ Set `MARATHONBET_FEED_MATCHES_ACCOUNT=true` only after you have confirmed that
 the returned Marathon feed is appropriate for your `.com` account. Restart the
 backend after changing `.env` values.
 
-The app makes one provider request per configured competition per scan, requesting
+The app makes one provider request per configured competition per fetch, requesting
 both markets and the configured regions. The provider's quota formula is documented
-in its v4 guide. Avoid repeatedly clicking Scan while troubleshooting missing feeds.
+in its v4 guide. Avoid repeatedly clicking Fetch latest odds while troubleshooting missing feeds.
 A paid plan is not proof that a particular bookmaker/market is available.
 
 ## 3. Start the app and check connections
@@ -122,7 +122,7 @@ In another terminal at the repository root:
 ./start-frontend.command
 ```
 
-Open http://localhost:5173/ and click **Scan for selections**.
+Open http://localhost:5173/ and click **Fetch latest odds** once to save current markets. After that, use **Scan saved odds** for local testing without consuming API credits.
 
 The five-bookmaker panel distinguishes:
 
@@ -134,7 +134,7 @@ The five-bookmaker panel distinguishes:
   below. Marathon also has this status while its regional mapping is disabled.
 
 Existing cached odds from before this update do not create target quotes.
-Perform one fresh scan after installing the update.
+Fetch latest odds once after installing the update. Local scans never renew quote timestamps or automatically fetch expired data.
 
 ## 4. Connect the remaining price feeds
 
@@ -247,22 +247,20 @@ Body: the JSON contract above
 
 Fresh imported quotes enter the shortlist on its next automatic reload (within a
 minute). The reload reads stored data and does not spend provider API credits.
-Do not press Scan just to reload imported records: Scan makes new provider requests.
+Use **Scan saved odds** to reload imported records immediately without provider requests. Only **Fetch latest odds** consumes provider credits.
 
 ## 5. Review and place a selection
 
 1. Check that your bookmaker has recent prices in the connection panel.
 2. Read the match, kickoff, full market description and selection.
-3. Click **Review & open bookmaker**. The backend recomputes the shortlist against
-   the currently stored reference/target data. A changed or expired quote invalidates
-   the old review ticket. This is not a fresh direct account-price request.
-4. Read the review panel and check the acknowledgement box.
-5. Open the bookmaker link. If marked as a homepage, find the match yourself.
-6. In your account, check the selection, current offered price, market rules,
+3. Click **Open [bookmaker]** to go directly to the bookmaker in a new tab.
+   There is no checkbox, intermediate review panel or extra API request.
+4. If the card says the link opens the homepage, find the match yourself.
+5. In your account, check the selection, current offered price, market rules,
    available stake and currency. Enter the amount you choose there.
-7. If you choose to proceed, confirm on the bookmaker site and check its receipt.
+6. If you choose to proceed, confirm on the bookmaker site and check its receipt.
 
-Do not interpret a frontend checkbox, link click, HTTP 200 or
+Do not interpret a link click, HTTP 200 or
 `bet_placed: false` as an accepted bet. There is no placement endpoint.
 The app cannot detect odds changes after the saved quote, partial acceptance,
 account limits, rejected bets or a receipt at the destination.
@@ -282,11 +280,16 @@ Defined in `backend/app/recommendations.py`:
 - Suspicious reference markets, mismatched goal lines and non-live reference imports
   are excluded. Demo data and generic CSV imports cannot stand in for live references.
 - At most one selection per fixture, up to ten overall.
-- No stake sizing, bankroll access, bet submission, execution retries or bet tracking.
+- Suggested stake uses a €10 total reference bankroll (not €10 per bet):
+  `floor(100 × 10 × min(1, max(0, edge / (decimal_odds − 1)))) / 100` euros.
+  This is full Kelly, rounded down to cents, with no 2% cap.
+  Values below the €0.10 minimum show “No stake”; bookmaker minimums never increase the suggestion.
+- Estimated edge and suggested stake appear on the card and in copied details. The €10 reference is not a connected balance and is not debited.
+- No bankroll access, bet submission, execution retries or bet tracking.
 
 This is a market-comparison heuristic, not a validated profitable betting model.
-A target price may change before you open the site. Keeping numeric analysis out
-of the shortlist does not remove the need to check the actual price at placement.
+A target price may change before you open the site. Showing an estimated edge and suggested stake does not remove the need to check
+the actual price at placement.
 
 ## 7. Verification and troubleshooting
 

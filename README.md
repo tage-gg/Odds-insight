@@ -60,19 +60,24 @@ imported from the provider when available. Marathon's regional mapping is opt-in
 the other destinations need an approved feed adapter. The app includes a validated,
 authenticated target-quote import contract and a command-line import helper.
 
-The frontend displays a shortlist and connection statuses. **Review & open bookmaker**
-rechecks the stored quote, presents the selection for confirmation, and provides a
-supplied bookmaker link or an explicitly labelled homepage fallback. Final wager
+The frontend displays a shortlist and connection statuses. **Open bookmaker**
+opens the supplied bookmaker link directly in a new tab, or an explicitly labelled
+homepage fallback. No checkbox or intermediate review panel is required. Final wager
 confirmation happens on the bookmaker website. No account login, stake submission
 or accepted-bet tracking is connected.
 
 The backend excludes your five target brands from reference calculations, requires
 three reference bookmaker families, and compares their de-vigged probabilities with
 the actual target price. Target quotes expire after five minutes; reference data
-after thirty minutes. Numeric odds and edge remain in the backend.
+after thirty minutes. The frontend shows estimated edge and a suggested euro stake. Stake sizing uses a
+€10 reference bankroll, full Kelly rounded down to cents. Calculations below the €0.10
+minimum show no stake; the previous 2% cap is removed. The reference bankroll is not an account balance. Numeric odds and
+probability calculations remain in the backend.
 
-External provider scans run on button press. The page reloads stored results every
-minute without spending provider credits. See the setup guide for supported
+**Fetch latest odds** explicitly calls The Odds API and uses credits. **Scan saved
+odds** recalculates selections using the local database with no provider calls.
+The page also reloads stored results every minute without spending provider credits.
+Expired data stays expired during local scans; it never triggers an automatic fetch. See the setup guide for supported
 markets, screening thresholds, token setup, source adapters and limitations.
 
 ### Market Analysis

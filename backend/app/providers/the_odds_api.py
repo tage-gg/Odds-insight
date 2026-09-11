@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timezone
 from typing import Any
 
@@ -10,6 +11,8 @@ from ..config import (
     ODDS_API_SPORTS,
     ODDS_API_TOTAL_LINE,
 )
+
+logger = logging.getLogger(__name__)
 
 ODDS_API_BASE_URL = "https://api.the-odds-api.com/v4"
 
@@ -79,6 +82,19 @@ async def fetch_football_odds() -> list[dict[str, Any]]:
                 continue
 
             if response.status_code != 200:
+                try:
+                    error = response.json()
+                except ValueError:
+                    error = {}
+                if isinstance(error, dict) and error.get("error_code") == "OUT_OF_USAGE_CREDITS":
+                    message = (
+                        "The Odds API: Du er tom for API-credits. "
+                        "Vent til kvoten fornyes, eller sjekk abonnementet ditt. "
+                        "Du kan fortsatt bruke Scan saved odds uten API-credits."
+                    )
+                    # Log only our message, never a request URL containing the API key.
+                    logger.warning(message)
+                    raise RuntimeError(message)
                 raise RuntimeError(
                     "Odds API error "
                     f"{response.status_code} for {sport}: "

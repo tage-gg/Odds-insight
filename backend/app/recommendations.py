@@ -1,7 +1,7 @@
 """Compare funded-bookmaker quotes with a separate reference consensus."""
 import hashlib
 from datetime import datetime, timedelta, timezone
-from math import isfinite
+from math import floor, isfinite
 
 from .analysis import analyse_fixture
 from .bookmakers import BOOKMAKERS, is_funded_bookmaker, reference_family
@@ -14,6 +14,16 @@ MAXIMUM_EDGE = 0.20  # Quarantine extreme discrepancies pending manual investiga
 MINIMUM_BOOKMAKERS = 3
 MAX_FETCH_AGE = timedelta(minutes=30)
 MAX_RECOMMENDATIONS = 10
+REFERENCE_BANKROLL_EUR = 10.0
+MINIMUM_STAKE_EUR = 0.10
+
+
+def suggested_stake(edge, decimal_odds):
+    fraction = min(1.0, max(0.0, edge / (decimal_odds - 1)))
+    # Full Kelly, rounded down. Do not raise a sub-minimum stake to €0.10.
+    stake = floor(REFERENCE_BANKROLL_EUR * fraction * 100 + 1e-9) / 100
+    return stake if stake >= MINIMUM_STAKE_EUR else 0.0
+
 
 
 def parse_time(value):
@@ -88,12 +98,14 @@ def get_recommendations(now=None):
         fetched = min(parse_time(row['captured_at']) for row in rows)
         updated = min(parse_time(row['quote_updated_at']) for row in rows)
         # Bind the ticket to both target quote and reference calculation.
-        identity = hashlib.sha256(f'{revision(quote)}:{outcome.consensus_probability:.12f}:{updated.isoformat()}'.encode()).hexdigest()
+        identity = hashlib.sha256(f'{revision(quote)}:{outcome.consensus_probability:.12f}:{updated.isoformat()}:full-kelly:{REFERENCE_BANKROLL_EUR}:{MINIMUM_STAKE_EUR}'.encode()).hexdigest()
         ranked.append((edge, Recommendation(
             id=identity, fixture_id=quote.fixture_id, league=analysis.league,
             kickoff=quote.kickoff.isoformat(), home_team=quote.home_team, away_team=quote.away_team,
             market='Match result · 90 minutes' if quote.market == 'h2h' else 'Total goals · 90 minutes',
-            selection=selection, bookmaker=config['name'], bookmaker_id=quote.bookmaker_id,
+            selection=selection, bookmaker=config['name'], bookmaker_id=quote.bookmaker_id, edge=edge,
+            suggested_stake_eur=suggested_stake(edge, quote.decimal_odds),
+            reference_bankroll_eur=REFERENCE_BANKROLL_EUR,
             bookmaker_url=quote.event_url or config['url'], link_type='provider_link' if quote.event_url else 'homepage',
             quote_source=quote.source_reference, quote_observed_at=quote.observed_at.isoformat(),
             fetched_at=fetched.isoformat(),

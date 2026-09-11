@@ -96,6 +96,9 @@ class Recommendation(BaseModel):
     selection: str
     bookmaker: str
     bookmaker_id: str
+    suggested_stake_eur: float = Field(ge=0)
+    reference_bankroll_eur: float = Field(gt=0)
+    edge: float
     bookmaker_url: str
     link_type: str
     quote_source: str

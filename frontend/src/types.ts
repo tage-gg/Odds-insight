@@ -9,6 +9,9 @@ export type Recommendation = {
     selection: string;
     bookmaker: string;
     bookmaker_id: string;
+    edge: number;
+    suggested_stake_eur: number;
+    reference_bankroll_eur: number;
     bookmaker_url: string;
     link_type: 'provider_link' | 'homepage';
     quote_source: string;
