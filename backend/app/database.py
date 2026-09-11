@@ -52,44 +52,10 @@ def initialize_database():
                 FOREIGN KEY(fixture_id) REFERENCES fixtures(fixture_id)
             );
 
-            CREATE TABLE IF NOT EXISTS paper_bankroll (
-                id INTEGER PRIMARY KEY CHECK (id = 1),
-                starting_bankroll REAL NOT NULL,
-                current_bankroll REAL NOT NULL,
-                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-            );
-
-            CREATE TABLE IF NOT EXISTS paper_bets (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                fixture_id TEXT NOT NULL,
-                league TEXT NOT NULL,
-                kickoff TEXT NOT NULL,
-                home_team TEXT NOT NULL,
-                away_team TEXT NOT NULL,
-                market TEXT NOT NULL,
-                selection TEXT NOT NULL,
-                selection_label TEXT NOT NULL,
-                line REAL,
-                bookmaker TEXT NOT NULL,
-                odds REAL NOT NULL,
-                edge REAL NOT NULL,
-                consensus_probability REAL NOT NULL,
-                fair_odds REAL NOT NULL,
-                stake REAL NOT NULL,
-                status TEXT NOT NULL DEFAULT 'open',
-                pnl REAL NOT NULL DEFAULT 0,
-                placed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                settled_at TEXT,
-                UNIQUE(fixture_id, market, selection, line)
-            );
-
-            CREATE TABLE IF NOT EXISTS match_results (
-                fixture_id TEXT PRIMARY KEY,
-                home_score INTEGER NOT NULL,
-                away_score INTEGER NOT NULL,
-                recorded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY(fixture_id) REFERENCES fixtures(fixture_id)
-            );
+            -- Remove storage for the retired simulation feature.
+            DROP TABLE IF EXISTS paper_bets;
+            DROP TABLE IF EXISTS paper_bankroll;
+            DROP TABLE IF EXISTS match_results;
             """
         )
 

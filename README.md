@@ -4,7 +4,7 @@ A full-stack web application for analysing football betting markets and identify
 
 Odds Insight was built as a personal development project to explore full-stack development, API integration, data processing and probability-based analysis.
 
-> **Note:** This application is an analytical and paper-trading project. It does not place real bets or connect to betting accounts yet.
+> **Note:** This application provides odds analysis. Bets must be placed separately with your bookmaker; it does not place bets or connect to betting accounts.
 
 ## Overview
 
@@ -19,7 +19,6 @@ The application then uses this data to:
 - Find the best available bookmaker price
 - Estimate potential value ("edge")
 - Measure agreement between bookmakers
-- Simulate betting strategies using a paper betting system
 
 The goal is to turn raw bookmaker data into structured and understandable market analysis.
 
@@ -96,26 +95,6 @@ ars-che-1,Premier League,2026-08-15T16:30:00Z,Arsenal,Chelsea,Bookmaker A,1.90,3
 ```
 
 Sample data is available in the `sample-data/` directory.
-
-### Paper Betting
-
-Odds Insight includes a paper betting system for testing strategies without using real money.
-
-Users can configure:
-
-- Starting bankroll
-- Minimum required edge
-- Maximum stake
-- Maximum number of bets
-- Supported markets
-
-Stake sizing uses a fractional Kelly approach based on the application's estimated probability and the available bookmaker odds.
-
-Paper bets, results and bankroll data are stored locally in SQLite.
-
-Match results can be entered manually, after which open paper bets are settled and the simulated bankroll and profit/loss are updated.
-
-No real bets are placed.
 
 ## Project Structure
 

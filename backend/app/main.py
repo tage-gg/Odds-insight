@@ -7,19 +7,7 @@ from .database import initialize_database
 from .models import (
     CsvImportResult,
     FixtureAnalysis,
-    MatchResultSaveRequest,
-    MatchResultSaveResult,
-    PaperBotResetRequest,
-    PaperBotRunRequest,
-    PaperBotRunResult,
-    PaperPortfolio,
     RefreshResult,
-)
-from .paper_bot import (
-    get_paper_portfolio,
-    reset_paper_bot,
-    run_paper_bot,
-    save_match_result,
 )
 from .service import (
     ensure_demo_data,
@@ -106,47 +94,3 @@ async def import_csv(file: UploadFile = File(...)):
 def reset_demo():
     replace_with_demo_data()
     return {"status": "ok"}
-
-
-@app.get("/api/paper-bot", response_model=PaperPortfolio)
-def paper_bot():
-    return get_paper_portfolio()
-
-
-@app.post("/api/paper-bot/run", response_model=PaperBotRunResult)
-def run_paper(request: PaperBotRunRequest):
-    try:
-        return run_paper_bot(
-            starting_bankroll=request.starting_bankroll,
-            minimum_edge=request.minimum_edge,
-            stake_fraction=request.stake_fraction,
-            max_bets=request.max_bets,
-            include_match=request.include_match,
-            include_totals=request.include_totals,
-            reset=request.reset,
-        )
-    except ValueError as e:
-        raise HTTPException(400, str(e)) from e
-
-
-@app.post("/api/paper-bot/reset", response_model=PaperPortfolio)
-def reset_paper(request: PaperBotResetRequest):
-    try:
-        return reset_paper_bot(request.starting_bankroll)
-    except ValueError as e:
-        raise HTTPException(400, str(e)) from e
-
-
-@app.post(
-    "/api/match-results",
-    response_model=MatchResultSaveResult,
-)
-def save_result(request: MatchResultSaveRequest):
-    try:
-        return save_match_result(
-            request.fixture_id,
-            request.home_score,
-            request.away_score,
-        )
-    except ValueError as e:
-        raise HTTPException(400, str(e)) from e
