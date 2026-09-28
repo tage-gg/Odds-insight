@@ -60,6 +60,47 @@ def initialize_database():
                 payload TEXT NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS reddice_quotes (
+                id TEXT PRIMARY KEY,
+                payload TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS reddice_sync (
+                id INTEGER PRIMARY KEY CHECK(id = 1),
+                last_attempt TEXT,
+                last_success TEXT,
+                error TEXT,
+                skipped INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE TABLE IF NOT EXISTS marathonbet_quotes (
+                id TEXT PRIMARY KEY,
+                payload TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS marathonbet_sync (
+                id INTEGER PRIMARY KEY CHECK(id = 1),
+                last_attempt TEXT,
+                last_success TEXT,
+                error TEXT,
+                skipped INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE TABLE IF NOT EXISTS betinasia_quotes (
+                id TEXT PRIMARY KEY,
+                payload TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS betinasia_sync (
+                id INTEGER PRIMARY KEY CHECK(id = 1),
+                last_attempt TEXT,
+                last_success TEXT,
+                error TEXT,
+                skipped INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE TABLE IF NOT EXISTS manual_recommendations (
+                id TEXT PRIMARY KEY,
+                quote_snapshot TEXT NOT NULL,
+                note TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+
             -- Remove storage for the retired simulation feature.
             DROP TABLE IF EXISTS paper_bets;
             DROP TABLE IF EXISTS paper_bankroll;

@@ -70,14 +70,16 @@ The backend excludes your five target brands from reference calculations, requir
 three reference bookmaker families, and compares their de-vigged probabilities with
 the actual target price. Target quotes expire after five minutes; reference data
 after thirty minutes. The frontend shows estimated edge and a suggested euro stake. Stake sizing uses a
-€10 reference bankroll, full Kelly rounded down to cents. Calculations below the €0.10
-minimum show no stake; the previous 2% cap is removed. The reference bankroll is not an account balance. Numeric odds and
+€10 reference bankroll, full Kelly rounded down to cents. All qualifying selections per match are shown,
+with no overall limit and only rounded stakes strictly above €0.10; the previous 2% cap is removed. The reference bankroll is not an account balance. Numeric odds and
 probability calculations remain in the backend.
 
 **Fetch latest odds** explicitly calls The Odds API and uses credits. **Scan saved
 odds** recalculates selections using the local database with no provider calls.
 The page also reloads stored results every minute without spending provider credits.
-Expired data stays expired during local scans; it never triggers an automatic fetch. See the setup guide for supported
+Scan saved odds includes expired prices for testing, clearly labels them and disables
+their bookmaker link. It preserves original timestamps and never fetches automatically.
+Already-started matches remain excluded. Normal loading shows only current selections. See the setup guide for supported
 markets, screening thresholds, token setup, source adapters and limitations.
 
 ### Market Analysis
@@ -234,3 +236,36 @@ backend/.venv/bin/python -m unittest discover -s backend/tests -v
 ```
 
 These checks use an isolated temporary database and mocked provider responses.
+
+## RedDice i den eksisterende analysen
+
+RedDice vises i samme shortlist og samme kort som Coolbet. «Fetch latest odds» forsøker både Odds API og RedDice; feil i én kilde hindrer ikke analyse av tilgjengelige lagrede priser. «Scan saved odds» bruker begge kilder lokalt uten nye eksterne kall.
+
+Scrapede priser kobles til en entydig referansekamp med samme hjemme-/bortelag og nøyaktig kampstart. Noen norske landslagsnavn har eksplisitte engelske aliaser. Ukjente eller tvetydige kamper hoppes over. RedDice må oppfylle de samme eksisterende filtrene som Coolbet: minst tre referansebookmakere, matching av marked/linje, edge fra 3 til 20 prosent og beregnet innsats over €0,10. RedDice brukes ikke som referanse for sin egen edge.
+
+Automatisk RedDice-henting bruker nå Altenars JSON-endepunkt `GetTopEvents` direkte, uten nettleser eller innlogging. Live-test 26. september 2026 returnerte seks 1X2-priser fra to kommende fotballkamper. Dekningen er begrenset til API-ets toppkamper og verifiserte 1X2-markeder; hele nettstedet og automatiske over/under-priser er ikke dekket. Manuell DOM-import støtter fortsatt 1X2 og halvmålslinjer. Ved API-feil beholdes tidligere priser med opprinnelig tidspunkt og synlig hentefeil.
+
+Trinnvis veiledning med eksportskript, importkommando og feilsøking: [RedDice-oppsett](REDDICE_SETUP.md).
+
+
+## Marathonbet via direkte API
+
+«Fetch latest odds» henter også Marathonbet fra `new.marathonbet.com/eag/event-line/api/v1/sports/top-events/prematch`. Dette er nettsidens offentlige JSON-kilde, uten innlogging, cookies eller tokens. Hentingen bruker systemets `curl` (må være installert); HTTP-klienten `httpx` fikk 403 i live-testen. Ingen nettleser er nødvendig.
+
+Dekning: kommende toppkamper i fotball, fulltid 1X2. Livekamper, øvrige idretter, handicap og over/under tas ikke inn. Prisene konverteres fra API-ets brøkformat til desimalodds. Live-test 26. september 2026 ga 72 priser fra 24 kamper; to kamper ble utelatt av valideringen. Dette er et udokumentert nettsted-API som kan endres, ikke en garantert komplett feed.
+
+Marathonbet bruker samme kampmatching, referansekrav, edge- og ferskhetsfiltre som Reddice. Umatchede priser lagres og vurderes igjen ved senere skanning. Ved feil beholdes tidligere priser med opprinnelig tidspunkt og synlig hentefeil. En vellykket henting erstatter det tidligere API-uttrekket. Den eksisterende innstillingen `MARATHONBET_FEED_MATCHES_ACCOUNT` gjelder kun Marathonbet-feeden fra The Odds API, ikke denne direkte integrasjonen.
+
+Bare Marathonbet, uten Odds API-credits:
+
+```sh
+curl --fail-with-body -X POST http://127.0.0.1:8000/api/marathonbet/refresh
+```
+
+`GET /api/marathonbet/odds` viser lagrede priser, ferskhet og hentestatus. Det må gå minst ett minutt mellom hentinger. Start backend på nytt for å opprette de nye databasetabellene.
+
+## BetInAsia BLACK via WebSocket
+
+«Fetch latest odds» forsøker også BLACKs `cpricefeed`, med en sesjon som legges lokalt i `backend/.env`. Adapteren leser opptil 50 kommende fotballkamper med fulltid 1X2 og bruker de samme analysefiltrene som de andre kildene. Manglende sesjon vises som hentefeil uten å hindre de andre kildene.
+
+**Status: implementert og lokalt testet, ikke live-verifisert med autentisert sesjon.** Prisene er oversiktspriser, ikke kupongbekreftede priser eller innsatsgrenser. Se [lokalt BLACK-oppsett](BETINASIA_SETUP.md). Tokenet skal ikke deles i chat eller Git.

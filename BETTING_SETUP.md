@@ -47,7 +47,7 @@ bookmaker's own site. Only its accepted-bet receipt confirms placement.
 | Destination | Current integration | What you need to do |
 | --- | --- | --- |
 | Coolbet | The Odds API lists `coolbet` in region `eu`; adapter implemented | Ensure your feed returns it for your competitions. Compare the quoted event, rules and prices with your actual account. No account credentials are required by this app. |
-| Marathonbet.com | The Odds API lists `marathonbet`, linked to a UK domain; automatic target mapping is disabled by default | Ask the provider/bookmaker whether this feed matches your `.com` account. If confirmed, enable the setting below. Otherwise obtain an account-appropriate quote feed and use the import contract. |
+| Marathonbet.com | Direct public JSON integration from `new.marathonbet.com`, verified 26 September 2026 | Fetch latest odds includes upcoming football top events, full-time 1X2. Requires system curl. See README. The separate Odds API Marathonbet mapping remains disabled unless account compatibility is confirmed. |
 | Reddice | No suitable public integration verified during this work | Confirm the exact site address with your account support. Request a permitted odds feed and event/selection links, with documentation. A destination link alone is not a price connection. |
 | BetInAsia BLACK | No currently usable account API verified during this work | Ask BLACK support about current API access for your account, including documentation, credentials and effective prices/commission. Do not assume historical broker API products still operate. |
 | Norsk Tipping | Official API portal exists; an accessible Oddsen feed and placement scope were not verified | Ask for the relevant product/access in its API portal. Obtain documentation for upcoming events, odds, market rules, timestamps and supported links. A portal account does not itself guarantee these permissions. |
@@ -279,11 +279,11 @@ Defined in `backend/app/recommendations.py`:
   all selections expire at kickoff.
 - Suspicious reference markets, mismatched goal lines and non-live reference imports
   are excluded. Demo data and generic CSV imports cannot stand in for live references.
-- At most one selection per fixture, up to ten overall.
+- All qualifying selections per fixture are shown, across markets and bookmakers, with no overall limit.
 - Suggested stake uses a €10 total reference bankroll (not €10 per bet):
   `floor(100 × 10 × min(1, max(0, edge / (decimal_odds − 1)))) / 100` euros.
   This is full Kelly, rounded down to cents, with no 2% cap.
-  Values below the €0.10 minimum show “No stake”; bookmaker minimums never increase the suggestion.
+  Only selections with a rounded suggested stake strictly above €0.10 are shown; bookmaker minimums never increase the suggestion.
 - Estimated edge and suggested stake appear on the card and in copied details. The €10 reference is not a connected balance and is not debited.
 - No bankroll access, bet submission, execution retries or bet tracking.
 
@@ -329,3 +329,16 @@ records. Automatic prefilled betslips depend on the destination supporting them.
 Any future bet-submission integration additionally needs documented quote checking,
 explicit stake/currency confirmation, idempotency, rejection handling and an
 accepted-bet receipt before the frontend may ever label a wager “placed”.
+
+
+## Testing saved odds after a restart
+
+Odds persist in SQLite across backend/frontend restarts. Normal loading excludes
+target prices older than five minutes and references older than thirty minutes.
+Click **Scan saved odds** to inspect expired saved prices without provider requests.
+Expired cards show historical edge/stake calculations, an explicit testing label
+and a disabled bookmaker link. Their original timestamps are not changed, and
+the preparation endpoint continues to reject expired selections. Already-started
+fixtures and selections failing the other screening rules remain excluded.
+The page keeps this inspection mode for local polling until you fetch new odds
+or reload the page. No bets are simulated or placed.

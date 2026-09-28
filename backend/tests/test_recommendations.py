@@ -180,14 +180,61 @@ class RecommendationTests(unittest.TestCase):
         self.save(decimal_odds=1.1, observed_at=self.now - timedelta(seconds=30))
         self.assertEqual(len(get_recommendations(self.now).recommendations), 1)
 
-    def test_limit_one_per_fixture_and_ten_total(self):
+    def test_returns_all_qualifying_selections_per_fixture_without_limit(self):
         for i in range(12):
             self.seed(fixture=str(i))
             self.save(fixture_id=str(i))
             self.save(fixture_id=str(i), bookmaker_id='reddice')
-        picks = get_recommendations(self.now).recommendations
-        self.assertEqual(len(picks), 10)
-        self.assertEqual(len({pick.fixture_id for pick in picks}), 10)
+            self.save(fixture_id=str(i), market='totals', outcome='over', line=2.5, decimal_odds=2.1)
+        for include_expired in (False, True):
+            with self.subTest(include_expired=include_expired):
+                feed = get_recommendations(self.now, include_expired=include_expired)
+                self.assertEqual(feed.fixtures_checked, 12)
+                self.assertEqual(len(feed.recommendations), 36)
+                self.assertEqual(len({pick.id for pick in feed.recommendations}), 36)
+                self.assertEqual({pick.fixture_id for pick in feed.recommendations},
+                                 {str(i) for i in range(12)})
+                edges = [pick.edge for pick in feed.recommendations]
+                self.assertEqual(edges, sorted(edges, reverse=True))
+
+    def test_only_stakes_strictly_above_ten_cents_are_shown(self):
+        self.seed()
+        for odds, expected_stake in ((4.31, None), (4.32, None), (4.34, .11)):
+            self.save(outcome='away', decimal_odds=odds)
+            for include_expired in (False, True):
+                with self.subTest(odds=odds, include_expired=include_expired):
+                    picks = get_recommendations(self.now, include_expired=include_expired).recommendations
+                    if expected_stake is None:
+                        self.assertEqual(picks, [])
+                    else:
+                        self.assertEqual(len(picks), 1)
+                        self.assertEqual(picks[0].suggested_stake_eur, expected_stake)
+
+    def test_expired_saved_scan_survives_restart_without_provider_requests(self):
+        self.seed()
+        self.save()
+        with db.database() as connection:
+            connection.execute("UPDATE odds SET captured_at = ?, quote_updated_at = ?",
+                               ((self.now - timedelta(hours=1)).isoformat(),) * 2)
+            connection.execute("UPDATE target_quotes SET payload = json_set(payload, '$.observed_at', ?)",
+                               ((self.now - timedelta(hours=1)).isoformat(),))
+        with patch('backend.app.service.fetch_football_odds', AsyncMock(side_effect=AssertionError('Unexpected provider request'))) as provider:
+            for _ in range(2):
+                with TestClient(app) as client:
+                    self.assertEqual(client.get('/api/recommendations').json()['recommendations'], [])
+                    feed = client.get('/api/recommendations?include_expired=true').json()
+                    self.assertTrue(feed['includes_expired'])
+                    self.assertEqual(feed['saved_fixtures'], 1)
+                    self.assertEqual(len(feed['recommendations']), 1)
+                    pick = feed['recommendations'][0]
+                    self.assertLess(datetime.fromisoformat(pick['expires_at']), self.now)
+                    self.assertEqual(client.post('/api/recommendations/' + pick['id'] + '/prepare').status_code, 409)
+            provider.assert_not_awaited()
+
+    def test_saved_preview_still_excludes_started_fixtures(self):
+        self.seed()
+        self.save()
+        self.assertEqual(get_recommendations(self.now + timedelta(hours=3), include_expired=True).recommendations, [])
 
     def test_startup_local_scans_and_review_never_call_provider(self):
         self.seed()

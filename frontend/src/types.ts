@@ -21,6 +21,8 @@ export type Recommendation = {
 };
 
 export type RecommendationFeed = {
+    includes_expired: boolean;
+    saved_fixtures: number;
     checked_at: string;
     last_fetched_at: string | null;
     fixtures_checked: number;

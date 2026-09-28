@@ -16,6 +16,9 @@ from .models import (
     RecommendationFeed,
 )
 from .recommendations import get_recommendations
+from .reddice import router as reddice_router
+from .marathonbet import router as marathonbet_router
+from .betinasia import router as betinasia_router
 from .service import (
     ensure_demo_data,
     get_all_analyses,
@@ -38,6 +41,9 @@ app = FastAPI(
     version="0.2.0",
     lifespan=lifespan,
 )
+app.include_router(reddice_router)
+app.include_router(marathonbet_router)
+app.include_router(betinasia_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -104,8 +110,8 @@ def reset_demo():
 
 
 @app.get("/api/recommendations", response_model=RecommendationFeed)
-def recommendations():
-    return get_recommendations()
+def recommendations(include_expired: bool = False):
+    return get_recommendations(include_expired=include_expired)
 
 
 class QuoteImport(BaseModel):

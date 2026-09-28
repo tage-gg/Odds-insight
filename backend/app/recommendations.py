@@ -8,12 +8,13 @@ from .bookmakers import BOOKMAKERS, is_funded_bookmaker, reference_family
 from .database import database
 from .models import Recommendation, RecommendationFeed
 from .target_quotes import TargetQuote, TARGET_MAX_AGE, revision
+from .providers.reddice_mapping import map_quotes
+from .providers.betinasia import session_token
 
 MINIMUM_EDGE = 0.03
 MAXIMUM_EDGE = 0.20  # Quarantine extreme discrepancies pending manual investigation.
 MINIMUM_BOOKMAKERS = 3
 MAX_FETCH_AGE = timedelta(minutes=30)
-MAX_RECOMMENDATIONS = 10
 REFERENCE_BANKROLL_EUR = 10.0
 MINIMUM_STAKE_EUR = 0.10
 
@@ -34,13 +35,35 @@ def parse_time(value):
         return None
 
 
-def get_recommendations(now=None):
+def get_recommendations(now=None, *, include_expired=False):
     now = now or datetime.now(timezone.utc)
     with database() as connection:
         connection.execute('BEGIN')
         fixtures = {row['fixture_id']: dict(row) for row in connection.execute('SELECT * FROM fixtures')}
         all_rows = connection.execute("SELECT * FROM odds WHERE source = 'live'").fetchall()
         saved_quotes = connection.execute('SELECT payload FROM target_quotes').fetchall()
+        reddice_rows = connection.execute('SELECT payload FROM reddice_quotes').fetchall()
+        reddice_status = connection.execute('SELECT * FROM reddice_sync WHERE id = 1').fetchone()
+
+        marathon_rows = connection.execute('SELECT payload FROM marathonbet_quotes').fetchall()
+        marathon_status = connection.execute('SELECT * FROM marathonbet_sync WHERE id = 1').fetchone()
+
+        black_rows = connection.execute('SELECT payload FROM betinasia_quotes').fetchall()
+        black_status = connection.execute('SELECT * FROM betinasia_sync WHERE id = 1').fetchone()
+
+    mapped_black = map_quotes(black_rows, fixtures, bookmaker_id='betinasia', source_reference='betinasia:cpricefeed')
+    mapped_marathon = map_quotes(marathon_rows, fixtures, bookmaker_id='marathonbet', source_reference='marathonbet:public-api')
+    mapped_reddice = map_quotes(reddice_rows, fixtures)
+    # Re-match on every local scan so reference refreshes cannot leave stale mappings.
+    candidates = {}
+    for saved in [*saved_quotes, *({'payload': q.model_dump_json()} for q in [*mapped_reddice, *mapped_marathon, *mapped_black])]:
+        try:
+            quote = TargetQuote.model_validate_json(saved['payload'])
+        except ValueError:
+            continue
+        old = candidates.get(quote.identity)
+        if old is None or quote.observed_at > old.observed_at:
+            candidates[quote.identity] = quote
 
     reference_rows = {}
     latest = None
@@ -48,8 +71,8 @@ def get_recommendations(now=None):
         fetched, updated = parse_time(row['captured_at']), parse_time(row['quote_updated_at'])
         if fetched and fetched <= now:
             latest = max(latest, fetched) if latest else fetched
-        if (fetched is None or updated is None or not 0 <= (now - fetched).total_seconds() < MAX_FETCH_AGE.total_seconds()
-                or not 0 <= (now - updated).total_seconds() < MAX_FETCH_AGE.total_seconds()
+        if (fetched is None or updated is None or fetched > now or updated > now
+                or (not include_expired and (now - fetched >= MAX_FETCH_AGE or now - updated >= MAX_FETCH_AGE))
                 or is_funded_bookmaker(row['bookmaker'])):
             continue
         family = reference_family(row['bookmaker'])
@@ -60,15 +83,12 @@ def get_recommendations(now=None):
             group[family] = dict(row)
 
     quotes = []
-    for saved in saved_quotes:
-        try:
-            quote = TargetQuote.model_validate_json(saved['payload'])
-        except ValueError:
-            continue
+    for quote in candidates.values():
         fixture = fixtures.get(quote.fixture_id)
         if (not fixture or fixture['home_team'] != quote.home_team or fixture['away_team'] != quote.away_team
                 or parse_time(fixture['kickoff']) != quote.kickoff or quote.kickoff <= now
-                or not now - TARGET_MAX_AGE < quote.observed_at <= now):
+                or quote.observed_at > now
+                or (not include_expired and now - quote.observed_at >= TARGET_MAX_AGE)):
             continue
         quotes.append(quote)
 
@@ -92,6 +112,9 @@ def get_recommendations(now=None):
         edge = outcome.consensus_probability * quote.decimal_odds - 1
         if not isfinite(edge) or not MINIMUM_EDGE <= edge <= MAXIMUM_EDGE:
             continue
+        stake = suggested_stake(edge, quote.decimal_odds)
+        if stake <= MINIMUM_STAKE_EUR:
+            continue
         config = BOOKMAKERS[quote.bookmaker_id]
         selection = ({'home': f'{quote.home_team} to win', 'away': f'{quote.away_team} to win', 'draw': 'Draw'}[quote.outcome]
                      if quote.market == 'h2h' else f'{quote.outcome.title()} {quote.line:g} goals')
@@ -104,7 +127,7 @@ def get_recommendations(now=None):
             kickoff=quote.kickoff.isoformat(), home_team=quote.home_team, away_team=quote.away_team,
             market='Match result · 90 minutes' if quote.market == 'h2h' else 'Total goals · 90 minutes',
             selection=selection, bookmaker=config['name'], bookmaker_id=quote.bookmaker_id, edge=edge,
-            suggested_stake_eur=suggested_stake(edge, quote.decimal_odds),
+            suggested_stake_eur=stake,
             reference_bankroll_eur=REFERENCE_BANKROLL_EUR,
             bookmaker_url=quote.event_url or config['url'], link_type='provider_link' if quote.event_url else 'homepage',
             quote_source=quote.source_reference, quote_observed_at=quote.observed_at.isoformat(),
@@ -113,20 +136,38 @@ def get_recommendations(now=None):
                            fetched + MAX_FETCH_AGE, updated + MAX_FETCH_AGE).isoformat(),
         )))
     ranked.sort(key=lambda item: (-item[0], item[1].kickoff, item[1].id))
-    selected, seen = [], set()
-    for _, pick in ranked:
-        if pick.fixture_id not in seen:
-            selected.append(pick)
-            seen.add(pick.fixture_id)
-        if len(selected) >= MAX_RECOMMENDATIONS:
-            break
+    selected = [pick for _, pick in ranked]
     statuses = []
     for key, config in BOOKMAKERS.items():
-        count = sum(quote.bookmaker_id == key for quote in quotes)
+        saved_count = sum(quote.bookmaker_id == key for quote in quotes)
+        count = sum(quote.bookmaker_id == key and now - quote.observed_at < TARGET_MAX_AGE for quote in quotes)
         statuses.append({'id': key, 'name': config['name'], 'url': config['url'],
-                         'fresh_quotes': count, 'feed_available': bool(config['provider_key']),
-                         'status': 'Prices available' if count else 'Awaiting provider prices' if config['provider_key'] else 'Adapter required'})
+                         'fresh_quotes': count, 'saved_quotes': saved_count, 'feed_available': bool(config['provider_key']),
+                         'status': 'Prices available' if count else 'Saved prices expired' if saved_count else 'Awaiting provider prices' if config['provider_key'] else 'Adapter required'})
+        if key == 'reddice':
+            statuses[-1]['feed_available'] = True
+            statuses[-1]['status'] = ('Prices available' if count else
+                'Saved prices expired' if saved_count else
+                'Stored odds need matching reference fixtures' if reddice_rows else 'Awaiting RedDice prices')
+            if reddice_status and reddice_status['error']:
+                statuses[-1]['status'] += ' · Last RedDice fetch failed'
+        if key == 'marathonbet':
+            statuses[-1]['feed_available'] = True
+            statuses[-1]['status'] = ('Prices available' if count else
+                'Saved prices expired' if saved_count else
+                'Stored odds need matching reference fixtures' if marathon_rows else 'Awaiting Marathonbet prices')
+            if marathon_status and marathon_status['error']:
+                statuses[-1]['status'] += ' · Last Marathonbet fetch failed'
+        if key == 'betinasia':
+            statuses[-1]['feed_available'] = bool(session_token())
+            statuses[-1]['status'] = ('Prices available' if count else
+                'Stored odds need matching reference fixtures' if black_rows else
+                'BLACK session configured · connection not yet verified' if session_token() else
+                'Set BETINASIA_SESSION_TOKEN locally · connection not yet verified')
+            if black_status and black_status['error']:
+                statuses[-1]['status'] += ' · Last BLACK fetch failed'
     return RecommendationFeed(
         checked_at=now.isoformat(), last_fetched_at=latest.isoformat() if latest else None,
         fixtures_checked=len(checked), needs_refresh=not bool(checked), recommendations=selected, bookmakers=statuses,
+        includes_expired=include_expired, saved_fixtures=len(fixtures),
     )

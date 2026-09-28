@@ -108,6 +108,8 @@ class Recommendation(BaseModel):
 
 
 class RecommendationFeed(BaseModel):
+    includes_expired: bool = False
+    saved_fixtures: int = 0
     checked_at: str
     last_fetched_at: str | None
     fixtures_checked: int

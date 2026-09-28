@@ -5,7 +5,7 @@ from .config import MARATHONBET_FEED_MATCHES_ACCOUNT
 
 BOOKMAKERS = {
     'reddice': {'name': 'Reddice', 'url': 'https://reddice.com/', 'host': 'reddice.com', 'provider_key': None},
-    'marathonbet': {'name': 'Marathonbet', 'url': 'https://marathonbet.com/', 'host': 'marathonbet.com', 'provider_key': 'marathonbet' if MARATHONBET_FEED_MATCHES_ACCOUNT else None},
+    'marathonbet': {'name': 'Marathonbet', 'url': 'https://new.marathonbet.com/en/betting', 'host': 'marathonbet.com', 'provider_key': 'marathonbet' if MARATHONBET_FEED_MATCHES_ACCOUNT else None},
     'betinasia': {'name': 'BetInAsia BLACK', 'url': 'https://black.betinasia.com/', 'host': 'black.betinasia.com', 'provider_key': None},
     'coolbet': {'name': 'Coolbet', 'url': 'https://coolbet.com/', 'host': 'coolbet.com', 'provider_key': 'coolbet'},
     'norsk_tipping': {'name': 'Norsk Tipping', 'url': 'https://www.norsk-tipping.no/', 'host': 'norsk-tipping.no', 'provider_key': None},

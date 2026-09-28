@@ -80,3 +80,6 @@ footer { font-size: 11px; color: #8fa5b8; padding: 22px 0 30px; }
 @media (max-width: 1000px) { .intro { flex-wrap: wrap; } }
 @media (max-width: 760px) { .scanActions { width: 100%; } .scanActions > div { flex: 1 1 190px; } }
 .bookmakerLink[aria-disabled="true"] { opacity: .55; cursor: wait; }
+
+.expiredNotice { color: #f8d0ad; background: #30251e; border: 1px solid #805c40; padding: 10px 12px; border-radius: 8px; font-size: 12px; line-height: 1.6; }
+.bookmakerLink[aria-disabled="true"] { cursor: not-allowed; }
