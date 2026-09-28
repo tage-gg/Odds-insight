@@ -2,6 +2,7 @@
 import copy
 import json
 import os
+import ssl
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -101,6 +102,19 @@ class ConnectionTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(session_token(), '')
                 with self.assertRaises(RuntimeError):
                     await fetch_quotes()
+
+    async def test_connection_uses_verified_ca_bundle(self):
+        socket = AsyncMock()
+        connection = AsyncMock()
+        connection.__aenter__.return_value = socket
+        with patch.dict(os.environ, {'BETINASIA_SESSION_TOKEN': 'test-private-value'}), patch(
+                'websockets.asyncio.client.connect', return_value=connection) as connect, patch(
+                'backend.app.providers.betinasia.collect', new=AsyncMock(return_value=([], 0))):
+            await fetch_quotes()
+        context = connect.call_args.kwargs['ssl']
+        self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)
+        self.assertTrue(context.check_hostname)
+        self.assertGreater(len(context.get_ca_certs()), 0)
 
     async def test_connection_error_does_not_expose_token(self):
         with patch.dict(os.environ, {'BETINASIA_SESSION_TOKEN': 'test-private-value'}), patch(

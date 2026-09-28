@@ -29,3 +29,7 @@ export async function refreshMarathonbet() {
 export async function refreshBetInAsia() {
     await check(await fetch(`${API}/api/betinasia/refresh`, { method: 'POST' }));
 }
+
+export async function refreshNorskTipping() {
+    await check(await fetch(`${API}/api/norsk_tipping/refresh`, { method: 'POST' }));
+}

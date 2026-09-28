@@ -51,12 +51,16 @@ def get_recommendations(now=None, *, include_expired=False):
         black_rows = connection.execute('SELECT payload FROM betinasia_quotes').fetchall()
         black_status = connection.execute('SELECT * FROM betinasia_sync WHERE id = 1').fetchone()
 
+        nt_rows = connection.execute('SELECT payload FROM norsk_tipping_quotes').fetchall()
+        nt_status = connection.execute('SELECT * FROM norsk_tipping_sync WHERE id = 1').fetchone()
+
+    mapped_nt = map_quotes(nt_rows, fixtures, bookmaker_id='norsk_tipping', source_reference='norsk_tipping:public-api')
     mapped_black = map_quotes(black_rows, fixtures, bookmaker_id='betinasia', source_reference='betinasia:cpricefeed')
     mapped_marathon = map_quotes(marathon_rows, fixtures, bookmaker_id='marathonbet', source_reference='marathonbet:public-api')
     mapped_reddice = map_quotes(reddice_rows, fixtures)
     # Re-match on every local scan so reference refreshes cannot leave stale mappings.
     candidates = {}
-    for saved in [*saved_quotes, *({'payload': q.model_dump_json()} for q in [*mapped_reddice, *mapped_marathon, *mapped_black])]:
+    for saved in [*saved_quotes, *({'payload': q.model_dump_json()} for q in [*mapped_reddice, *mapped_marathon, *mapped_black, *mapped_nt])]:
         try:
             quote = TargetQuote.model_validate_json(saved['payload'])
         except ValueError:
@@ -162,10 +166,18 @@ def get_recommendations(now=None, *, include_expired=False):
             statuses[-1]['feed_available'] = bool(session_token())
             statuses[-1]['status'] = ('Prices available' if count else
                 'Stored odds need matching reference fixtures' if black_rows else
-                'BLACK session configured · connection not yet verified' if session_token() else
-                'Set BETINASIA_SESSION_TOKEN locally · connection not yet verified')
+                ('Awaiting fresh BLACK prices' if black_status and black_status['last_success'] else
+                 'BLACK session configured · awaiting first fetch') if session_token() else
+                'Set BETINASIA_SESSION_TOKEN locally')
             if black_status and black_status['error']:
                 statuses[-1]['status'] += ' · Last BLACK fetch failed'
+        if key == 'norsk_tipping':
+            statuses[-1]['feed_available'] = True
+            statuses[-1]['status'] = ('Prices available' if count else
+                'Saved prices expired' if saved_count else
+                'Stored odds need matching reference fixtures' if nt_rows else 'Awaiting Norsk Tipping prices')
+            if nt_status and nt_status['error']:
+                statuses[-1]['status'] += ' · Last Norsk Tipping fetch failed'
     return RecommendationFeed(
         checked_at=now.isoformat(), last_fetched_at=latest.isoformat() if latest else None,
         fixtures_checked=len(checked), needs_refresh=not bool(checked), recommendations=selected, bookmakers=statuses,

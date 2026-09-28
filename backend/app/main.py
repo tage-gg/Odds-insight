@@ -18,6 +18,7 @@ from .models import (
 from .recommendations import get_recommendations
 from .reddice import router as reddice_router
 from .marathonbet import router as marathonbet_router
+from .norsk_tipping import router as norsk_tipping_router
 from .betinasia import router as betinasia_router
 from .service import (
     ensure_demo_data,
@@ -43,6 +44,7 @@ app = FastAPI(
 )
 app.include_router(reddice_router)
 app.include_router(marathonbet_router)
+app.include_router(norsk_tipping_router)
 app.include_router(betinasia_router)
 
 app.add_middleware(

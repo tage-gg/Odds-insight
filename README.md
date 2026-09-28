@@ -268,4 +268,8 @@ curl --fail-with-body -X POST http://127.0.0.1:8000/api/marathonbet/refresh
 
 «Fetch latest odds» forsøker også BLACKs `cpricefeed`, med en sesjon som legges lokalt i `backend/.env`. Adapteren leser opptil 50 kommende fotballkamper med fulltid 1X2 og bruker de samme analysefiltrene som de andre kildene. Manglende sesjon vises som hentefeil uten å hindre de andre kildene.
 
-**Status: implementert og lokalt testet, ikke live-verifisert med autentisert sesjon.** Prisene er oversiktspriser, ikke kupongbekreftede priser eller innsatsgrenser. Se [lokalt BLACK-oppsett](BETINASIA_SETUP.md). Tokenet skal ikke deles i chat eller Git.
+**Status: live-verifisert 28. september 2026 med autentisert lokal sesjon: 138 priser fra 46 kommende kamper.** Prisene er oversiktspriser, ikke kupongbekreftede priser eller innsatsgrenser. Se [lokalt BLACK-oppsett](BETINASIA_SETUP.md). Tokenet skal ikke deles i chat eller Git.
+
+## Norsk Tipping via direkte API
+
+«Fetch latest odds» henter også åpne fulltid HUB-priser fra Norsk Tippings offentlige dagskupong for i dag og i morgen. Ingen token eller innlogging kreves. Live-test 28. september 2026 ga 78 priser fra 26 kommende fotballkamper. Priser matches mot samme referansefeed og vurderes med samme filtre som Reddice og Marathonbet. Start backend på nytt etter oppdateringen. Se [Norsk Tipping-oppsett](NORSK_TIPPING_SETUP.md) for dekning, API-kommando og feilhåndtering.

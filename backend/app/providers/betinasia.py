@@ -1,8 +1,11 @@
-"""Read-only BLACK cpricefeed adapter. Live authenticated validation is still required."""
+"""Read-only BLACK cpricefeed adapter. Uses an explicitly verified CA bundle on macOS as well as Linux."""
 import asyncio
 import json
 import logging
 import os
+import ssl
+
+import certifi
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 
@@ -162,11 +165,15 @@ async def fetch_quotes():
         logger.disabled = True
         async with asyncio.timeout(45):
             async with connect(WS_URL + '?' + urlencode({'token': token, 'lang': 'en'}),
-                               origin='https://black.betinasia.com', open_timeout=15,
+                               origin='https://black.betinasia.com', ssl=ssl.create_default_context(cafile=certifi.where()), open_timeout=15,
                                close_timeout=3, max_size=8 * 1024 * 1024, logger=logger) as socket:
                 return await collect(socket)
     except asyncio.CancelledError:
         raise
+    except ssl.SSLCertVerificationError:
+        raise RuntimeError('BLACK: TLS-sertifikatet kunne ikke verifiseres. Oppdater certifi i backend-miljøet; tidligere odds er beholdt.') from None
+    except TimeoutError:
+        raise RuntimeError('BLACK: tilkobling eller synkronisering tok for lang tid. Tidligere odds er beholdt.') from None
     except Exception:
         # Never return server errors, connection URLs, account frames or credentials.
-        raise RuntimeError('BLACK-henting feilet eller ga ufullstendige data. Kontroller lokal sesjon; tidligere odds er beholdt. Integrasjonen er ennå ikke verifisert mot en innlogget strøm.') from None
+        raise RuntimeError('BLACK-henting feilet eller ga ufullstendige data. Kontroller lokal sesjon; tidligere odds er beholdt.') from None

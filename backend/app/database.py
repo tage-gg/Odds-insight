@@ -82,6 +82,17 @@ def initialize_database():
                 error TEXT,
                 skipped INTEGER NOT NULL DEFAULT 0
             );
+            CREATE TABLE IF NOT EXISTS norsk_tipping_quotes (
+                id TEXT PRIMARY KEY,
+                payload TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS norsk_tipping_sync (
+                id INTEGER PRIMARY KEY CHECK(id = 1),
+                last_attempt TEXT,
+                last_success TEXT,
+                error TEXT,
+                skipped INTEGER NOT NULL DEFAULT 0
+            );
             CREATE TABLE IF NOT EXISTS betinasia_quotes (
                 id TEXT PRIMARY KEY,
                 payload TEXT NOT NULL

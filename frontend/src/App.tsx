@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { getRecommendations, refreshRealOdds, refreshReddice, refreshMarathonbet, refreshBetInAsia } from './api';
+import { getRecommendations, refreshRealOdds, refreshReddice, refreshMarathonbet, refreshBetInAsia, refreshNorskTipping } from './api';
 import type { Recommendation, RecommendationFeed } from './types';
 
 const euro = (value: number) => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(value);
@@ -110,9 +110,9 @@ export default function App() {
             // Only this explicit action may request new data from The Odds API.
             const warnings: string[] = [];
             if (action === 'fetch') {
-                const results = await Promise.allSettled([refreshRealOdds(), refreshReddice(), refreshMarathonbet(), refreshBetInAsia()]);
+                const results = await Promise.allSettled([refreshRealOdds(), refreshReddice(), refreshMarathonbet(), refreshBetInAsia(), refreshNorskTipping()]);
                 results.forEach((result, index) => {
-                    if (result.status === 'rejected') warnings.push(`${['Odds API', 'RedDice', 'Marathonbet', 'BLACK'][index]}: ${result.reason instanceof Error ? result.reason.message : 'Fetch failed'}`);
+                    if (result.status === 'rejected') warnings.push(`${['Odds API', 'RedDice', 'Marathonbet', 'BLACK', 'Norsk Tipping'][index]}: ${result.reason instanceof Error ? result.reason.message : 'Fetch failed'}`);
                 });
             }
             setFeed(await getRecommendations(includeExpired.current));
@@ -160,7 +160,7 @@ export default function App() {
                 <div className="bookmakerConnections">{feed.bookmakers.map(book => <div key={book.id}>
                     <a href={book.url} target="_blank" rel="noopener noreferrer">{book.name} ↗</a>
                     <span>{book.status}</span>
-                    <small>{book.fresh_quotes ? `${book.fresh_quotes} recent prices` : ['reddice', 'marathonbet'].includes(book.id) ? 'Public bookmaker odds · matched against reference markets' : book.id === 'betinasia' ? 'BLACK price stream · local session required' : book.feed_available ? 'Included when returned by The Odds API' : 'Needs an approved price feed'}</small>
+                    <small>{book.fresh_quotes ? `${book.fresh_quotes} recent prices` : ['reddice', 'marathonbet', 'norsk_tipping'].includes(book.id) ? 'Public bookmaker odds · matched against reference markets' : book.id === 'betinasia' ? 'BLACK price stream · local session required' : book.feed_available ? 'Included when returned by The Odds API' : 'Needs an approved price feed'}</small>
                 </div>)}</div>
                 <p>Account balances and login sessions are not connected. Only selections priced at these bookmakers appear below.</p>
             </details>}

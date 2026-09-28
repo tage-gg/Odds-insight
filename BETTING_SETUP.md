@@ -50,7 +50,7 @@ bookmaker's own site. Only its accepted-bet receipt confirms placement.
 | Marathonbet.com | Direct public JSON integration from `new.marathonbet.com`, verified 26 September 2026 | Fetch latest odds includes upcoming football top events, full-time 1X2. Requires system curl. See README. The separate Odds API Marathonbet mapping remains disabled unless account compatibility is confirmed. |
 | Reddice | No suitable public integration verified during this work | Confirm the exact site address with your account support. Request a permitted odds feed and event/selection links, with documentation. A destination link alone is not a price connection. |
 | BetInAsia BLACK | No currently usable account API verified during this work | Ask BLACK support about current API access for your account, including documentation, credentials and effective prices/commission. Do not assume historical broker API products still operate. |
-| Norsk Tipping | Official API portal exists; an accessible Oddsen feed and placement scope were not verified | Ask for the relevant product/access in its API portal. Obtain documentation for upcoming events, odds, market rules, timestamps and supported links. A portal account does not itself guarantee these permissions. |
+| Norsk Tipping | Public Oddsen daily-coupon JSON adapter, live-tested 28 September 2026 | Upcoming football, full-time 1X2, today and tomorrow. Included in Fetch latest odds; no token needed. See NORSK_TIPPING_SETUP.md. No bet placement. |
 
 Official sources checked:
 

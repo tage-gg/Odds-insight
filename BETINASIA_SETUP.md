@@ -1,8 +1,8 @@
 # BetInAsia BLACK – direkte prisstrøm
 
-Status: implementert og lokalt testet, men **ikke live-verifisert med innlogget BLACK-sesjon**. Offentlig tilgang viser demo. Ingen demosesjon brukes som kilde til anbefalinger.
+Status: **live-verifisert med lokal innlogget sesjon 28. september 2026**. Hentingen returnerte 138 priser fra 46 kommende fotballkamper; fire kamper ble utelatt av valideringen. Offentlig tilgang viser demo, som ikke brukes som kilde til anbefalinger.
 
-Adapteren bruker `wss://black.betinasia.com/cpricefeed/`. Meldingsformatet er basert på brukerens `event`/`offers_hcap`-eksempler og BLACKs offentlige klientkode. Synkronisering og abonnement er testet med simulerte strømmer. Vi har ikke mottatt et komplett autentisert uttrekk med kommende kamp og tilhørende odds, så faktisk dekning og serverens abonnementsrespons må bekreftes ved første lokale henting.
+Adapteren bruker `wss://black.betinasia.com/cpricefeed/`. TLS-verifisering bruker `certifi` eksplisitt, fordi enkelte macOS-installasjoner av Python mangler en standard sertifikatfil. Sertifikat- og vertsnavnkontroll er fortsatt på.
 
 ## Lokalt oppsett
 
@@ -36,4 +36,4 @@ Adapteren bruker `wss://black.betinasia.com/cpricefeed/`. Meldingsformatet er ba
 - Fast tilkoblingsadresse, bare lesende `watch_hcaps`-abonnement, 45 sekunders samlet tidsgrense og minst ett minutt mellom hentinger. Ingen plassering av spill, innlogging eller automatisk tokenfornyelse.
 - Ved manglende/utløpt sesjon, timeout eller ugyldige/tomme data beholdes gamle priser med opprinnelig tidspunkt og hentefeil. Ingen delvis uferdig abonnementsrespons lagres.
 
-Den innloggede live-testen gjenstår. Vellykkede lokale tester betyr ikke at innlogging, komplett markedsdekning eller priser på kontoen er verifisert.
+Live-testen bekrefter henting av oversiktspriser med den lokale sesjonen. Den bekrefter ikke komplett markedsdekning eller kupongpriser og innsatsgrenser.

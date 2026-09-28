@@ -6,3 +6,4 @@ httpx==0.28.1
 python-dotenv==1.0.1
 playwright>=1.55,<2
 websockets>=15,<18
+certifi>=2024.2.2
