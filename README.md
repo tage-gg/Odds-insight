@@ -50,37 +50,33 @@ The goal is to turn raw bookmaker data into structured and understandable market
 
 ### Funded-Bookmaker Review Workflow
 
-Read [BETTING_SETUP.mp](BETTING_SETUP.mp) for the complete setup guide and the
-remaining access requirements for Reddice, Marathonbet.com, BetInAsia BLACK,
-Coolbet and Norsk Tipping.
+**Fetch latest odds** starts a backend monitor that fetches RedDice, Marathonbet,
+BetInAsia BLACK, Norsk Tipping and Coolbet directly. Each round is followed by a 60-second
+pause; the frontend reloads results every five seconds. **Stop monitoring** stops
+it. Closing the page does not stop monitoring while the backend remains running;
+restarting the backend requires starting monitoring again. Run one backend worker.
 
-The Odds API provides the reference market. A separate current quote from one
-of your five destinations is required for a suggestion. Coolbet quotes are
-imported from the provider when available. Marathon's regional mapping is opt-in;
-the other destinations need an approved feed adapter. The app includes a validated,
-authenticated target-quote import contract and a command-line import helper.
+The frontend never requests The Odds API. Existing fresh Odds API data can serve
+as an optional backend comparison source, but its prices never become shortlist
+selections. No automated task refreshes that paid source. Its existing backend
+refresh endpoint remains available for deliberate reference updates only.
 
-The frontend displays a shortlist and connection statuses. **Open bookmaker**
-opens the supplied bookmaker link directly in a new tab, or an explicitly labelled
-homepage fallback. No checkbox or intermediate review panel is required. Final wager
-confirmation happens on the bookmaker website. No account login, stake submission
-or accepted-bet tracking is connected.
+Matches are discovered from bookmaker snapshots, including matches absent from
+The Odds API. Edge uses de-vigged comparison prices from at least three other
+bookmaker families, excluding the target itself. Complete direct 1X2 markets can
+provide those references. Positive edges up to 20% are shown; larger discrepancies
+and anomalous reference markets remain excluded. Small suggested stakes no longer
+hide an otherwise qualifying positive edge. Direct prices expire after five
+minutes; cached external reference data after thirty minutes.
 
-The backend excludes your five target brands from reference calculations, requires
-three reference bookmaker families, and compares their de-vigged probabilities with
-the actual target price. Target quotes expire after five minutes; reference data
-after thirty minutes. The frontend shows estimated edge and a suggested euro stake. Stake sizing uses a
-€10 reference bankroll, full Kelly rounded down to cents. All qualifying selections per match are shown,
-with no overall limit and only rounded stakes strictly above €0.10; the previous 2% cap is removed. The reference bankroll is not an account balance. Numeric odds and
-probability calculations remain in the backend.
+**Coolbet now starts its own background browser automatically**, but the live
+test in this environment still reaches Coolbet's access-control page. See [COOLBET_SETUP.md](COOLBET_SETUP.md).
+The source reports errors and never falls back to paid target prices. BLACK still requires a valid local session token. Without BLACK or cached
+reference coverage, three public sources alone cannot supply three *other*
+references for a target. See [DIRECT_DATA_SETUP.md](DIRECT_DATA_SETUP.md) for the
+current workflow and [BETTING_SETUP.md](BETTING_SETUP.md) for legacy adapter details.
 
-**Fetch latest odds** explicitly calls The Odds API and uses credits. **Scan saved
-odds** recalculates selections using the local database with no provider calls.
-The page also reloads stored results every minute without spending provider credits.
-Scan saved odds includes expired prices for testing, clearly labels them and disables
-their bookmaker link. It preserves original timestamps and never fetches automatically.
-Already-started matches remain excluded. Normal loading shows only current selections. See the setup guide for supported
-markets, screening thresholds, token setup, source adapters and limitations.
+Bookmaker links open for manual placement. No bets are submitted by this app.
 
 ### Market Analysis
 

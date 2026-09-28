@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { getRecommendations, refreshRealOdds, refreshReddice, refreshMarathonbet, refreshBetInAsia, refreshNorskTipping } from './api';
+import { getRecommendations, getMonitor, setMonitoring } from './api';
+import type { MonitorStatus } from './api';
 import type { Recommendation, RecommendationFeed } from './types';
 
 const euro = (value: number) => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(value);
 const stakeLabel = (value: number) => value > 0 ? euro(value) : 'No stake (below €0.10)';
 
-const formatEdge = (value: number) => `${value >= 0 ? '+' : ''}${(value * 100).toFixed(1)}%`;
+const formatEdge = (value: number) => `${value >= 0 ? '+' : ''}${(value * 100).toFixed(Math.abs(value) < 0.001 ? 2 : 1)}%`;
 
 const dateTime = (value: string) => new Date(value).toLocaleString([], {
     weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
@@ -65,74 +66,57 @@ function PickCard({ pick, disabled, expired }: { pick: Recommendation; disabled:
 
 export default function App() {
     const [feed, setFeed] = useState<RecommendationFeed | null>(null);
-    const [operation, setOperation] = useState<'fetch' | 'scan' | null>(null);
-    const busy = operation !== null;
-    const [notice, setNotice] = useState('');
+    const [monitor, setMonitor] = useState<MonitorStatus | null>(null);
+    const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [now, setNow] = useState(Date.now());
     const requestVersion = useRef(0);
-    const scanning = useRef(false);
-    const includeExpired = useRef(false);
+    const acting = useRef(false);
 
     useEffect(() => {
         let active = true;
+        let timer: number;
         const load = async () => {
-            if (scanning.current) return;
-            const version = ++requestVersion.current;
+            const version = requestVersion.current;
             try {
-                const result = await getRecommendations(includeExpired.current);
-                if (active && version === requestVersion.current) {
+                const [result, status] = await Promise.all([getRecommendations(), getMonitor()]);
+                if (active && version === requestVersion.current && !acting.current) {
                     setFeed(result);
+                    setMonitor(status);
                     setError('');
                 }
             } catch (cause) {
-                if (active && version === requestVersion.current) {
-                    setFeed(null);
+                if (active && version === requestVersion.current && !acting.current) {
                     setError(cause instanceof Error ? cause.message : 'Unable to load selections.');
                 }
+            } finally {
+                if (active) timer = window.setTimeout(load, 5_000);
             }
         };
         void load();
-        const poll = window.setInterval(load, 60_000);
         const clock = window.setInterval(() => setNow(Date.now()), 1_000);
-        return () => { active = false; window.clearInterval(poll); window.clearInterval(clock); };
+        return () => { active = false; window.clearTimeout(timer); window.clearInterval(clock); };
     }, []);
 
-    const run = async (action: 'fetch' | 'scan') => {
-        if (scanning.current) return;
-        scanning.current = true;
+    const toggleMonitoring = async (running: boolean) => {
+        if (acting.current) return;
+        acting.current = true;
         ++requestVersion.current;
-        setOperation(action);
-        includeExpired.current = action === 'scan';
+        setBusy(true);
         setError('');
-        setNotice('');
         try {
-            // Only this explicit action may request new data from The Odds API.
-            const warnings: string[] = [];
-            if (action === 'fetch') {
-                const results = await Promise.allSettled([refreshRealOdds(), refreshReddice(), refreshMarathonbet(), refreshBetInAsia(), refreshNorskTipping()]);
-                results.forEach((result, index) => {
-                    if (result.status === 'rejected') warnings.push(`${['Odds API', 'RedDice', 'Marathonbet', 'BLACK', 'Norsk Tipping'][index]}: ${result.reason instanceof Error ? result.reason.message : 'Fetch failed'}`);
-                });
-            }
-            setFeed(await getRecommendations(includeExpired.current));
+            setMonitor(await setMonitoring(running));
+            setFeed(await getRecommendations());
             setNow(Date.now());
-            setNotice(action === 'fetch'
-                ? (warnings.length ? `Saved odds scanned. ${warnings.join(' · ')}` : 'Latest odds saved and shortlist updated. This fetch used API credits.')
-                : 'Saved odds scanned. Expired prices are shown for testing only. No Odds API credits used.');
         } catch (cause) {
-            setFeed(null);
-            setError(cause instanceof Error ? cause.message : 'Could not update selections.');
+            setError(cause instanceof Error ? cause.message : 'Could not update monitoring.');
         } finally {
-            scanning.current = false;
-            setOperation(null);
+            acting.current = false;
+            setBusy(false);
         }
     };
 
-    const scan = () => run('scan');
-    const fetchLatest = () => run('fetch');
-
-    const picks = feed?.recommendations.filter(pick => feed.includes_expired || new Date(pick.expires_at).getTime() > now) ?? [];
+    const picks = feed?.recommendations.filter(pick => new Date(pick.expires_at).getTime() > now) ?? [];
     const expired = !!feed && feed.recommendations.length > 0 && picks.length === 0;
     const needsRefresh = feed?.needs_refresh || expired;
 
@@ -145,32 +129,41 @@ export default function App() {
             <section className="intro">
                 <div><p className="eyebrow">YOUR BETTING SHORTLIST</p><h1>Found for your review.</h1><p>The bot finds selections. You decide what to place.</p></div>
                 <div className="scanActions">
-                    <div><button className="secondary" onClick={fetchLatest} disabled={busy}>{operation === 'fetch' ? 'Fetching latest odds…' : 'Fetch latest odds'}</button><small>Uses Odds API credits</small></div>
-                    <div><button className="primary" onClick={scan} disabled={busy}>{operation === 'scan' ? 'Scanning saved odds…' : 'Scan saved odds'}</button><small>Includes expired prices for testing · no API credits</small></div>
+                    <div><button className="primary" onClick={() => void toggleMonitoring(!monitor?.running)} disabled={busy}>
+                        {busy ? 'Updating…' : monitor?.running ? 'Stop monitoring' : 'Fetch latest odds'}
+                    </button><small>{monitor?.running ? 'Monitoring bookmaker prices in the background' : 'Fetch directly from bookmakers and start monitoring'}</small></div>
                 </div>
             </section>
             <div className="scanSummary" aria-live="polite">
-                <span><b>{picks.length}</b> selections to review</span>
-                <span>{feed ? `${feed.fixtures_checked} upcoming matches screened · ${feed.saved_fixtures} matches saved` : operation === 'fetch' ? 'Fetching current markets' : operation === 'scan' ? 'Scanning saved odds' : error ? 'Backend unavailable' : 'Connecting to the bot'}</span>
-                <span>{feed?.last_fetched_at ? `Last fetched ${dateTime(feed.last_fetched_at)}` : 'No current scan'}</span>
+                <span><b>{picks.length}</b> positive-edge selections</span>
+                <span>{feed ? `${feed.saved_fixtures} bookmaker matches saved · ${feed.fixtures_checked} with comparison markets` : 'Connecting to the bot'}</span>
+                <span>{feed?.last_fetched_at ? `Latest bookmaker price ${dateTime(feed.last_fetched_at)}` : 'No bookmaker prices saved'}</span>
             </div>
-            {notice && <p className="actionNotice" role="status">{notice}</p>}
+            <p className="actionNotice" role="status">{monitor?.refreshing ? 'Fetching current bookmaker prices…' : monitor?.running ? `Monitoring active. Next fetch within ${monitor.interval_seconds} seconds after each completed round. Results update automatically.` : 'Monitoring stopped. Fetch latest odds to start.'}</p>
+            {monitor && Object.keys(monitor.errors).length > 0 && <div className="error" role="status">
+                <strong>Errors in the last completed fetch{monitor.last_completed_at ? ` · ${dateTime(monitor.last_completed_at)}` : ''}</strong>
+                {Object.entries(monitor.errors).map(([name, detail]) => <p key={name}><b>{name}:</b> {detail}</p>)}
+                <p>{monitor.successful_sources?.length ? `Updated successfully: ${monitor.successful_sources.join(', ')}.` : 'No source updated successfully in that round.'} {monitor.running ? 'Monitoring will retry automatically.' : 'Monitoring is stopped.'} Old prices expire automatically.</p>
+            </div>}
+            {monitor && Object.keys(monitor.waiting ?? {}).length > 0 && <p className="actionNotice" role="status">
+                Waiting: {Object.entries(monitor.waiting).map(([name, reason]) => `${name}: ${reason}`).join(' · ')}
+            </p>}
             {feed && <details className="connections" open>
-                <summary>Your five bookmakers</summary>
+                <summary>Bookmaker connections</summary>
                 <div className="bookmakerConnections">{feed.bookmakers.map(book => <div key={book.id}>
                     <a href={book.url} target="_blank" rel="noopener noreferrer">{book.name} ↗</a>
                     <span>{book.status}</span>
-                    <small>{book.fresh_quotes ? `${book.fresh_quotes} recent prices` : ['reddice', 'marathonbet', 'norsk_tipping'].includes(book.id) ? 'Public bookmaker odds · matched against reference markets' : book.id === 'betinasia' ? 'BLACK price stream · local session required' : book.feed_available ? 'Included when returned by The Odds API' : 'Needs an approved price feed'}</small>
+                    <small>{book.fresh_quotes ? `${book.fresh_quotes} recent prices` : ['reddice', 'marathonbet', 'norsk_tipping', 'coolbet'].includes(book.id) ? 'Public bookmaker odds · matched against reference markets' : book.id === 'betinasia' ? 'BLACK price stream · local session required' : 'Direct feed not connected'}</small>
                 </div>)}</div>
                 <p>Account balances and login sessions are not connected. Only selections priced at these bookmakers appear below.</p>
             </details>}
-            {error && <div className="error" role="alert"><strong>Couldn’t update the shortlist.</strong><p>{error}</p><button className="secondary" onClick={scan} disabled={busy}>Retry local scan</button></div>}
+            {error && <div className="error" role="alert"><strong>Couldn’t update the shortlist.</strong><p>{error}</p></div>}
             <section className="shortlist" aria-label="Selections to review" aria-busy={busy}>
                 {picks.map(pick => <PickCard key={pick.id} pick={pick} disabled={busy} expired={new Date(pick.expires_at).getTime() <= now} />)}
                 {!error && picks.length === 0 && <div className="empty">
                     <span className="emptyMark" aria-hidden="true">{busy || !feed ? '···' : '—'}</span>
-                    <h2>{operation === 'fetch' ? 'Fetching latest odds' : busy ? 'Looking for selections' : !feed ? 'Loading your shortlist' : needsRefresh ? (feed?.saved_fixtures ? 'No current selections in saved data' : 'No saved odds yet') : 'No selections made the shortlist'}</h2>
-                    <p>{operation === 'fetch' ? 'Requesting new markets from The Odds API.' : busy ? 'Checking saved matches locally. No provider requests.' : !feed ? 'Checking the bot’s latest findings.' : needsRefresh ? 'Use Scan saved odds to inspect stored prices, including expired ones. If no matches qualify, check the bookmaker connections and whether the matches have already started. Fetch latest odds requests new data and uses API credits.' : 'No qualifying selections at your five bookmakers. Check the connection statuses above and scan again when current prices are available.'}</p>
+                    <h2>{monitor?.refreshing ? 'Fetching latest odds' : !feed ? 'Loading your shortlist' : 'No verified positive-edge selections yet'}</h2>
+                    <p>{!monitor?.running ? 'Start monitoring to fetch current matches directly from bookmakers.' : needsRefresh ? 'Waiting for enough fresh comparison prices for the same match. A selection needs three other bookmaker families before its edge can be estimated.' : 'Current prices have no qualifying positive edge. The shortlist updates automatically when prices change.'}</p>
                 </div>}
             </section>
             <aside className="manualNote"><span aria-hidden="true">↗</span><div><strong>Your account. Your final decision.</strong><p>Find the match, market and selection at the listed bookmaker. Check the current price and market terms there before placing a bet. Suggestions can expire or change.</p></div></aside>

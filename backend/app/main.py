@@ -16,10 +16,12 @@ from .models import (
     RecommendationFeed,
 )
 from .recommendations import get_recommendations
+from .monitor import monitor, router as monitor_router
 from .reddice import router as reddice_router
 from .marathonbet import router as marathonbet_router
 from .norsk_tipping import router as norsk_tipping_router
 from .betinasia import router as betinasia_router
+from .coolbet import router as coolbet_router
 from .service import (
     ensure_demo_data,
     get_all_analyses,
@@ -34,7 +36,10 @@ from .service import (
 async def lifespan(app):
     initialize_database()
     ensure_demo_data()
-    yield
+    try:
+        yield
+    finally:
+        await monitor.stop()
 
 
 app = FastAPI(
@@ -42,10 +47,12 @@ app = FastAPI(
     version="0.2.0",
     lifespan=lifespan,
 )
+app.include_router(monitor_router)
 app.include_router(reddice_router)
 app.include_router(marathonbet_router)
 app.include_router(norsk_tipping_router)
 app.include_router(betinasia_router)
+app.include_router(coolbet_router)
 
 app.add_middleware(
     CORSMiddleware,

@@ -1,0 +1,158 @@
+{
+  "captured_at": "2026-09-28T09:24:42.571000+00:00",
+  "categories": {
+    "categories": [
+      {
+        "id": 19128,
+        "name": "UEFA Champions League",
+        "sport_id": 1,
+        "sport_icon": "football",
+        "matches": [
+          {
+            "id": 6144374,
+            "sport": 1,
+            "sport_category": 62,
+            "category_id": 19128,
+            "inplay": false,
+            "status": "OPEN",
+            "match_type": null,
+            "match_start": "2026-10-13T16:45:00+00:00",
+            "betting_start": "2026-09-10T23:03:12.162+00:00",
+            "betting_end": "2026-10-13T16:45:00+00:00",
+            "home_team_name": "RC Lens",
+            "away_team_name": "Sporting CP",
+            "markets": [
+              {
+                "id": 671957423,
+                "name": "Match Result (1X2)",
+                "raw_line": 0,
+                "sequence": null,
+                "view_type": "simple",
+                "status": "OPEN",
+                "market_type_id": 81,
+                "outcomes": [
+                  {
+                    "id": 1711738451,
+                    "name": "RC Lens",
+                    "status": "OPEN",
+                    "result_key": "[Home]"
+                  },
+                  {
+                    "id": 1711738452,
+                    "name": "Draw",
+                    "status": "OPEN",
+                    "result_key": "Draw"
+                  },
+                  {
+                    "id": 1711738453,
+                    "name": "Sporting CP",
+                    "status": "OPEN",
+                    "result_key": "[Away]"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 18975,
+        "name": "Premier League",
+        "sport_id": 1,
+        "sport_icon": "football",
+        "matches": [
+          {
+            "id": 6155345,
+            "sport": 1,
+            "sport_category": 62,
+            "category_id": 18975,
+            "inplay": false,
+            "status": "OPEN",
+            "match_type": null,
+            "match_start": "2026-10-12T19:00:00+00:00",
+            "betting_start": "2026-09-12T17:29:06.841+00:00",
+            "betting_end": "2026-10-12T19:00:00+00:00",
+            "home_team_name": "Coventry",
+            "away_team_name": "Newcastle",
+            "markets": [
+              {
+                "id": 678309359,
+                "name": "Match Result (1X2)",
+                "raw_line": 0,
+                "sequence": null,
+                "view_type": "simple",
+                "status": "OPEN",
+                "market_type_id": 81,
+                "outcomes": [
+                  {
+                    "id": 1730339555,
+                    "name": "Coventry",
+                    "status": "OPEN",
+                    "result_key": "[Home]"
+                  },
+                  {
+                    "id": 1730339556,
+                    "name": "Draw",
+                    "status": "OPEN",
+                    "result_key": "Draw"
+                  },
+                  {
+                    "id": 1730339557,
+                    "name": "Newcastle",
+                    "status": "OPEN",
+                    "result_key": "[Away]"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "filterUsed": "all"
+  },
+  "prices": {
+    "1711738451": {
+      "outcome_id": 1711738451,
+      "status": "OPEN",
+      "market_id": 671957423,
+      "value": 2.45,
+      "match_id": 6144374
+    },
+    "1711738452": {
+      "outcome_id": 1711738452,
+      "status": "OPEN",
+      "market_id": 671957423,
+      "value": 3.85,
+      "match_id": 6144374
+    },
+    "1711738453": {
+      "outcome_id": 1711738453,
+      "status": "OPEN",
+      "market_id": 671957423,
+      "value": 2.75,
+      "match_id": 6144374
+    },
+    "1730339555": {
+      "outcome_id": 1730339555,
+      "status": "OPEN",
+      "market_id": 678309359,
+      "value": 3.4,
+      "match_id": 6155345
+    },
+    "1730339556": {
+      "outcome_id": 1730339556,
+      "status": "OPEN",
+      "market_id": 678309359,
+      "value": 3.68,
+      "match_id": 6155345
+    },
+    "1730339557": {
+      "outcome_id": 1730339557,
+      "status": "OPEN",
+      "market_id": 678309359,
+      "value": 2.11,
+      "match_id": 6155345
+    }
+  }
+}

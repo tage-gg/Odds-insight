@@ -104,6 +104,17 @@ def initialize_database():
                 error TEXT,
                 skipped INTEGER NOT NULL DEFAULT 0
             );
+            CREATE TABLE IF NOT EXISTS coolbet_quotes (
+                id TEXT PRIMARY KEY,
+                payload TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS coolbet_sync (
+                id INTEGER PRIMARY KEY CHECK(id = 1),
+                last_attempt TEXT,
+                last_success TEXT,
+                error TEXT,
+                skipped INTEGER NOT NULL DEFAULT 0
+            );
             CREATE TABLE IF NOT EXISTS manual_recommendations (
                 id TEXT PRIMARY KEY,
                 quote_snapshot TEXT NOT NULL,

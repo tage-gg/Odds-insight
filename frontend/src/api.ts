@@ -14,22 +14,20 @@ export async function getRecommendations(includeExpired = false): Promise<Recomm
     return (await check(await fetch(`${API}/api/recommendations${includeExpired ? "?include_expired=true" : ""}`, { cache: 'no-store' }))).json();
 }
 
-export async function refreshRealOdds() {
-    await check(await fetch(`${API}/api/refresh-real-odds`, { method: 'POST' }));
+export type MonitorStatus = {
+    running: boolean;
+    refreshing: boolean;
+    interval_seconds: number;
+    last_completed_at: string | null;
+    errors: Record<string, string>;
+    waiting: Record<string, string>;
+    successful_sources: string[];
+};
+
+export async function getMonitor(): Promise<MonitorStatus> {
+    return (await check(await fetch(`${API}/api/monitor`, { cache: 'no-store' }))).json();
 }
 
-export async function refreshReddice() {
-    await check(await fetch(`${API}/api/reddice/refresh`, { method: 'POST' }));
-}
-
-export async function refreshMarathonbet() {
-    await check(await fetch(`${API}/api/marathonbet/refresh`, { method: 'POST' }));
-}
-
-export async function refreshBetInAsia() {
-    await check(await fetch(`${API}/api/betinasia/refresh`, { method: 'POST' }));
-}
-
-export async function refreshNorskTipping() {
-    await check(await fetch(`${API}/api/norsk_tipping/refresh`, { method: 'POST' }));
+export async function setMonitoring(running: boolean): Promise<MonitorStatus> {
+    return (await check(await fetch(`${API}/api/monitor/${running ? 'start' : 'stop'}`, { method: 'POST' }))).json();
 }

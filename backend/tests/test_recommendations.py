@@ -67,6 +67,15 @@ class RecommendationTests(unittest.TestCase):
         for key in ('decimal_odds', 'consensus_probability', 'fair_odds'):
             self.assertNotIn(key, pick.model_dump())
 
+    def test_preexisting_odds_api_targets_never_appear(self):
+        self.seed()
+        quote = self.quote()
+        store_quotes([quote], now=self.now, source='the-odds-api')
+        feed = get_recommendations(self.now)
+        self.assertEqual(feed.recommendations, [])
+        self.assertEqual(feed.saved_fixtures, 0)
+        self.assertIsNone(feed.last_fetched_at)
+
     def test_stakes_use_full_kelly_round_down_and_respect_minimum(self):
         self.assertEqual(suggested_stake(.04, 3), .20)
         self.assertEqual(suggested_stake(.10, 2.5), .66)
@@ -197,9 +206,9 @@ class RecommendationTests(unittest.TestCase):
                 edges = [pick.edge for pick in feed.recommendations]
                 self.assertEqual(edges, sorted(edges, reverse=True))
 
-    def test_only_stakes_strictly_above_ten_cents_are_shown(self):
+    def test_positive_edges_are_shown_even_with_small_stakes(self):
         self.seed()
-        for odds, expected_stake in ((4.31, None), (4.32, None), (4.34, .11)):
+        for odds, expected_stake in ((4.31, 0), (4.32, .10), (4.34, .11)):
             self.save(outcome='away', decimal_odds=odds)
             for include_expired in (False, True):
                 with self.subTest(odds=odds, include_expired=include_expired):
@@ -251,7 +260,7 @@ class RecommendationTests(unittest.TestCase):
                 self.assertEqual(client.get('/api/recommendations').json()['recommendations'], [])
             provider.assert_not_awaited()
 
-    def test_provider_refresh_imports_targets_and_clears_missing_prices(self):
+    def test_provider_refresh_is_reference_only(self):
         event = {'id': 'match', 'commence_time': (self.now + timedelta(hours=2)).isoformat(),
                  'home_team': 'Home', 'away_team': 'Away', 'sport_title': 'Test League',
                  'bookmakers': [{'key': key, 'title': name, 'last_update': self.now.isoformat(), 'markets': [
@@ -261,7 +270,7 @@ class RecommendationTests(unittest.TestCase):
         with TestClient(app) as client:
             with patch('backend.app.service.fetch_football_odds', AsyncMock(return_value=[event])):
                 self.assertEqual(client.post('/api/refresh-real-odds').status_code, 200)
-            self.assertEqual(len(client.get('/api/recommendations').json()['recommendations']), 1)
+            self.assertEqual(client.get('/api/recommendations').json()['recommendations'], [])
             event['bookmakers'].pop()
             with patch('backend.app.service.fetch_football_odds', AsyncMock(return_value=[event])):
                 self.assertEqual(client.post('/api/refresh-real-odds').status_code, 200)

@@ -2,7 +2,6 @@ import csv
 import io
 from contextlib import nullcontext
 
-from .target_quotes import provider_quotes, store_quotes
 
 from .analysis import analyse_fixture
 from .database import database
@@ -156,9 +155,6 @@ async def refresh_real_odds():
         connection.execute("DELETE FROM target_quotes WHERE source = 'the-odds-api'")
         # Remove expired fixture mappings from external adapters as well.
         connection.execute("DELETE FROM target_quotes WHERE fixture_id NOT IN (SELECT fixture_id FROM fixtures)")
-        fixture_ids = {row[0] for row in rows}
-        quotes = [quote for quote in provider_quotes(events) if quote.fixture_id in fixture_ids]
-        store_quotes(quotes, connection=connection, source='the-odds-api')
         return result
 
 

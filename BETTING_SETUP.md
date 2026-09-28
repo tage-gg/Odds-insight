@@ -1,3 +1,8 @@
+> **Workflow updated:** The current direct-data workflow is documented in
+> [DIRECT_DATA_SETUP.md](DIRECT_DATA_SETUP.md). The historical UI instructions below
+> about paid fetching, expired-price scans and Coolbet via The Odds API are superseded.
+> The frontend now starts direct bookmaker monitoring and never refreshes The Odds API.
+
 # Odds Insight: your five-bookmaker setup
 
 This is a Markdown-formatted setup guide saved with the requested `.mp` extension.
