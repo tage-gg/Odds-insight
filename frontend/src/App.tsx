@@ -153,7 +153,7 @@ export default function App() {
                 <div className="bookmakerConnections">{feed.bookmakers.map(book => <div key={book.id}>
                     <a href={book.url} target="_blank" rel="noopener noreferrer">{book.name} ↗</a>
                     <span>{book.status}</span>
-                    <small>{book.fresh_quotes ? `${book.fresh_quotes} recent prices` : book.id === 'betway' ? 'All football leagues · upcoming full-time 1X2' : ['reddice', 'marathonbet', 'norsk_tipping', 'coolbet'].includes(book.id) ? 'Public bookmaker odds · matched against reference markets' : book.id === 'betinasia' ? 'BLACK price stream · local session required' : 'Direct feed not connected'}</small>
+                    <small>{book.fresh_quotes ? `${book.fresh_quotes} recent prices` : book.id === 'polymarket' ? 'Full-time 1X2 · ask prices after taker fees' : book.id === 'betway' ? 'All football leagues · upcoming full-time 1X2' : ['reddice', 'marathonbet', 'norsk_tipping', 'coolbet'].includes(book.id) ? 'Public bookmaker odds · matched against reference markets' : book.id === 'betinasia' ? 'BLACK price stream · local session required' : 'Direct feed not connected'}</small>
                 </div>)}</div>
                 <p>Account balances and login sessions are not connected. Only selections priced at these bookmakers appear below.</p>
             </details>}

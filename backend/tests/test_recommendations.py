@@ -86,16 +86,16 @@ class RecommendationTests(unittest.TestCase):
         self.assertEqual(suggested_stake(-.01, 2), 0)
         self.assertEqual(suggested_stake(2, 2), 10)
 
-    def test_all_six_targets_supported_and_no_other_destinations(self):
+    def test_all_seven_targets_supported_and_no_other_destinations(self):
         self.seed()
-        for key in ('reddice', 'marathonbet', 'betinasia', 'coolbet', 'norsk_tipping', 'betway'):
+        for key in ('reddice', 'marathonbet', 'betinasia', 'coolbet', 'norsk_tipping', 'betway', 'polymarket'):
             with db.database() as connection:
                 connection.execute('DELETE FROM target_quotes')
             self.save(bookmaker_id=key)
             self.assertEqual(get_recommendations(self.now).recommendations[0].bookmaker_id, key)
         with self.assertRaises(ValidationError):
             self.quote(bookmaker_id='betsson')
-        self.assertEqual(len(get_recommendations(self.now).bookmakers), 6)
+        self.assertEqual(len(get_recommendations(self.now).bookmakers), 7)
 
     def test_reference_excludes_funded_and_duplicate_regional_books(self):
         self.seed(names=('Coolbet', 'Marathon Bet', 'Ref A'))

@@ -13,7 +13,7 @@ TARGET_MAX_AGE = timedelta(minutes=5)
 
 class TargetQuote(BaseModel):
     model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
-    bookmaker_id: Literal['betway', 'reddice', 'marathonbet', 'betinasia', 'coolbet', 'norsk_tipping']
+    bookmaker_id: Literal['polymarket', 'betway', 'reddice', 'marathonbet', 'betinasia', 'coolbet', 'norsk_tipping']
     fixture_id: str = Field(min_length=1, max_length=200)
     home_team: str = Field(min_length=1, max_length=200)
     away_team: str = Field(min_length=1, max_length=200)

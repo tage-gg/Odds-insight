@@ -280,3 +280,12 @@ Adapteren går gjennom alle ligaene under All og henter kommende kamper med vanl
 Komprimerte svar og åtte samtidige ligaforespørsler ga omtrent 14 sekunder i live-testen
 29. september; faktisk tid varierer.
 Start backend på nytt for å opprette tabellene. Se [BETWAY_SETUP.md](BETWAY_SETUP.md).
+
+## Polymarket
+
+Polymarket er inkludert i **Fetch latest odds**, automatisk overvåking og felles
+oddsanalyse via det offentlige Gamma-API-et, uten innlogging eller API-nøkkel.
+Adapteren henter kommende fulltid 1X2-kamper og konverterer kjøpsprisene til
+desimalodds med markedets takergebyr inkludert. Live-test 29. september 2026:
+1 980 priser fra 660 kamper i 56 ligaer. Se [Polymarket-oppsett](POLYMARKET_SETUP.md)
+for prisberegning, dekning, begrensninger og API-endepunkter.

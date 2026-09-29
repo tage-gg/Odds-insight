@@ -41,7 +41,8 @@ def map_quotes(raw_rows, fixtures, *, bookmaker_id='reddice', source_reference='
             result.append(TargetQuote(bookmaker_id=bookmaker_id, fixture_id=fixture['fixture_id'],
                 home_team=fixture['home_team'], away_team=fixture['away_team'], kickoff=quote.kickoff,
                 market=market, outcome=outcome, line=line, decimal_odds=quote.decimal_odds,
-                observed_at=quote.observed_at, source_reference=source_reference))
+                observed_at=quote.observed_at, source_reference=source_reference,
+                event_url=quote.source_url if bookmaker_id == "polymarket" else None))
         except (ValueError, KeyError, TypeError):
             continue
     return result
