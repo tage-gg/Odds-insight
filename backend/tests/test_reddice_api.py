@@ -10,6 +10,7 @@ from backend.app.providers.reddice import API_URL, fetch_quotes, normalize_api
 
 NOW = datetime(2026, 9, 26, 19, tzinfo=timezone.utc)
 FIXTURE = json.loads((Path(__file__).parent / 'fixtures/reddice_top_events.json').read_text())
+LEAGUE_FIXTURE = json.loads((Path(__file__).parent / 'fixtures/reddice_events.json').read_text())
 
 
 class ApiParserTests(unittest.TestCase):
@@ -60,9 +61,12 @@ class ApiFetchTests(unittest.IsolatedAsyncioTestCase):
     async def fetch_response(self, response):
         def handle(request):
             self.assertEqual(str(request.url).split('?')[0], API_URL)
+            self.assertEqual(request.url.path, '/api/widget/GetEvents')
             self.assertEqual(request.url.params['integration'], 'reddice')
             self.assertEqual(request.url.params['sportId'], '66')
             self.assertEqual(request.url.params['timePeriod'], '0')
+            self.assertNotIn('eventCount', request.url.params)
+            self.assertNotIn('champId', request.url.params)
             self.assertNotIn('authorization', request.headers)
             self.assertNotIn('cookie', request.headers)
             if isinstance(response, Exception):
@@ -77,6 +81,18 @@ class ApiFetchTests(unittest.IsolatedAsyncioTestCase):
     async def test_success(self):
         quotes, skipped = await self.fetch_response(httpx.Response(200, json=FIXTURE))
         self.assertEqual((len(quotes), skipped), (6, 0))
+
+    async def test_recorded_overview_fetches_more_than_24_prices_across_leagues(self):
+        quotes, skipped = await self.fetch_response(httpx.Response(200, json=LEAGUE_FIXTURE))
+        self.assertEqual((len(quotes), skipped), (36, 0))
+        self.assertEqual(len({q.league for q in quotes}), 12)
+        self.assertEqual(len({q.event_id for q in quotes}), 12)
+        self.assertEqual({q.market for q in quotes}, {'1X2'})
+        self.assertEqual(len({q.id for q in quotes}), len(quotes))
+
+    async def test_unexpected_pagination_does_not_silently_import_only_first_page(self):
+        with self.assertRaises(RuntimeError):
+            await self.fetch_response(httpx.Response(200, json={**LEAGUE_FIXTURE, 'pageCount': 2}))
 
     async def test_http_timeout_invalid_json_schema_and_empty_responses(self):
         empty = {key: [] for key in FIXTURE}

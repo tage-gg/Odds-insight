@@ -24,7 +24,7 @@ def odds():
     return {'quotes': [dict(q.model_dump(mode='json'), stale=not is_fresh(q, now))
                        for q in sorted(quotes, key=lambda q: (q.kickoff, q.event_id, q.market, q.selection))],
             'status': dict(status) if status else None,
-            'coverage': 'Kommende fotballkamper i dag og i morgen · fulltid HUB',
+            'coverage': 'Kommende fotballkamper de neste 14 dagene · fulltid HUB',
             'checked_at': now.isoformat()}
 
 

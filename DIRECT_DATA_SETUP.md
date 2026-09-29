@@ -1,7 +1,7 @@
 # Direct bookmaker monitoring
 
 Click **Fetch latest odds** to start one background monitor in the backend. It
-fetches the five direct adapters concurrently, then waits 60 seconds
+fetches the six direct adapters concurrently, then waits 60 seconds
 after completion before the next round. Each source retains its own one-minute
 rate limit. Repeated start requests reuse the running monitor. A failed source
 does not stop the others. The frontend reads saved results every five seconds,
@@ -14,6 +14,9 @@ Use one backend worker; the monitor is process-local.
 ## Sources and coverage
 
 - RedDice: existing public Altenar top-event adapter, upcoming football 1X2.
+- Betway: all football leagues listed under All, upcoming standard full-time 1X2; requires curl.
+  Eight concurrent league requests with compressed responses; the September 29 live test took 14.1 seconds.
+  No account session or API key. See [BETWAY_SETUP.md](BETWAY_SETUP.md).
 - Marathonbet: existing public top-event adapter, upcoming football 1X2; requires curl.
 - Norsk Tipping: existing public daily coupon, football 1X2 for today and tomorrow.
 - BetInAsia BLACK: existing price stream, requires `BETINASIA_SESSION_TOKEN` locally.

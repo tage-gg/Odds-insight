@@ -1,0 +1,625 @@
+{
+  "events": {
+    "17265258": {
+      "id": 17265258,
+      "version": 6,
+      "started": false,
+      "name": "Turkey - Italy",
+      "trading": "live",
+      "outright": false,
+      "suspended": false,
+      "groupName": "Nations League",
+      "groupCName": "uefa-nations-league",
+      "categoryName": "Football",
+      "categoryCName": "soccer",
+      "subcategoryName": "UEFA International Competitions",
+      "subcategoryCName": "uefa-international-competitions",
+      "sameGameParlay": {
+        "success": false,
+        "fixtureId": ""
+      },
+      "startsAt": "2026-09-28T18:45:00.000Z",
+      "isBetBuilderSupported": true,
+      "isSameGameParlayActive": false,
+      "liveStreamingIcon": false
+    }
+  },
+  "markets": {
+    "641050817": {
+      "id": 641050817,
+      "version": 4,
+      "name": {
+        "default": "Win/Draw/Win - 1Up"
+      },
+      "marketCName": "win-draw-win-1up",
+      "eventId": 17265258,
+      "handicap": 0,
+      "outcomes": [
+        2645886482,
+        2645886484,
+        2645886485
+      ],
+      "suspended": false,
+      "eachWayAvailable": false,
+      "eachWayPosition": 1,
+      "eachWayFractionDen": 1,
+      "cashOutAvailable": true,
+      "sgpAvailable": true,
+      "typeCName": "win-draw-win",
+      "situationIndex": "$undefined",
+      "startingPriceAvailable": false,
+      "fixedPriceAvailable": true
+    },
+    "641050818": {
+      "id": 641050818,
+      "version": 4,
+      "name": {
+        "default": "Win/Draw/Win - 2Up"
+      },
+      "marketCName": "win-draw-win-2up",
+      "eventId": 17265258,
+      "handicap": 0,
+      "outcomes": [
+        2645886486,
+        2645886487,
+        2645886488
+      ],
+      "suspended": false,
+      "eachWayAvailable": false,
+      "eachWayPosition": 1,
+      "eachWayFractionDen": 1,
+      "cashOutAvailable": true,
+      "sgpAvailable": true,
+      "typeCName": "win-draw-win",
+      "situationIndex": "$undefined",
+      "startingPriceAvailable": false,
+      "fixedPriceAvailable": true
+    },
+    "641050819": {
+      "id": 641050819,
+      "version": 4,
+      "name": {
+        "default": "Win/Draw/Win"
+      },
+      "marketCName": "win-draw-win",
+      "eventId": 17265258,
+      "handicap": 0,
+      "outcomes": [
+        2645886489,
+        2645886490,
+        2645886491
+      ],
+      "suspended": false,
+      "eachWayAvailable": false,
+      "eachWayPosition": 1,
+      "eachWayFractionDen": 1,
+      "cashOutAvailable": true,
+      "sgpAvailable": true,
+      "typeCName": "win-draw-win",
+      "situationIndex": "$undefined",
+      "startingPriceAvailable": false,
+      "fixedPriceAvailable": true
+    },
+    "641050820": {
+      "id": 641050820,
+      "version": 4,
+      "name": {
+        "default": "Win/Draw/Win"
+      },
+      "marketCName": "win-draw-win-with-injury-time-protection",
+      "eventId": 17265258,
+      "handicap": 0,
+      "outcomes": [
+        2645886492,
+        2645886493,
+        2645886494
+      ],
+      "suspended": false,
+      "eachWayAvailable": false,
+      "eachWayPosition": 1,
+      "eachWayFractionDen": 1,
+      "cashOutAvailable": true,
+      "sgpAvailable": true,
+      "typeCName": "win-draw-win",
+      "situationIndex": "$undefined",
+      "startingPriceAvailable": false,
+      "fixedPriceAvailable": true
+    },
+    "641050821": {
+      "id": 641050821,
+      "version": 4,
+      "name": {
+        "default": "Win/Draw/Win"
+      },
+      "marketCName": "win-draw-win-2up-with-injury-time-protection",
+      "eventId": 17265258,
+      "handicap": 0,
+      "outcomes": [
+        2645886495,
+        2645886496,
+        2645886497
+      ],
+      "suspended": false,
+      "eachWayAvailable": false,
+      "eachWayPosition": 1,
+      "eachWayFractionDen": 1,
+      "cashOutAvailable": true,
+      "sgpAvailable": true,
+      "typeCName": "win-draw-win",
+      "situationIndex": "$undefined",
+      "startingPriceAvailable": false,
+      "fixedPriceAvailable": true
+    }
+  },
+  "outcomes": {
+    "2645886482": {
+      "id": 2645886482,
+      "version": 32,
+      "name": {
+        "coupon": "Home",
+        "default": "Turkey"
+      },
+      "eventId": 17265258,
+      "marketId": 641050817,
+      "displayed": true,
+      "suspended": false,
+      "sortIndex": 1,
+      "participantId": "cs-te-soccer-turkey-pgzy37",
+      "teamCName": "--home-team-",
+      "oddsText": "1.72",
+      "oddsDecimal": 1.727,
+      "oddsNumerator": 8,
+      "oddsDenominator": 11,
+      "handicapText": "",
+      "handicapDecimal": "$undefined",
+      "originalHandicap": "$undefined",
+      "originalHandicapDisplay": ""
+    },
+    "2645886484": {
+      "id": 2645886484,
+      "version": 7,
+      "name": {
+        "coupon": "Draw",
+        "default": "Draw"
+      },
+      "eventId": 17265258,
+      "marketId": 641050817,
+      "displayed": true,
+      "suspended": false,
+      "sortIndex": 2,
+      "participantId": "$undefined",
+      "teamCName": "draw",
+      "oddsText": "3.50",
+      "oddsDecimal": 3.5,
+      "oddsNumerator": 5,
+      "oddsDenominator": 2,
+      "handicapText": "",
+      "handicapDecimal": "$undefined",
+      "originalHandicap": "$undefined",
+      "originalHandicapDisplay": ""
+    },
+    "2645886485": {
+      "id": 2645886485,
+      "version": 25,
+      "name": {
+        "coupon": "Away",
+        "default": "Italy"
+      },
+      "eventId": 17265258,
+      "marketId": 641050817,
+      "displayed": true,
+      "suspended": false,
+      "sortIndex": 3,
+      "participantId": "cs-te-soccer-italy-gnm7se",
+      "teamCName": "--away-team-",
+      "oddsText": "1.66",
+      "oddsDecimal": 1.667,
+      "oddsNumerator": 4,
+      "oddsDenominator": 6,
+      "handicapText": "",
+      "handicapDecimal": "$undefined",
+      "originalHandicap": "$undefined",
+      "originalHandicapDisplay": ""
+    },
+    "2645886486": {
+      "id": 2645886486,
+      "version": 12,
+      "name": {
+        "coupon": "Home",
+        "default": "Turkey"
+      },
+      "eventId": 17265258,
+      "marketId": 641050818,
+      "displayed": true,
+      "suspended": false,
+      "sortIndex": 1,
+      "participantId": "cs-te-soccer-turkey-pgzy37",
+      "teamCName": "--home-team-",
+      "oddsText": "2.40",
+      "oddsDecimal": 2.4,
+      "oddsNumerator": 7,
+      "oddsDenominator": 5,
+      "handicapText": "",
+      "handicapDecimal": "$undefined",
+      "originalHandicap": "$undefined",
+      "originalHandicapDisplay": ""
+    },
+    "2645886487": {
+      "id": 2645886487,
+      "version": 7,
+      "name": {
+        "coupon": "Draw",
+        "default": "Draw"
+      },
+      "eventId": 17265258,
+      "marketId": 641050818,
+      "displayed": true,
+      "suspended": false,
+      "sortIndex": 2,
+      "participantId": "$undefined",
+      "teamCName": "draw",
+      "oddsText": "3.50",
+      "oddsDecimal": 3.5,
+      "oddsNumerator": 5,
+      "oddsDenominator": 2,
+      "handicapText": "",
+      "handicapDecimal": "$undefined",
+      "originalHandicap": "$undefined",
+      "originalHandicapDisplay": ""
+    },
+    "2645886488": {
+      "id": 2645886488,
+      "version": 13,
+      "name": {
+        "coupon": "Away",
+        "default": "Italy"
+      },
+      "eventId": 17265258,
+      "marketId": 641050818,
+      "displayed": true,
+      "suspended": false,
+      "sortIndex": 3,
+      "participantId": "cs-te-soccer-italy-gnm7se",
+      "teamCName": "--away-team-",
+      "oddsText": "2.30",
+      "oddsDecimal": 2.3,
+      "oddsNumerator": 13,
+      "oddsDenominator": 10,
+      "handicapText": "",
+      "handicapDecimal": "$undefined",
+      "originalHandicap": "$undefined",
+      "originalHandicapDisplay": ""
+    },
+    "2645886489": {
+      "id": 2645886489,
+      "version": 16,
+      "name": {
+        "coupon": "Home",
+        "default": "Turkey"
+      },
+      "eventId": 17265258,
+      "marketId": 641050819,
+      "displayed": true,
+      "suspended": false,
+      "sortIndex": 1,
+      "participantId": "cs-te-soccer-turkey-pgzy37",
+      "teamCName": "1",
+      "oddsText": "2.62",
+      "oddsDecimal": 2.625,
+      "oddsNumerator": 13,
+      "oddsDenominator": 8,
+      "handicapText": "",
+      "handicapDecimal": "$undefined",
+      "originalHandicap": "$undefined",
+      "originalHandicapDisplay": ""
+    },
+    "2645886490": {
+      "id": 2645886490,
+      "version": 7,
+      "name": {
+        "coupon": "Draw",
+        "default": "Draw"
+      },
+      "eventId": 17265258,
+      "marketId": 641050819,
+      "displayed": true,
+      "suspended": false,
+      "sortIndex": 2,
+      "participantId": "$undefined",
+      "teamCName": "x",
+      "oddsText": "3.50",
+      "oddsDecimal": 3.5,
+      "oddsNumerator": 5,
+      "oddsDenominator": 2,
+      "handicapText": "",
+      "handicapDecimal": "$undefined",
+      "originalHandicap": "$undefined",
+      "originalHandicapDisplay": ""
+    },
+    "2645886491": {
+      "id": 2645886491,
+      "version": 13,
+      "name": {
+        "coupon": "Away",
+        "default": "Italy"
+      },
+      "eventId": 17265258,
+      "marketId": 641050819,
+      "displayed": true,
+      "suspended": false,
+      "sortIndex": 3,
+      "participantId": "cs-te-soccer-italy-gnm7se",
+      "teamCName": "2",
+      "oddsText": "2.50",
+      "oddsDecimal": 2.5,
+      "oddsNumerator": 6,
+      "oddsDenominator": 4,
+      "handicapText": "",
+      "handicapDecimal": "$undefined",
+      "originalHandicap": "$undefined",
+      "originalHandicapDisplay": ""
+    },
+    "2645886492": {
+      "id": 2645886492,
+      "version": 12,
+      "name": {
+        "coupon": "Home",
+        "default": "Turkey"
+      },
+      "eventId": 17265258,
+      "marketId": 641050820,
+      "displayed": true,
+      "suspended": false,
+      "sortIndex": 1,
+      "participantId": "cs-te-soccer-turkey-pgzy37",
+      "teamCName": "--home-team-",
+      "oddsText": "2.50",
+      "oddsDecimal": 2.5,
+      "oddsNumerator": 6,
+      "oddsDenominator": 4,
+      "handicapText": "",
+      "handicapDecimal": "$undefined",
+      "originalHandicap": "$undefined",
+      "originalHandicapDisplay": ""
+    },
+    "2645886493": {
+      "id": 2645886493,
+      "version": 25,
+      "name": {
+        "coupon": "Draw",
+        "default": "Draw"
+      },
+      "eventId": 17265258,
+      "marketId": 641050820,
+      "displayed": true,
+      "suspended": false,
+      "sortIndex": 2,
+      "participantId": "$undefined",
+      "teamCName": "draw",
+      "oddsText": "3.20",
+      "oddsDecimal": 3.2,
+      "oddsNumerator": 11,
+      "oddsDenominator": 5,
+      "handicapText": "",
+      "handicapDecimal": "$undefined",
+      "originalHandicap": "$undefined",
+      "originalHandicapDisplay": ""
+    },
+    "2645886494": {
+      "id": 2645886494,
+      "version": 10,
+      "name": {
+        "coupon": "Away",
+        "default": "Italy"
+      },
+      "eventId": 17265258,
+      "marketId": 641050820,
+      "displayed": true,
+      "suspended": false,
+      "sortIndex": 3,
+      "participantId": "cs-te-soccer-italy-gnm7se",
+      "teamCName": "--away-team-",
+      "oddsText": "2.40",
+      "oddsDecimal": 2.4,
+      "oddsNumerator": 7,
+      "oddsDenominator": 5,
+      "handicapText": "",
+      "handicapDecimal": "$undefined",
+      "originalHandicap": "$undefined",
+      "originalHandicapDisplay": ""
+    },
+    "2645886495": {
+      "id": 2645886495,
+      "version": 12,
+      "name": {
+        "coupon": "Home",
+        "default": "Turkey"
+      },
+      "eventId": 17265258,
+      "marketId": 641050821,
+      "displayed": true,
+      "suspended": false,
+      "sortIndex": 1,
+      "participantId": "cs-te-soccer-turkey-pgzy37",
+      "teamCName": "--home-team-",
+      "oddsText": "2.40",
+      "oddsDecimal": 2.4,
+      "oddsNumerator": 7,
+      "oddsDenominator": 5,
+      "handicapText": "",
+      "handicapDecimal": "$undefined",
+      "originalHandicap": "$undefined",
+      "originalHandicapDisplay": ""
+    },
+    "2645886496": {
+      "id": 2645886496,
+      "version": 25,
+      "name": {
+        "coupon": "Draw",
+        "default": "Draw"
+      },
+      "eventId": 17265258,
+      "marketId": 641050821,
+      "displayed": true,
+      "suspended": false,
+      "sortIndex": 2,
+      "participantId": "$undefined",
+      "teamCName": "draw",
+      "oddsText": "3.20",
+      "oddsDecimal": 3.2,
+      "oddsNumerator": 11,
+      "oddsDenominator": 5,
+      "handicapText": "",
+      "handicapDecimal": "$undefined",
+      "originalHandicap": "$undefined",
+      "originalHandicapDisplay": ""
+    },
+    "2645886497": {
+      "id": 2645886497,
+      "version": 14,
+      "name": {
+        "coupon": "Away",
+        "default": "Italy"
+      },
+      "eventId": 17265258,
+      "marketId": 641050821,
+      "displayed": true,
+      "suspended": false,
+      "sortIndex": 3,
+      "participantId": "cs-te-soccer-italy-gnm7se",
+      "teamCName": "--away-team-",
+      "oddsText": "2.30",
+      "oddsDecimal": 2.3,
+      "oddsNumerator": 13,
+      "oddsDenominator": 10,
+      "handicapText": "",
+      "handicapDecimal": "$undefined",
+      "originalHandicap": "$undefined",
+      "originalHandicapDisplay": ""
+    }
+  },
+  "scoreboards": {
+    "17265258": {
+      "time": "$undefined",
+      "eventId": 17265258,
+      "started": false,
+      "surface": "$undefined",
+      "periodText": "-",
+      "periodIndex": 0,
+      "categoryName": "Football",
+      "categoryCName": "soccer",
+      "homeParticipantId": "cs-te-soccer-turkey-pgzy37",
+      "awayParticipantId": "cs-te-soccer-italy-gnm7se",
+      "homeParticipantName": "Turkey",
+      "awayParticipantName": "Italy",
+      "homeParticipantState": "$undefined",
+      "awayParticipantState": "$undefined",
+      "homeParticipantPitcherName": "$undefined",
+      "awayParticipantPitcherName": "$undefined",
+      "homeScore0": "0",
+      "awayScore0": "0",
+      "homeScore1": "$undefined",
+      "awayScore1": "$undefined",
+      "homeScore2": "$undefined",
+      "awayScore2": "$undefined",
+      "versusPerferredOrder": "HOME_AWAY",
+      "versusPerferredSymbol": "VS",
+      "eventComment": "$undefined",
+      "dynamicComment": "$undefined",
+      "stats": {
+        "down": "$undefined",
+        "toGo": "$undefined",
+        "ballOn": "$undefined"
+      },
+      "startsAt": "2026-09-28T18:45:00.000Z",
+      "statisticsSnapshot": {
+        "Goals": {
+          "Values": [
+            "0",
+            "0"
+          ]
+        },
+        "HalfTime": {
+          "Values": [
+            "0",
+            "0"
+          ]
+        },
+        "FullTime": {
+          "Values": [
+            "0",
+            "0"
+          ]
+        },
+        "ExtraTime": {
+          "Values": [
+            "0",
+            "0"
+          ]
+        },
+        "ExtraTime1": {
+          "Values": [
+            "0",
+            "0"
+          ]
+        },
+        "ExtraTime2": {
+          "Values": [
+            "0",
+            "0"
+          ]
+        },
+        "PenaltyGoals": {
+          "Values": [
+            "0",
+            "0"
+          ]
+        },
+        "Corners": {
+          "Values": [
+            "0",
+            "0"
+          ]
+        },
+        "CornersFirstHalf": {
+          "Values": [
+            "0",
+            "0"
+          ]
+        },
+        "YellowCards": {
+          "Values": [
+            "0",
+            "0"
+          ]
+        },
+        "YellowCardsFirstHalf": {
+          "Values": [
+            "0",
+            "0"
+          ]
+        },
+        "RedCards": {
+          "Values": [
+            "0",
+            "0"
+          ]
+        },
+        "RedCardsFirstHalf": {
+          "Values": [
+            "0",
+            "0"
+          ]
+        },
+        "Penalties": {
+          "Values": [
+            "0",
+            "0"
+          ]
+        },
+        "DisplayedWicketsCurentInnings": "$undefined"
+      },
+      "neutralVenue": false
+    }
+  }
+}

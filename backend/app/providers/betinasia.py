@@ -13,7 +13,7 @@ from .reddice import ReddiceQuote
 
 URL = 'https://black.betinasia.com/sportsbook'
 WS_URL = 'wss://black.betinasia.com/cpricefeed/'
-MAX_EVENTS = 50
+WATCH_BATCH_SIZE = 50
 
 
 class BetInAsiaQuote(ReddiceQuote):
@@ -101,7 +101,7 @@ class PriceStream:
         eligible = [(event_id, e) for event_id, e in self.events.items()
                     if upcoming(e, now) and type(e.get('competition_id')) is int]
         eligible.sort(key=lambda pair: (pair[1]['start_ts'], pair[0]))
-        return [[e['competition_id'], 'fb', event_id] for event_id, e in eligible[:MAX_EVENTS]]
+        return [[e['competition_id'], 'fb', event_id] for event_id, e in eligible]
 
     def quotes(self, selected, now=None):
         now = now or datetime.now(timezone.utc)
@@ -143,11 +143,16 @@ async def collect(socket):
     selected = state.watch_list()
     if not selected:
         raise RuntimeError('BLACK-strømmen ga ingen kommende fotballkamper.')
-    # Same read-only subscription shape as BLACK's client; one bounded batch.
-    await socket.send(json.dumps(['watch_hcaps', selected]))
-    while True:
-        if state.apply(json.loads(await socket.recv())):
-            break
+    # Subscribe in bounded batches, retaining each batch's observed prices.
+    # Wait for acknowledgement before advancing; failure aborts the snapshot.
+    for offset in range(0, len(selected), WATCH_BATCH_SIZE):
+        batch = selected[offset:offset + WATCH_BATCH_SIZE]
+        for _, _, event_id in batch:
+            state.offers.pop(event_id, None)
+        await socket.send(json.dumps(['watch_hcaps', batch]))
+        while True:
+            if state.apply(json.loads(await socket.recv())):
+                break
     quotes, skipped = state.quotes(selected)
     if not quotes:
         raise RuntimeError('BLACK-strømmen ga ingen gyldige kommende fulltid 1X2-priser.')
@@ -163,7 +168,7 @@ async def fetch_quotes():
         # A private disabled logger prevents session-bearing URLs appearing in debug logs.
         logger = logging.Logger('black-private-transport')
         logger.disabled = True
-        async with asyncio.timeout(45):
+        async with asyncio.timeout(120):
             async with connect(WS_URL + '?' + urlencode({'token': token, 'lang': 'en'}),
                                origin='https://black.betinasia.com', ssl=ssl.create_default_context(cafile=certifi.where()), open_timeout=15,
                                close_timeout=3, max_size=8 * 1024 * 1024, logger=logger) as socket:

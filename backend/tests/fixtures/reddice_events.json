@@ -1,0 +1,2696 @@
+{
+  "markets": [
+    {
+      "oddIds": [
+        4538100728,
+        4538100729,
+        4538100730
+      ],
+      "typeId": 1,
+      "sportMarketId": 70472,
+      "id": 1744030421,
+      "name": "1x2"
+    },
+    {
+      "oddIds": [
+        4538100576,
+        4538100574,
+        4538100575
+      ],
+      "typeId": 10,
+      "sportMarketId": 70495,
+      "id": 1744030386,
+      "name": "Dobbelsjanse"
+    },
+    {
+      "oddIds": [
+        4538100613,
+        4538100614
+      ],
+      "typeId": 11,
+      "sportMarketId": 70500,
+      "id": 1744030394,
+      "name": "Uavgjort tilbakebetales"
+    },
+    {
+      "oddIds": [
+        4538100436,
+        4538100437
+      ],
+      "typeId": 18,
+      "sportMarketId": 70520,
+      "sv": "3.5",
+      "sn": "3.5",
+      "id": 1744030342,
+      "name": "Totalt"
+    },
+    {
+      "oddIds": [
+        4538100506,
+        4538100507
+      ],
+      "typeId": 29,
+      "sportMarketId": 70545,
+      "id": 1744030377,
+      "name": "Begge lagene scorer"
+    },
+    {
+      "oddIds": [
+        4538477392,
+        4538477393,
+        4538477394
+      ],
+      "typeId": 1,
+      "sportMarketId": 70472,
+      "id": 1744179125,
+      "name": "1x2"
+    },
+    {
+      "oddIds": [
+        4538477266,
+        4538477264,
+        4538477265
+      ],
+      "typeId": 10,
+      "sportMarketId": 70495,
+      "id": 1744179094,
+      "name": "Dobbelsjanse"
+    },
+    {
+      "oddIds": [
+        4538477291,
+        4538477292
+      ],
+      "typeId": 11,
+      "sportMarketId": 70500,
+      "id": 1744179100,
+      "name": "Uavgjort tilbakebetales"
+    },
+    {
+      "oddIds": [
+        4538477132,
+        4538477133
+      ],
+      "typeId": 18,
+      "sportMarketId": 70520,
+      "sv": "3.5",
+      "sn": "3.5",
+      "id": 1744179051,
+      "name": "Totalt"
+    },
+    {
+      "oddIds": [
+        4538477202,
+        4538477203
+      ],
+      "typeId": 29,
+      "sportMarketId": 70545,
+      "id": 1744179086,
+      "name": "Begge lagene scorer"
+    },
+    {
+      "oddIds": [
+        4541649291,
+        4541649292,
+        4541649293
+      ],
+      "typeId": 1,
+      "sportMarketId": 70472,
+      "id": 1745128577,
+      "name": "1x2"
+    },
+    {
+      "oddIds": [
+        4541649105,
+        4541649103,
+        4541649104
+      ],
+      "typeId": 10,
+      "sportMarketId": 70495,
+      "id": 1745128536,
+      "name": "Dobbelsjanse"
+    },
+    {
+      "oddIds": [
+        4541649160,
+        4541649161
+      ],
+      "typeId": 11,
+      "sportMarketId": 70500,
+      "id": 1745128547,
+      "name": "Uavgjort tilbakebetales"
+    },
+    {
+      "oddIds": [
+        4541648957,
+        4541648958
+      ],
+      "typeId": 18,
+      "sportMarketId": 70520,
+      "sv": "2.5",
+      "sn": "2.5",
+      "id": 1745128488,
+      "name": "Totalt"
+    },
+    {
+      "oddIds": [
+        4541649035,
+        4541649036
+      ],
+      "typeId": 29,
+      "sportMarketId": 70545,
+      "id": 1745128527,
+      "name": "Begge lagene scorer"
+    },
+    {
+      "oddIds": [
+        4427818233,
+        4427818234,
+        4427818235
+      ],
+      "typeId": 1,
+      "sportMarketId": 70472,
+      "id": 1709279514,
+      "name": "1x2"
+    },
+    {
+      "oddIds": [
+        4427818107,
+        4427818105,
+        4427818106
+      ],
+      "typeId": 10,
+      "sportMarketId": 70495,
+      "id": 1709279483,
+      "name": "Dobbelsjanse"
+    },
+    {
+      "oddIds": [
+        4427818132,
+        4427818133
+      ],
+      "typeId": 11,
+      "sportMarketId": 70500,
+      "id": 1709279489,
+      "name": "Uavgjort tilbakebetales"
+    },
+    {
+      "oddIds": [
+        4427817975,
+        4427817976
+      ],
+      "typeId": 18,
+      "sportMarketId": 70520,
+      "sv": "2.5",
+      "sn": "2.5",
+      "id": 1709279441,
+      "name": "Totalt"
+    },
+    {
+      "oddIds": [
+        4427818043,
+        4427818044
+      ],
+      "typeId": 29,
+      "sportMarketId": 70545,
+      "id": 1709279475,
+      "name": "Begge lagene scorer"
+    },
+    {
+      "oddIds": [
+        4552683346,
+        4552683347,
+        4552683348
+      ],
+      "typeId": 1,
+      "sportMarketId": 70472,
+      "id": 1748536026,
+      "name": "1x2"
+    },
+    {
+      "oddIds": [
+        4552683214,
+        4552683212,
+        4552683213
+      ],
+      "typeId": 10,
+      "sportMarketId": 70495,
+      "id": 1748535994,
+      "name": "Dobbelsjanse"
+    },
+    {
+      "oddIds": [
+        4552683263,
+        4552683264
+      ],
+      "typeId": 11,
+      "sportMarketId": 70500,
+      "id": 1748536004,
+      "name": "Uavgjort tilbakebetales"
+    },
+    {
+      "oddIds": [
+        4552683078,
+        4552683079
+      ],
+      "typeId": 18,
+      "sportMarketId": 70520,
+      "sv": "2.5",
+      "sn": "2.5",
+      "id": 1748535952,
+      "name": "Totalt"
+    },
+    {
+      "oddIds": [
+        4552683144,
+        4552683145
+      ],
+      "typeId": 29,
+      "sportMarketId": 70545,
+      "id": 1748535985,
+      "name": "Begge lagene scorer"
+    },
+    {
+      "oddIds": [
+        4568574959,
+        4568574960,
+        4568574961
+      ],
+      "typeId": 1,
+      "sportMarketId": 70472,
+      "id": 1753924416,
+      "name": "1x2"
+    },
+    {
+      "oddIds": [
+        4568574809,
+        4568574807,
+        4568574808
+      ],
+      "typeId": 10,
+      "sportMarketId": 70495,
+      "id": 1753924381,
+      "name": "Dobbelsjanse"
+    },
+    {
+      "oddIds": [
+        4568574846,
+        4568574847
+      ],
+      "typeId": 11,
+      "sportMarketId": 70500,
+      "id": 1753924389,
+      "name": "Uavgjort tilbakebetales"
+    },
+    {
+      "oddIds": [
+        4568574683,
+        4568574684
+      ],
+      "typeId": 18,
+      "sportMarketId": 70520,
+      "sv": "2.5",
+      "sn": "2.5",
+      "id": 1753924342,
+      "name": "Totalt"
+    },
+    {
+      "oddIds": [
+        4568574745,
+        4568574746
+      ],
+      "typeId": 29,
+      "sportMarketId": 70545,
+      "id": 1753924373,
+      "name": "Begge lagene scorer"
+    },
+    {
+      "oddIds": [
+        4564541051,
+        4564541052,
+        4564541053
+      ],
+      "typeId": 1,
+      "sportMarketId": 70472,
+      "id": 1752473746,
+      "name": "1x2"
+    },
+    {
+      "oddIds": [
+        4564540925,
+        4564540923,
+        4564540924
+      ],
+      "typeId": 10,
+      "sportMarketId": 70495,
+      "id": 1752473715,
+      "name": "Dobbelsjanse"
+    },
+    {
+      "oddIds": [
+        4564540950,
+        4564540951
+      ],
+      "typeId": 11,
+      "sportMarketId": 70500,
+      "id": 1752473721,
+      "name": "Uavgjort tilbakebetales"
+    },
+    {
+      "oddIds": [
+        4564540795,
+        4564540796
+      ],
+      "typeId": 18,
+      "sportMarketId": 70520,
+      "sv": "2.5",
+      "sn": "2.5",
+      "id": 1752473674,
+      "name": "Totalt"
+    },
+    {
+      "oddIds": [
+        4564540861,
+        4564540862
+      ],
+      "typeId": 29,
+      "sportMarketId": 70545,
+      "id": 1752473707,
+      "name": "Begge lagene scorer"
+    },
+    {
+      "oddIds": [
+        4571076307,
+        4571076308,
+        4571076309
+      ],
+      "typeId": 1,
+      "sportMarketId": 70472,
+      "id": 1754771818,
+      "name": "1x2"
+    },
+    {
+      "oddIds": [
+        4571076231,
+        4571076232
+      ],
+      "typeId": 18,
+      "sportMarketId": 70520,
+      "sv": "5.5",
+      "sn": "5.5",
+      "id": 1754771780,
+      "name": "Totalt"
+    },
+    {
+      "oddIds": [
+        4491216972,
+        4491216973,
+        4491216974
+      ],
+      "typeId": 1,
+      "sportMarketId": 70472,
+      "id": 1729307944,
+      "name": "1x2"
+    },
+    {
+      "oddIds": [
+        4491216804,
+        4491216802,
+        4491216803
+      ],
+      "typeId": 10,
+      "sportMarketId": 70495,
+      "id": 1729307906,
+      "name": "Dobbelsjanse"
+    },
+    {
+      "oddIds": [
+        4491216859,
+        4491216860
+      ],
+      "typeId": 11,
+      "sportMarketId": 70500,
+      "id": 1729307917,
+      "name": "Uavgjort tilbakebetales"
+    },
+    {
+      "oddIds": [
+        4491131560,
+        4491131561
+      ],
+      "typeId": 18,
+      "sportMarketId": 70520,
+      "sv": "2.5",
+      "sn": "2.5",
+      "id": 1729273591,
+      "name": "Totalt"
+    },
+    {
+      "oddIds": [
+        4491216734,
+        4491216735
+      ],
+      "typeId": 29,
+      "sportMarketId": 70545,
+      "id": 1729307897,
+      "name": "Begge lagene scorer"
+    },
+    {
+      "oddIds": [
+        4530232148,
+        4530232149,
+        4530232150
+      ],
+      "typeId": 1,
+      "sportMarketId": 70472,
+      "id": 1741326213,
+      "name": "1x2"
+    },
+    {
+      "oddIds": [
+        4530231998,
+        4530231996,
+        4530231997
+      ],
+      "typeId": 10,
+      "sportMarketId": 70495,
+      "id": 1741326178,
+      "name": "Dobbelsjanse"
+    },
+    {
+      "oddIds": [
+        4530232035,
+        4530232036
+      ],
+      "typeId": 11,
+      "sportMarketId": 70500,
+      "id": 1741326186,
+      "name": "Uavgjort tilbakebetales"
+    },
+    {
+      "oddIds": [
+        4530231858,
+        4530231859
+      ],
+      "typeId": 18,
+      "sportMarketId": 70520,
+      "sv": "3.5",
+      "sn": "3.5",
+      "id": 1741326134,
+      "name": "Totalt"
+    },
+    {
+      "oddIds": [
+        4530231928,
+        4530231929
+      ],
+      "typeId": 29,
+      "sportMarketId": 70545,
+      "id": 1741326169,
+      "name": "Begge lagene scorer"
+    },
+    {
+      "oddIds": [
+        4514283228,
+        4514283229,
+        4514283230
+      ],
+      "typeId": 1,
+      "sportMarketId": 70472,
+      "id": 1736592346,
+      "name": "1x2"
+    },
+    {
+      "oddIds": [
+        4514283448,
+        4514283446,
+        4514283447
+      ],
+      "typeId": 10,
+      "sportMarketId": 70495,
+      "id": 1736592418,
+      "name": "Dobbelsjanse"
+    },
+    {
+      "oddIds": [
+        4514283503,
+        4514283504
+      ],
+      "typeId": 11,
+      "sportMarketId": 70500,
+      "id": 1736592429,
+      "name": "Uavgjort tilbakebetales"
+    },
+    {
+      "oddIds": [
+        4514283279,
+        4514283280
+      ],
+      "typeId": 18,
+      "sportMarketId": 70520,
+      "sv": "2.5",
+      "sn": "2.5",
+      "id": 1736592366,
+      "name": "Totalt"
+    },
+    {
+      "oddIds": [
+        4514283378,
+        4514283379
+      ],
+      "typeId": 29,
+      "sportMarketId": 70545,
+      "id": 1736592409,
+      "name": "Begge lagene scorer"
+    },
+    {
+      "oddIds": [
+        4561869558,
+        4561869559,
+        4561869560
+      ],
+      "typeId": 1,
+      "sportMarketId": 70472,
+      "id": 1751476342,
+      "name": "1x2"
+    },
+    {
+      "oddIds": [
+        4561869408,
+        4561869406,
+        4561869407
+      ],
+      "typeId": 10,
+      "sportMarketId": 70495,
+      "id": 1751476307,
+      "name": "Dobbelsjanse"
+    },
+    {
+      "oddIds": [
+        4561869445,
+        4561869446
+      ],
+      "typeId": 11,
+      "sportMarketId": 70500,
+      "id": 1751476315,
+      "name": "Uavgjort tilbakebetales"
+    },
+    {
+      "oddIds": [
+        4561869274,
+        4561869275
+      ],
+      "typeId": 18,
+      "sportMarketId": 70520,
+      "sv": "2.5",
+      "sn": "2.5",
+      "id": 1751476266,
+      "name": "Totalt"
+    },
+    {
+      "oddIds": [
+        4561869338,
+        4561869339
+      ],
+      "typeId": 29,
+      "sportMarketId": 70545,
+      "id": 1751476298,
+      "name": "Begge lagene scorer"
+    }
+  ],
+  "sports": [
+    {
+      "catIds": [
+        716,
+        1133,
+        497,
+        501,
+        502,
+        506,
+        503,
+        569,
+        582,
+        1134,
+        1178,
+        1132,
+        574,
+        1131,
+        585,
+        513,
+        518,
+        593,
+        605,
+        916,
+        595,
+        1155,
+        797,
+        590,
+        544,
+        852,
+        517,
+        796,
+        510,
+        810,
+        820,
+        589,
+        557,
+        567,
+        697,
+        703,
+        767,
+        876,
+        560,
+        738,
+        511,
+        935,
+        729,
+        814,
+        561,
+        601,
+        606,
+        512,
+        604,
+        591,
+        603,
+        602,
+        563,
+        507,
+        816,
+        588,
+        826,
+        882,
+        575,
+        1571,
+        1728
+      ],
+      "typeId": 1,
+      "iconName": "soccer",
+      "hasLiveEvents": false,
+      "id": 66,
+      "name": "Fotball"
+    }
+  ],
+  "champs": [
+    {
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "hasLiveEvents": false,
+      "id": 3458,
+      "name": "Eliteserien"
+    },
+    {
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "hasLiveEvents": false,
+      "id": 3541,
+      "name": "1. divisjon"
+    },
+    {
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "shortName": "Europa League",
+      "hasLiveEvents": false,
+      "id": 16809,
+      "name": "Europa League"
+    },
+    {
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "shortName": "Conference League",
+      "hasLiveEvents": false,
+      "id": 31608,
+      "name": "Conference League"
+    },
+    {
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "hasLiveEvents": false,
+      "id": 5098,
+      "name": "UEFA Nations League"
+    },
+    {
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "hasLiveEvents": false,
+      "id": 17241,
+      "name": "Europamesterskapet U21, Kvalifisering"
+    },
+    {
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "hasLiveEvents": false,
+      "id": 17271,
+      "name": "Champions League, Kvinner"
+    },
+    {
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "hasLiveEvents": false,
+      "id": 56543,
+      "name": "Europa Cup (D)"
+    },
+    {
+      "offers": [
+        {
+          "type": 0,
+          "parameter": 2
+        },
+        {
+          "type": 2
+        },
+        {
+          "type": 6
+        }
+      ],
+      "shortName": "Premier League",
+      "hasLiveEvents": false,
+      "id": 2936,
+      "name": "Premier League"
+    },
+    {
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "hasLiveEvents": false,
+      "id": 2937,
+      "name": "Championship "
+    },
+    {
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "hasLiveEvents": false,
+      "id": 2972,
+      "name": "EFL Cup"
+    },
+    {
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "hasLiveEvents": false,
+      "id": 2947,
+      "name": "League One"
+    }
+  ],
+  "competitors": [
+    {
+      "jerseyChamps": [
+        3458,
+        31608
+      ],
+      "abbreviation": "BRA",
+      "id": 43827,
+      "name": "SK Brann"
+    },
+    {
+      "jerseyChamps": [
+        3458
+      ],
+      "abbreviation": "VIK",
+      "id": 51842,
+      "name": "Viking FK"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "LIL",
+      "id": 52869,
+      "name": "Lillestrøm SK"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "RAN",
+      "id": 52864,
+      "name": "Ranheim IL"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "EIK",
+      "id": 65752,
+      "name": "Egersunds"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "SPA",
+      "id": 43845,
+      "name": "AC Sparta Prague"
+    },
+    {
+      "jerseyChamps": [
+        3163
+      ],
+      "abbreviation": "CSK",
+      "id": 43870,
+      "name": "CSKA Sofia"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "ASM",
+      "id": 43674,
+      "name": "Monaco"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "FIN",
+      "id": 46189,
+      "name": "Finland"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "BLR",
+      "id": 46221,
+      "name": "Belarus"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "SLO",
+      "id": 115284,
+      "name": "Slovenia U21"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "ISR",
+      "id": 104090,
+      "name": "Israel U21"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "HAC",
+      "id": 70520,
+      "name": "Hacken Goteborg (D)"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "JUV",
+      "id": 56070,
+      "name": "Juventus (D)"
+    },
+    {
+      "abbreviation": "AKT",
+      "id": 971026,
+      "name": "Aktobe (D)"
+    },
+    {
+      "abbreviation": "AJA",
+      "id": 68134,
+      "name": "Ajax (D)"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "ARS",
+      "id": 43699,
+      "name": "Arsenal"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "LEE",
+      "id": 43634,
+      "name": "Leeds"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "WHU",
+      "id": 43689,
+      "name": "West Ham"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "QPR",
+      "id": 43595,
+      "name": "QPR"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "BRA",
+      "id": 43720,
+      "name": "Bradford"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "PET",
+      "id": 43956,
+      "name": "Peterborough"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "WIM",
+      "id": 43971,
+      "name": "AFC Wimbledon"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "STE",
+      "id": 43723,
+      "name": "Stevenage"
+    }
+  ],
+  "odds": [
+    {
+      "typeId": 1,
+      "price": 2.7143,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43827,
+      "isDBB": true,
+      "id": 4538100728,
+      "name": "1"
+    },
+    {
+      "typeId": 2,
+      "price": 3.75,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4538100729,
+      "name": "Uavgjort"
+    },
+    {
+      "typeId": 3,
+      "price": 2.2,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 51842,
+      "isDBB": true,
+      "id": 4538100730,
+      "name": "2"
+    },
+    {
+      "typeId": 9,
+      "price": 1.5455,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43827,
+      "isDBB": true,
+      "id": 4538100576,
+      "name": "1 eller uavgjort"
+    },
+    {
+      "typeId": 10,
+      "price": 1.2308,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4538100574,
+      "name": "1 eller 2"
+    },
+    {
+      "typeId": 11,
+      "price": 1.3847,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 51842,
+      "isDBB": true,
+      "id": 4538100575,
+      "name": "Uavgjort eller 2"
+    },
+    {
+      "typeId": 1,
+      "price": 2.05,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43827,
+      "id": 4538100613,
+      "name": "1"
+    },
+    {
+      "typeId": 3,
+      "price": 1.6897,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 51842,
+      "id": 4538100614,
+      "name": "2"
+    },
+    {
+      "typeId": 12,
+      "price": 1.96,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4538100436,
+      "name": "Over 3.5"
+    },
+    {
+      "typeId": 13,
+      "price": 1.75,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4538100437,
+      "name": "Under 3.5"
+    },
+    {
+      "typeId": 74,
+      "price": 1.3847,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4538100506,
+      "name": "Ja"
+    },
+    {
+      "typeId": 76,
+      "price": 2.85,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4538100507,
+      "name": "Nei"
+    },
+    {
+      "typeId": 1,
+      "price": 1.96,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 52864,
+      "isDBB": true,
+      "id": 4538477392,
+      "name": "1"
+    },
+    {
+      "typeId": 2,
+      "price": 4.2,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4538477393,
+      "name": "Uavgjort"
+    },
+    {
+      "typeId": 3,
+      "price": 2.9,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 65752,
+      "isDBB": true,
+      "id": 4538477394,
+      "name": "2"
+    },
+    {
+      "typeId": 9,
+      "price": 1.32,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 52864,
+      "isDBB": true,
+      "id": 4538477266,
+      "name": "1 eller uavgjort"
+    },
+    {
+      "typeId": 10,
+      "price": 1.2223,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4538477264,
+      "name": "1 eller 2"
+    },
+    {
+      "typeId": 11,
+      "price": 1.6471,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 65752,
+      "isDBB": true,
+      "id": 4538477265,
+      "name": "Uavgjort eller 2"
+    },
+    {
+      "typeId": 1,
+      "price": 1.5556,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 52864,
+      "id": 4538477291,
+      "name": "1"
+    },
+    {
+      "typeId": 3,
+      "price": 2.2858,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 65752,
+      "id": 4538477292,
+      "name": "2"
+    },
+    {
+      "typeId": 12,
+      "price": 1.75,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4538477132,
+      "name": "Over 3.5"
+    },
+    {
+      "typeId": 13,
+      "price": 1.95,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4538477133,
+      "name": "Under 3.5"
+    },
+    {
+      "typeId": 74,
+      "price": 1.3,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4538477202,
+      "name": "Ja"
+    },
+    {
+      "typeId": 76,
+      "price": 3.2,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4538477203,
+      "name": "Nei"
+    },
+    {
+      "typeId": 1,
+      "price": 1.3637,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43845,
+      "isDBB": true,
+      "id": 4541649291,
+      "name": "1"
+    },
+    {
+      "typeId": 2,
+      "price": 5.0,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4541649292,
+      "name": "Uavgjort"
+    },
+    {
+      "typeId": 3,
+      "price": 7.5,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 52869,
+      "isDBB": true,
+      "id": 4541649293,
+      "name": "2"
+    },
+    {
+      "typeId": 9,
+      "price": 1.091,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43845,
+      "isDBB": true,
+      "id": 4541649105,
+      "name": "1 eller uavgjort"
+    },
+    {
+      "typeId": 10,
+      "price": 1.1429,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4541649103,
+      "name": "1 eller 2"
+    },
+    {
+      "typeId": 11,
+      "price": 2.7143,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 52869,
+      "isDBB": true,
+      "id": 4541649104,
+      "name": "Uavgjort eller 2"
+    },
+    {
+      "typeId": 1,
+      "price": 1.1112,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43845,
+      "id": 4541649160,
+      "name": "1"
+    },
+    {
+      "typeId": 3,
+      "price": 6.0,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 52869,
+      "id": 4541649161,
+      "name": "2"
+    },
+    {
+      "typeId": 12,
+      "price": 1.5715,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4541648957,
+      "name": "Over 2.5"
+    },
+    {
+      "typeId": 13,
+      "price": 2.3334,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4541648958,
+      "name": "Under 2.5"
+    },
+    {
+      "typeId": 74,
+      "price": 1.8,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4541649035,
+      "name": "Ja"
+    },
+    {
+      "typeId": 76,
+      "price": 1.8696,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4541649036,
+      "name": "Nei"
+    },
+    {
+      "typeId": 1,
+      "price": 6.0,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43870,
+      "isDBB": true,
+      "id": 4427818233,
+      "name": "1"
+    },
+    {
+      "typeId": 2,
+      "price": 4.3334,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4427818234,
+      "name": "Uavgjort"
+    },
+    {
+      "typeId": 3,
+      "price": 1.4445,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43674,
+      "isDBB": true,
+      "id": 4427818235,
+      "name": "2"
+    },
+    {
+      "typeId": 9,
+      "price": 2.3,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43870,
+      "isDBB": true,
+      "id": 4427818107,
+      "name": "1 eller uavgjort"
+    },
+    {
+      "typeId": 10,
+      "price": 1.1667,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4427818105,
+      "name": "1 eller 2"
+    },
+    {
+      "typeId": 11,
+      "price": 1.125,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43674,
+      "isDBB": true,
+      "id": 4427818106,
+      "name": "Uavgjort eller 2"
+    },
+    {
+      "typeId": 1,
+      "price": 4.5,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43870,
+      "id": 4427818132,
+      "name": "1"
+    },
+    {
+      "typeId": 3,
+      "price": 1.1667,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43674,
+      "id": 4427818133,
+      "name": "2"
+    },
+    {
+      "typeId": 12,
+      "price": 1.6154,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4427817975,
+      "name": "Over 2.5"
+    },
+    {
+      "typeId": 13,
+      "price": 2.1667,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4427817976,
+      "name": "Under 2.5"
+    },
+    {
+      "typeId": 74,
+      "price": 1.7693,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4427818043,
+      "name": "Ja"
+    },
+    {
+      "typeId": 76,
+      "price": 1.9091,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4427818044,
+      "name": "Nei"
+    },
+    {
+      "typeId": 1,
+      "price": 1.5834,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 46189,
+      "isDBB": true,
+      "id": 4552683346,
+      "name": "1"
+    },
+    {
+      "typeId": 2,
+      "price": 4.0,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4552683347,
+      "name": "Uavgjort"
+    },
+    {
+      "typeId": 3,
+      "price": 6.0,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 46221,
+      "isDBB": true,
+      "id": 4552683348,
+      "name": "2"
+    },
+    {
+      "typeId": 9,
+      "price": 1.125,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 46189,
+      "isDBB": true,
+      "id": 4552683214,
+      "name": "1 eller uavgjort"
+    },
+    {
+      "typeId": 10,
+      "price": 1.25,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4552683212,
+      "name": "1 eller 2"
+    },
+    {
+      "typeId": 11,
+      "price": 2.2223,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 46221,
+      "isDBB": true,
+      "id": 4552683213,
+      "name": "Uavgjort eller 2"
+    },
+    {
+      "typeId": 1,
+      "price": 1.2,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 46189,
+      "id": 4552683263,
+      "name": "1"
+    },
+    {
+      "typeId": 3,
+      "price": 4.5,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 46221,
+      "id": 4552683264,
+      "name": "2"
+    },
+    {
+      "typeId": 12,
+      "price": 2.2223,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4552683078,
+      "name": "Over 2.5"
+    },
+    {
+      "typeId": 13,
+      "price": 1.6667,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4552683079,
+      "name": "Under 2.5"
+    },
+    {
+      "typeId": 74,
+      "price": 2.25,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4552683144,
+      "name": "Ja"
+    },
+    {
+      "typeId": 76,
+      "price": 1.625,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4552683145,
+      "name": "Nei"
+    },
+    {
+      "typeId": 1,
+      "price": 2.0834,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 115284,
+      "isDBB": true,
+      "id": 4568574959,
+      "name": "1"
+    },
+    {
+      "typeId": 2,
+      "price": 3.0,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4568574960,
+      "name": "Uavgjort"
+    },
+    {
+      "typeId": 3,
+      "price": 3.6,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 104090,
+      "isDBB": true,
+      "id": 4568574961,
+      "name": "2"
+    },
+    {
+      "typeId": 9,
+      "price": 1.2667,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 115284,
+      "isDBB": true,
+      "id": 4568574809,
+      "name": "1 eller uavgjort"
+    },
+    {
+      "typeId": 10,
+      "price": 1.3077,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4568574807,
+      "name": "1 eller 2"
+    },
+    {
+      "typeId": 11,
+      "price": 1.6,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 104090,
+      "isDBB": true,
+      "id": 4568574808,
+      "name": "Uavgjort eller 2"
+    },
+    {
+      "typeId": 1,
+      "price": 1.4546,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 115284,
+      "id": 4568574846,
+      "name": "1"
+    },
+    {
+      "typeId": 3,
+      "price": 2.5455,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 104090,
+      "id": 4568574847,
+      "name": "2"
+    },
+    {
+      "typeId": 12,
+      "price": 2.2,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4568574683,
+      "name": "Over 2.5"
+    },
+    {
+      "typeId": 13,
+      "price": 1.6,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4568574684,
+      "name": "Under 2.5"
+    },
+    {
+      "typeId": 74,
+      "price": 1.95,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4568574745,
+      "name": "Ja"
+    },
+    {
+      "typeId": 76,
+      "price": 1.75,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4568574746,
+      "name": "Nei"
+    },
+    {
+      "typeId": 1,
+      "price": 2.4286,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 70520,
+      "isDBB": true,
+      "id": 4564541051,
+      "name": "1"
+    },
+    {
+      "typeId": 2,
+      "price": 3.5,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4564541052,
+      "name": "Uavgjort"
+    },
+    {
+      "typeId": 3,
+      "price": 2.5455,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 56070,
+      "isDBB": true,
+      "id": 4564541053,
+      "name": "2"
+    },
+    {
+      "typeId": 9,
+      "price": 1.4286,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 70520,
+      "isDBB": true,
+      "id": 4564540925,
+      "name": "1 eller uavgjort"
+    },
+    {
+      "typeId": 10,
+      "price": 1.25,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4564540923,
+      "name": "1 eller 2"
+    },
+    {
+      "typeId": 11,
+      "price": 1.4706,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 56070,
+      "isDBB": true,
+      "id": 4564540924,
+      "name": "Uavgjort eller 2"
+    },
+    {
+      "typeId": 1,
+      "price": 1.8,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 70520,
+      "id": 4564540950,
+      "name": "1"
+    },
+    {
+      "typeId": 3,
+      "price": 1.9,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 56070,
+      "id": 4564540951,
+      "name": "2"
+    },
+    {
+      "typeId": 12,
+      "price": 1.6667,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4564540795,
+      "name": "Over 2.5"
+    },
+    {
+      "typeId": 13,
+      "price": 2.1,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4564540796,
+      "name": "Under 2.5"
+    },
+    {
+      "typeId": 74,
+      "price": 1.5556,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4564540861,
+      "name": "Ja"
+    },
+    {
+      "typeId": 76,
+      "price": 2.2858,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4564540862,
+      "name": "Nei"
+    },
+    {
+      "typeId": 1,
+      "price": 36.0,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 971026,
+      "id": 4571076307,
+      "name": "1"
+    },
+    {
+      "typeId": 2,
+      "price": 11.0,
+      "isMB": false,
+      "oddStatus": 0,
+      "id": 4571076308,
+      "name": "Uavgjort"
+    },
+    {
+      "typeId": 3,
+      "price": 1.01,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 68134,
+      "id": 4571076309,
+      "name": "2"
+    },
+    {
+      "typeId": 12,
+      "price": 2.1,
+      "isMB": true,
+      "oddStatus": 0,
+      "id": 4571076231,
+      "name": "Over 5.5"
+    },
+    {
+      "typeId": 13,
+      "price": 1.6,
+      "isMB": true,
+      "oddStatus": 0,
+      "id": 4571076232,
+      "name": "Under 5.5"
+    },
+    {
+      "typeId": 1,
+      "price": 1.375,
+      "isMB": false,
+      "oddStatus": 0,
+      "offers": [
+        {
+          "type": 0,
+          "parameter": 2
+        }
+      ],
+      "competitorId": 43699,
+      "isDBB": true,
+      "id": 4491216972,
+      "name": "1"
+    },
+    {
+      "typeId": 2,
+      "price": 5.0,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4491216973,
+      "name": "Uavgjort"
+    },
+    {
+      "typeId": 3,
+      "price": 7.0,
+      "isMB": false,
+      "oddStatus": 0,
+      "offers": [
+        {
+          "type": 0,
+          "parameter": 2
+        }
+      ],
+      "competitorId": 43634,
+      "isDBB": true,
+      "id": 4491216974,
+      "name": "2"
+    },
+    {
+      "typeId": 9,
+      "price": 1.1,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43699,
+      "isDBB": true,
+      "id": 4491216804,
+      "name": "1 eller uavgjort"
+    },
+    {
+      "typeId": 10,
+      "price": 1.1667,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4491216802,
+      "name": "1 eller 2"
+    },
+    {
+      "typeId": 11,
+      "price": 2.6667,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43634,
+      "isDBB": true,
+      "id": 4491216803,
+      "name": "Uavgjort eller 2"
+    },
+    {
+      "typeId": 1,
+      "price": 1.125,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43699,
+      "id": 4491216859,
+      "name": "1"
+    },
+    {
+      "typeId": 3,
+      "price": 5.5,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43634,
+      "id": 4491216860,
+      "name": "2"
+    },
+    {
+      "typeId": 12,
+      "price": 1.75,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4491131560,
+      "name": "Over 2.5"
+    },
+    {
+      "typeId": 13,
+      "price": 2.0,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4491131561,
+      "name": "Under 2.5"
+    },
+    {
+      "typeId": 74,
+      "price": 2.05,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4491216734,
+      "name": "Ja"
+    },
+    {
+      "typeId": 76,
+      "price": 1.7143,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4491216735,
+      "name": "Nei"
+    },
+    {
+      "typeId": 1,
+      "price": 1.5385,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43689,
+      "isDBB": true,
+      "id": 4530232148,
+      "name": "1"
+    },
+    {
+      "typeId": 2,
+      "price": 4.3334,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4530232149,
+      "name": "Uavgjort"
+    },
+    {
+      "typeId": 3,
+      "price": 5.3334,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43595,
+      "isDBB": true,
+      "id": 4530232150,
+      "name": "2"
+    },
+    {
+      "typeId": 9,
+      "price": 1.1667,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43689,
+      "isDBB": true,
+      "id": 4530231998,
+      "name": "1 eller uavgjort"
+    },
+    {
+      "typeId": 10,
+      "price": 1.1819,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4530231996,
+      "name": "1 eller 2"
+    },
+    {
+      "typeId": 11,
+      "price": 2.2858,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43595,
+      "isDBB": true,
+      "id": 4530231997,
+      "name": "Uavgjort eller 2"
+    },
+    {
+      "typeId": 1,
+      "price": 1.2223,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43689,
+      "id": 4530232035,
+      "name": "1"
+    },
+    {
+      "typeId": 3,
+      "price": 3.9,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43595,
+      "id": 4530232036,
+      "name": "2"
+    },
+    {
+      "typeId": 12,
+      "price": 2.3,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4530231858,
+      "name": "Over 3.5"
+    },
+    {
+      "typeId": 13,
+      "price": 1.5715,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4530231859,
+      "name": "Under 3.5"
+    },
+    {
+      "typeId": 74,
+      "price": 1.6471,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4530231928,
+      "name": "Ja"
+    },
+    {
+      "typeId": 76,
+      "price": 2.1667,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4530231929,
+      "name": "Nei"
+    },
+    {
+      "typeId": 1,
+      "price": 1.7778,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43720,
+      "isDBB": true,
+      "id": 4514283228,
+      "name": "1"
+    },
+    {
+      "typeId": 2,
+      "price": 3.6,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4514283229,
+      "name": "Uavgjort"
+    },
+    {
+      "typeId": 3,
+      "price": 4.3334,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43956,
+      "isDBB": true,
+      "id": 4514283230,
+      "name": "2"
+    },
+    {
+      "typeId": 9,
+      "price": 1.2,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43720,
+      "isDBB": true,
+      "id": 4514283448,
+      "name": "1 eller uavgjort"
+    },
+    {
+      "typeId": 10,
+      "price": 1.25,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4514283446,
+      "name": "1 eller 2"
+    },
+    {
+      "typeId": 11,
+      "price": 1.8889,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43956,
+      "isDBB": true,
+      "id": 4514283447,
+      "name": "Uavgjort eller 2"
+    },
+    {
+      "typeId": 1,
+      "price": 1.3226,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43720,
+      "id": 4514283503,
+      "name": "1"
+    },
+    {
+      "typeId": 3,
+      "price": 3.15,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43956,
+      "id": 4514283504,
+      "name": "2"
+    },
+    {
+      "typeId": 12,
+      "price": 1.8334,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4514283279,
+      "name": "Over 2.5"
+    },
+    {
+      "typeId": 13,
+      "price": 1.9412,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4514283280,
+      "name": "Under 2.5"
+    },
+    {
+      "typeId": 74,
+      "price": 1.7408,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4514283378,
+      "name": "Ja"
+    },
+    {
+      "typeId": 76,
+      "price": 1.9524,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4514283379,
+      "name": "Nei"
+    },
+    {
+      "typeId": 1,
+      "price": 2.8572,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43971,
+      "isDBB": true,
+      "id": 4561869558,
+      "name": "1"
+    },
+    {
+      "typeId": 2,
+      "price": 3.1,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4561869559,
+      "name": "Uavgjort"
+    },
+    {
+      "typeId": 3,
+      "price": 2.4546,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43723,
+      "isDBB": true,
+      "id": 4561869560,
+      "name": "2"
+    },
+    {
+      "typeId": 9,
+      "price": 1.4706,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43971,
+      "isDBB": true,
+      "id": 4561869408,
+      "name": "1 eller uavgjort"
+    },
+    {
+      "typeId": 10,
+      "price": 1.32,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4561869406,
+      "name": "1 eller 2"
+    },
+    {
+      "typeId": 11,
+      "price": 1.35,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43723,
+      "isDBB": true,
+      "id": 4561869407,
+      "name": "Uavgjort eller 2"
+    },
+    {
+      "typeId": 1,
+      "price": 2.0,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43971,
+      "id": 4561869445,
+      "name": "1"
+    },
+    {
+      "typeId": 3,
+      "price": 1.7143,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 43723,
+      "id": 4561869446,
+      "name": "2"
+    },
+    {
+      "typeId": 12,
+      "price": 2.2,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4561869274,
+      "name": "Over 2.5"
+    },
+    {
+      "typeId": 13,
+      "price": 1.6,
+      "isMB": true,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4561869275,
+      "name": "Under 2.5"
+    },
+    {
+      "typeId": 74,
+      "price": 1.9091,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4561869338,
+      "name": "Ja"
+    },
+    {
+      "typeId": 76,
+      "price": 1.7693,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4561869339,
+      "name": "Nei"
+    }
+  ],
+  "events": [
+    {
+      "marketIds": [
+        1744030421,
+        1744030386,
+        1744030394,
+        1744030342,
+        1744030377
+      ],
+      "isBooked": true,
+      "isParlay": false,
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "code": 1705,
+      "hasStream": false,
+      "extId": "fp32_ar:match:668005",
+      "sc": 2138,
+      "mc": 208,
+      "rc": false,
+      "pId": 32,
+      "et": 0,
+      "hasStats": false,
+      "competitorIds": [
+        43827,
+        51842
+      ],
+      "sportId": 66,
+      "catId": 716,
+      "champId": 3458,
+      "status": 0,
+      "startDate": "2026-10-09T17:00:00Z",
+      "id": 17668843,
+      "name": "SK Brann vs. Viking FK"
+    },
+    {
+      "marketIds": [
+        1744179125,
+        1744179094,
+        1744179100,
+        1744179051,
+        1744179086
+      ],
+      "isBooked": true,
+      "isParlay": false,
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "code": 8239,
+      "hasStream": false,
+      "extId": "fp32_ar:match:668140",
+      "sc": 2043,
+      "mc": 192,
+      "rc": false,
+      "pId": 32,
+      "et": 0,
+      "hasStats": false,
+      "competitorIds": [
+        52864,
+        65752
+      ],
+      "sportId": 66,
+      "catId": 716,
+      "champId": 3541,
+      "status": 0,
+      "startDate": "2026-10-02T17:00:00Z",
+      "id": 17790213,
+      "name": "Ranheim IL vs. Egersunds"
+    },
+    {
+      "marketIds": [
+        1745128577,
+        1745128536,
+        1745128547,
+        1745128488,
+        1745128527
+      ],
+      "isBooked": true,
+      "isParlay": false,
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "hasStream": false,
+      "extId": "fp32_ar:match:663631",
+      "sc": 1888,
+      "mc": 225,
+      "rc": false,
+      "pId": 32,
+      "et": 0,
+      "hasStats": false,
+      "competitorIds": [
+        43845,
+        52869
+      ],
+      "sportId": 66,
+      "catId": 1133,
+      "champId": 16809,
+      "status": 0,
+      "startDate": "2026-10-15T16:45:00Z",
+      "id": 17756105,
+      "name": "AC Sparta Prague vs. Lillestrøm SK"
+    },
+    {
+      "marketIds": [
+        1709279514,
+        1709279483,
+        1709279489,
+        1709279441,
+        1709279475
+      ],
+      "isBooked": true,
+      "isParlay": false,
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "hasStream": false,
+      "extId": "fp32_ar:match:641553",
+      "sc": 1860,
+      "mc": 212,
+      "rc": false,
+      "pId": 32,
+      "et": 0,
+      "hasStats": false,
+      "competitorIds": [
+        43870,
+        43674
+      ],
+      "sportId": 66,
+      "catId": 1133,
+      "champId": 31608,
+      "status": 0,
+      "startDate": "2026-10-15T16:45:00Z",
+      "id": 17561957,
+      "name": "CSKA Sofia vs. Monaco"
+    },
+    {
+      "marketIds": [
+        1748536026,
+        1748535994,
+        1748536004,
+        1748535952,
+        1748535985
+      ],
+      "isBooked": true,
+      "isParlay": false,
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "code": 9920,
+      "hasStream": false,
+      "extId": "fp32_ar:match:667551",
+      "sc": 2603,
+      "mc": 291,
+      "rc": false,
+      "pId": 32,
+      "et": 0,
+      "hasStats": true,
+      "competitorIds": [
+        46189,
+        46221
+      ],
+      "sportId": 66,
+      "catId": 1133,
+      "champId": 5098,
+      "status": 0,
+      "startDate": "2026-09-29T16:00:00Z",
+      "id": 16975606,
+      "name": "Finland vs. Belarus"
+    },
+    {
+      "marketIds": [
+        1753924416,
+        1753924381,
+        1753924389,
+        1753924342,
+        1753924373
+      ],
+      "isBooked": true,
+      "isParlay": false,
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "code": 4743,
+      "hasStream": false,
+      "extId": "fp32_ar:match:668670",
+      "sc": 1796,
+      "mc": 206,
+      "rc": false,
+      "pId": 32,
+      "et": 0,
+      "hasStats": true,
+      "competitorIds": [
+        115284,
+        104090
+      ],
+      "sportId": 66,
+      "catId": 1133,
+      "champId": 17241,
+      "status": 0,
+      "startDate": "2026-09-29T14:00:00Z",
+      "id": 15038976,
+      "name": "Slovenia U21 vs. Israel U21"
+    },
+    {
+      "marketIds": [
+        1752473746,
+        1752473715,
+        1752473721,
+        1752473674,
+        1752473707
+      ],
+      "isBooked": true,
+      "isParlay": false,
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "code": 3268,
+      "hasStream": false,
+      "extId": "fp32_ar:match:667535",
+      "sc": 1904,
+      "mc": 185,
+      "rc": false,
+      "pId": 32,
+      "et": 0,
+      "hasStats": true,
+      "competitorIds": [
+        70520,
+        56070
+      ],
+      "sportId": 66,
+      "catId": 1133,
+      "champId": 17271,
+      "status": 0,
+      "startDate": "2026-09-30T16:45:00Z",
+      "id": 17788601,
+      "name": "Hacken Goteborg (D) vs. Juventus (D)"
+    },
+    {
+      "marketIds": [
+        1754771818,
+        1754771780
+      ],
+      "isBooked": true,
+      "isParlay": false,
+      "code": 1271,
+      "hasStream": false,
+      "extId": "fp32_ar:match:670404",
+      "sc": 715,
+      "mc": 54,
+      "rc": false,
+      "pId": 32,
+      "et": 0,
+      "hasStats": false,
+      "competitorIds": [
+        971026,
+        68134
+      ],
+      "sportId": 66,
+      "catId": 1133,
+      "champId": 56543,
+      "status": 0,
+      "startDate": "2026-09-30T14:00:00Z",
+      "id": 17818193,
+      "name": "Aktobe (D) vs. Ajax (D)"
+    },
+    {
+      "marketIds": [
+        1729307944,
+        1729307906,
+        1729307917,
+        1729273591,
+        1729307897
+      ],
+      "isBooked": true,
+      "isParlay": false,
+      "offers": [
+        {
+          "type": 0,
+          "parameter": 2
+        },
+        {
+          "type": 2
+        },
+        {
+          "type": 6
+        }
+      ],
+      "code": 1419,
+      "hasStream": false,
+      "extId": "fp32_ar:match:633183",
+      "sc": 2135,
+      "mc": 222,
+      "rc": false,
+      "pId": 32,
+      "et": 0,
+      "hasStats": false,
+      "competitorIds": [
+        43699,
+        43634
+      ],
+      "sportId": 66,
+      "catId": 497,
+      "champId": 2936,
+      "status": 0,
+      "startDate": "2026-10-10T11:30:00Z",
+      "id": 17487533,
+      "name": "Arsenal vs. Leeds"
+    },
+    {
+      "marketIds": [
+        1741326213,
+        1741326178,
+        1741326186,
+        1741326134,
+        1741326169
+      ],
+      "isBooked": true,
+      "isParlay": false,
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "code": 1926,
+      "hasStream": false,
+      "extId": "fp32_ar:match:633179",
+      "sc": 1970,
+      "mc": 203,
+      "rc": false,
+      "pId": 32,
+      "et": 0,
+      "hasStats": false,
+      "competitorIds": [
+        43689,
+        43595
+      ],
+      "sportId": 66,
+      "catId": 497,
+      "champId": 2937,
+      "status": 0,
+      "startDate": "2026-10-09T19:00:00Z",
+      "id": 17487487,
+      "name": "West Ham vs. QPR"
+    },
+    {
+      "marketIds": [
+        1736592346,
+        1736592418,
+        1736592429,
+        1736592366,
+        1736592409
+      ],
+      "isBooked": true,
+      "isParlay": false,
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "hasStream": false,
+      "extId": "fp32_ar:match:662378",
+      "sc": 2221,
+      "mc": 224,
+      "rc": false,
+      "pId": 32,
+      "et": 0,
+      "hasStats": false,
+      "competitorIds": [
+        43720,
+        43956
+      ],
+      "sportId": 66,
+      "catId": 497,
+      "champId": 2972,
+      "status": 0,
+      "startDate": "2026-10-27T19:45:00Z",
+      "id": 17747268,
+      "name": "Bradford vs. Peterborough"
+    },
+    {
+      "marketIds": [
+        1751476342,
+        1751476307,
+        1751476315,
+        1751476266,
+        1751476298
+      ],
+      "isBooked": true,
+      "isParlay": false,
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "code": 5267,
+      "hasStream": false,
+      "extId": "fp32_ar:match:674318",
+      "sc": 1545,
+      "mc": 193,
+      "rc": false,
+      "pId": 32,
+      "et": 0,
+      "hasStats": true,
+      "competitorIds": [
+        43971,
+        43723
+      ],
+      "sportId": 66,
+      "catId": 497,
+      "champId": 2947,
+      "status": 0,
+      "startDate": "2026-10-03T14:00:00Z",
+      "id": 17844016,
+      "name": "AFC Wimbledon vs. Stevenage"
+    }
+  ],
+  "page": 0,
+  "pageCount": 0
+}

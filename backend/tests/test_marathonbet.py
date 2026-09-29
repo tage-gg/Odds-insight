@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, patch
 from fastapi.testclient import TestClient
 from backend.app import database as db
 from backend.app.main import app
-from backend.app.providers.marathonbet import normalize_api, fetch_quotes, request_payload
+from backend.app.providers.marathonbet import normalize_api, fetch_quotes, request_payload, tournament_ids
 from backend.app.recommendations import get_recommendations
 from backend.app.service import _insert_rows
 
@@ -54,13 +54,38 @@ class ParserTests(unittest.TestCase):
 
 class FetchTests(unittest.IsolatedAsyncioTestCase):
     async def test_fetch_success_and_empty_or_invalid_response(self):
-        with patch('backend.app.providers.marathonbet.request_payload', new=AsyncMock(return_value=FIXTURE)), patch(
+        directory = {'items': [{'sportItemType': 'SportItemTournament', 'sportCode': 'Football', 'treeId': 11}]}
+        league = {'treeId': 11, 'sportCode': 'Football', 'prematchEvents': FIXTURE['items'][0]['events']}
+        with patch('backend.app.providers.marathonbet.request_payload', new=AsyncMock(side_effect=[directory, league])), patch(
                 'backend.app.providers.marathonbet.normalize_api', side_effect=lambda p: normalize_api(p, NOW)):
             self.assertEqual(len((await fetch_quotes())[0]), 3)
         for payload in ({'items': []}, {'error': 'unknown'}):
             with patch('backend.app.providers.marathonbet.request_payload', new=AsyncMock(return_value=payload)):
                 with self.assertRaises(RuntimeError):
                     await fetch_quotes()
+
+    async def test_directory_traversal_deduplication_and_later_failure(self):
+        tournament = {'sportCode': 'Football', 'treeId': 11}
+        directory = {'items': [dict(tournament, sportItemType='SportItemTournament'),
+            {'sportCode': 'Football', 'sportItemType': 'ContainerTournaments',
+             'tournaments': [tournament, dict(tournament, treeId=12)]}]}
+        self.assertEqual(tournament_ids(directory), [11, 12])
+        league = {'treeId': 11, 'sportCode': 'Football', 'prematchEvents': FIXTURE['items'][0]['events']}
+        with patch('backend.app.providers.marathonbet.request_payload', new=AsyncMock(
+                side_effect=[directory, league, RuntimeError('Failed second league')])), patch(
+                'backend.app.providers.marathonbet.normalize_api', side_effect=lambda p: normalize_api(p, NOW)):
+            with self.assertRaises(RuntimeError):
+                await fetch_quotes()
+
+    async def test_recorded_tournament_response(self):
+        league = json.loads((Path(__file__).parent / 'fixtures/marathonbet_tournament.json').read_text())
+        directory = {'items': [{'sportItemType': 'SportItemTournament',
+                               'sportCode': 'Football', 'treeId': league['treeId']}]}
+        with patch('backend.app.providers.marathonbet.request_payload', new=AsyncMock(side_effect=[directory, league])), patch(
+                'backend.app.providers.marathonbet.normalize_api', side_effect=lambda p: normalize_api(p, NOW)):
+            quotes, skipped = await fetch_quotes()
+        self.assertEqual((len(quotes), skipped), (6, 0))
+        self.assertEqual({q.market for q in quotes}, {'1X2'})
 
     async def test_transport_failure_and_invalid_json(self):
         for status, body in [(22, b''), (28, b''), (0, b'<html>blocked</html>')]:

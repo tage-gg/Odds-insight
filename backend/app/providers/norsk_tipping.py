@@ -11,7 +11,9 @@ URL = 'https://www.norsk-tipping.no/sport/oddsen'
 API_URL = URL + '/sportsbook/services/content/get'
 OSLO = ZoneInfo('Europe/Oslo')
 PAGE_SIZE = 35
-MAX_PAGES = 10
+MAX_PAGES = 100
+DAYS_AHEAD = 14
+MAX_CONCURRENT_DAYS = 3
 
 
 class NorskTippingQuote(ReddiceQuote):
@@ -107,27 +109,55 @@ async def fetch_quotes():
     day = now.astimezone(OSLO).date()
     quotes, skipped, seen_events = [], 0, set()
     try:
-        async with asyncio.timeout(60):
+        async with asyncio.timeout(120):
             async with httpx.AsyncClient(timeout=20, headers={'poseidon': 'oddsen', 'Accept': 'application/json'}) as client:
-                for offset in range(2):
-                    date_key = (day + timedelta(days=offset)).strftime('%Y%m%d')
-                    for page in range(MAX_PAGES):
-                        response = await client.post(API_URL, json={
-                            'contentId': {'type': 'eventListBySportTypeDay', 'id': f'FBL/{date_key}/{page}/{PAGE_SIZE}/D'},
-                            'clientContext': {'language': 'NO', 'ipAddress': '0.0.0.0'}})
-                        response.raise_for_status()
-                        payload = response.json()
-                        rows = page_rows(payload)
-                        ids = [r.get('idfoevent') for r in rows if r.get('idfoevent') != '_TOKEN_']
-                        if len(set(ids)) != len(ids) or seen_events.intersection(ids):
-                            raise ValueError('Repeated events across pages')
-                        seen_events.update(ids)
-                        parsed, count = normalize_api(payload)
-                        quotes.extend(parsed); skipped += count
-                        if not any(r.get('idfoevent') == '_TOKEN_' for r in rows):
-                            break
-                    else:
+                semaphore = asyncio.Semaphore(MAX_CONCURRENT_DAYS)
+
+                async def fetch_day(offset):
+                    async with semaphore:
+                        date_key = (day + timedelta(days=offset)).strftime('%Y%m%d')
+                        events = []
+                        ids_seen = set()
+                        for page in range(MAX_PAGES):
+                            response = await client.post(API_URL, json={
+                                'contentId': {'type': 'eventListBySportTypeDay', 'id': f'FBL/{date_key}/{page}/{PAGE_SIZE}/D'},
+                                'clientContext': {'language': 'NO', 'ipAddress': '0.0.0.0'}})
+                            response.raise_for_status()
+                            payload = response.json()
+                            # Observed response for a day without a published coupon.
+                            # A missing later page is still an incomplete snapshot.
+                            if (page == 0 and isinstance(payload, dict)
+                                    and payload.get('errorType') == 'CONTENT_NOT_FOUND'
+                                    and payload.get('data') == ['eventListBySportTypeDay',
+                                        f'FBL/{date_key}/0/{PAGE_SIZE}/D', 'ContentServiceImpl.get()']):
+                                return []
+                            rows = page_rows(payload)
+                            actual = [r for r in rows if r.get('idfoevent') != '_TOKEN_']
+                            ids = [identifier(r.get('idfoevent')) for r in actual]
+                            if len(set(ids)) != len(ids) or ids_seen.intersection(ids):
+                                raise ValueError('Repeated events across pages')
+                            ids_seen.update(ids)
+                            events.extend(actual)
+                            if len(actual) == len(rows):
+                                return events
                         raise ValueError('Pagination limit reached; incomplete snapshot')
+
+                tasks = [asyncio.create_task(fetch_day(offset)) for offset in range(DAYS_AHEAD)]
+                try:
+                    days = await asyncio.gather(*tasks)
+                finally:
+                    for task in tasks:
+                        if not task.done():
+                            task.cancel()
+                    await asyncio.gather(*tasks, return_exceptions=True)
+                for rows in days:
+                    ids = {r['idfoevent'] for r in rows}
+                    if seen_events.intersection(ids):
+                        raise ValueError('Repeated events across days')
+                    seen_events.update(ids)
+                    parsed, count = normalize_api({'data': rows})
+                    quotes.extend(parsed)
+                    skipped += count
     except httpx.HTTPStatusError as error:
         raise RuntimeError(f'Norsk Tipping API svarte HTTP {error.response.status_code}. Tidligere odds er beholdt.') from None
     except (httpx.RequestError, TimeoutError, ValueError, TypeError):

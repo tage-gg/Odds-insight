@@ -4,7 +4,7 @@ Denne veiledningen gjelder appen i `/Users/tagepedersen/Desktop/odds-insight`.
 
 Integrasjonen er allerede koblet til den eksisterende analysen. Når appen har gyldige RedDice-odds og referanseodds for samme kamp, vurderer den RedDice med de samme filtrene som Coolbet. Resultatene vises i de vanlige kortene med RedDice som bookmaker. Du trenger ikke lage en ny UI eller skrive anbefalingene manuelt.
 
-**Status 26. september 2026:** Direkte API-henting fra Altenars `GetTopEvents` fungerer uten cookies, tokens eller nettleser. Live-test returnerte seks 1X2-priser fra to kommende fotballkamper. Automatisk henting er begrenset til toppkamper og verifiserte fulltid 1X2-markeder. API-et kan endres; dette er ikke en dokumentert eller garantert feed. Manuell eksport/import nedenfor er fortsatt tilgjengelig.
+**Status 29. september 2026:** Direkte API-henting bruker Altenars `GetEvents` med `sportId=66` og `timePeriod=0`, uten liga- eller datofilter, cookies, tokens eller nettleser. Dette erstatter `GetTopEvents`, som bare ga 24 priser fra åtte toppkamper. Live-test av den brede oversikten ga 2 964 gyldige fulltid 1X2-priser fra 988 kamper i 140 ligaer/turneringer. Antallet varierer med tilbudet; livekamper, ugyldige/suspenderte markeder og andre markedstyper utelates. API-et kan endres; dette er ikke en dokumentert eller garantert komplett feed. Uventet paginering avvises for å unngå å lagre bare en del av oversikten. Manuell eksport/import nedenfor er fortsatt tilgjengelig.
 
 ## 1. Start hele appen fra bunnen
 
@@ -245,7 +245,7 @@ Dette er en beregning basert på lagrede markedspriser. At importen fungerer, be
 
 ## 8. Begrensninger og hvor integrasjonen ligger
 
-Scraperen leser bare kommende fotballkort som sikkert kan identifiseres i den lastede oversikten. Den støtter gjenkjente 1X2-markeder og over/under på halvmålslinjer. Den går ikke gjennom alle ligaer, sider eller markeder. Kort uten eksplisitt fotballikon kan bli utelatt selv om kampen er fotball.
+Den manuelle DOM-importen leser bare kommende fotballkort som sikkert kan identifiseres i den lastede oversikten. Den støtter gjenkjente 1X2-markeder og over/under på halvmålslinjer. Den går ikke gjennom alle ligaer, sider eller markeder. Kort uten eksplisitt fotballikon kan bli utelatt selv om kampen er fotball.
 
 «Observert» er tidspunktet da nettleseren ble lest, ikke bookmakerens bekreftede tidspunkt for siste prisendring. Sidens dato uten år tolkes som nærmeste dato innen 180 dager. Tvetydige klokkeslett ved sommertid utelates.
 

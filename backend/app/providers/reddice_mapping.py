@@ -1,22 +1,12 @@
 """Map scraped RedDice prices to unique reference fixtures, never fuzzy-match teams."""
 import re
-import unicodedata
 from datetime import datetime
 
 from .reddice import ReddiceQuote
 from ..target_quotes import TargetQuote
 
-# Explicit language aliases; preserve gender, age and reserve-team qualifiers.
-ALIASES = {
-    'norge': 'norway', 'danmark': 'denmark', 'tyrkia': 'turkey',
-    'frankrike': 'france', 'sverige': 'sweden', 'tyskland': 'germany',
-    'spania': 'spain', 'italia': 'italy', 'nederland': 'netherlands',
-}
-
-
-def team_key(name):
-    key = ' '.join(unicodedata.normalize('NFKC', name).casefold().split())
-    return ALIASES.get(key, key)
+# Shared by every bookmaker and direct comparison market.
+from ..team_names import ALIASES, team_key
 
 
 def map_quotes(raw_rows, fixtures, *, bookmaker_id='reddice', source_reference='reddice:public-overview'):

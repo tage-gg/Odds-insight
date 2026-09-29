@@ -58,8 +58,12 @@ def get_recommendations(now=None, *, include_expired=False):
         coolbet_rows = connection.execute('SELECT payload FROM coolbet_quotes').fetchall()
         coolbet_status = connection.execute('SELECT * FROM coolbet_sync WHERE id=1').fetchone()
 
-    raw_quotes = add_direct_fixtures(fixtures, [*reddice_rows, *marathon_rows, *black_rows, *nt_rows, *coolbet_rows], parse_time)
+        betway_rows = connection.execute('SELECT payload FROM betway_quotes').fetchall()
+        betway_status = connection.execute('SELECT * FROM betway_sync WHERE id=1').fetchone()
 
+    raw_quotes = add_direct_fixtures(fixtures, [*reddice_rows, *marathon_rows, *black_rows, *nt_rows, *coolbet_rows, *betway_rows], parse_time)
+
+    mapped_betway = map_quotes(betway_rows, fixtures, bookmaker_id='betway', source_reference='betway:public-overview')
     mapped_coolbet = map_quotes(coolbet_rows, fixtures, bookmaker_id='coolbet', source_reference='coolbet:direct-snapshot')
     mapped_nt = map_quotes(nt_rows, fixtures, bookmaker_id='norsk_tipping', source_reference='norsk_tipping:public-api')
     mapped_black = map_quotes(black_rows, fixtures, bookmaker_id='betinasia', source_reference='betinasia:cpricefeed')
@@ -67,7 +71,7 @@ def get_recommendations(now=None, *, include_expired=False):
     mapped_reddice = map_quotes(reddice_rows, fixtures)
     # Re-match on every local scan so reference refreshes cannot leave stale mappings.
     candidates = {}
-    for saved in [*saved_quotes, *({'payload': q.model_dump_json()} for q in [*mapped_reddice, *mapped_marathon, *mapped_black, *mapped_nt, *mapped_coolbet])]:
+    for saved in [*saved_quotes, *({'payload': q.model_dump_json()} for q in [*mapped_reddice, *mapped_marathon, *mapped_black, *mapped_nt, *mapped_coolbet, *mapped_betway])]:
         try:
             quote = TargetQuote.model_validate_json(saved['payload'])
         except ValueError:
@@ -173,6 +177,13 @@ def get_recommendations(now=None, *, include_expired=False):
                 'Stored odds awaiting fresh comparison markets' if marathon_rows else 'Awaiting Marathonbet prices')
             if marathon_status and marathon_status['error']:
                 statuses[-1]['status'] += ' · Last Marathonbet fetch failed'
+        if key == 'betway':
+            statuses[-1]['feed_available'] = True
+            statuses[-1]['status'] = ('Prices available' if count else
+                'Saved prices expired' if saved_count else
+                'Stored odds awaiting fresh comparison markets' if betway_rows else 'Awaiting Betway prices')
+            if betway_status and betway_status['error']:
+                statuses[-1]['status'] += ' · Last Betway fetch failed'
         if key == 'betinasia':
             statuses[-1]['feed_available'] = bool(session_token())
             statuses[-1]['status'] = ('Prices available' if count else

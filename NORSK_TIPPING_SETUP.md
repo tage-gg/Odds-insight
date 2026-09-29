@@ -16,7 +16,7 @@ Lagrede priser, ferskhet og hentestatus: `GET /api/norsk_tipping/odds`.
 
 ## Dekning
 
-- Fotballkamper i dagskupongen for i dag og i morgen, beregnet i Europe/Oslo.
+- Fotballkamper i dagskupongen for de neste 14 dagene (inkludert i dag), beregnet i Europe/Oslo.
 - Bare kommende kamper og åpne fulltid HUB-markeder (hjemme/uavgjort/borte).
 - Hele markedet avvises hvis ett utfall mangler, er suspendert eller har ugyldig odds. Kamp- og markedsidentitet må stemme.
 - API-ets brøkodds konverteres til desimalodds med `1 + currentpriceup/currentpricedown`.
@@ -29,4 +29,6 @@ Kilden er `POST https://www.norsk-tipping.no/sport/oddsen/sportsbook/services/co
 
 Priser lagres selv om referansekampen ikke finnes ennå. Hver skanning matcher på lag og nøyaktig kampstart. Samme krav til referansebookmakere, marked, edge, innsats og ferskhet gjelder som for Reddice og Marathonbet. Norske lagnavn uten et kjent engelsk alias kan bli stående uten treff; ingen uklar navnematching gjøres.
 
-Det må gå minst ett minutt mellom hentinger. Samlet tidsgrense er 60 sekunder. Ved feil beholdes tidligere odds med opprinnelig tidspunkt og synlig hentefeil. En vellykket henting erstatter forrige Norsk Tipping-uttrekk. Feil i denne kilden hindrer ikke analyse av de andre.
+Det må gå minst ett minutt mellom hentinger. Samlet tidsgrense er 120 sekunder. Ved feil beholdes tidligere odds med opprinnelig tidspunkt og synlig hentefeil. En vellykket henting erstatter forrige Norsk Tipping-uttrekk. Feil i denne kilden hindrer ikke analyse av de andre.
+
+Utvidet henting bruker opptil tre samtidige dagskuponger, 35 kamper per side og maksimalt 100 sider per dag. En bekreftet `CONTENT_NOT_FOUND` for første side betyr at dagen ikke har publisert kupong; øvrige feil avbryter hele uttrekket og beholder tidligere odds. Samlet tidsgrense er 120 sekunder. Antall odds varierer med tilbudet.

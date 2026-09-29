@@ -6,7 +6,9 @@ from datetime import datetime, timedelta, timezone
 from .reddice import ReddiceQuote
 
 URL = 'https://new.marathonbet.com/en/betting'
-API_URL = 'https://new.marathonbet.com/eag/event-line/api/v1/sports/top-events/prematch'
+API_BASE = 'https://new.marathonbet.com/eag/event-line/api/v1'
+API_URL = API_BASE + '/sports/11/containers/prematch'
+MAX_CONCURRENT_REQUESTS = 4
 
 
 class MarathonQuote(ReddiceQuote):
@@ -89,14 +91,14 @@ def normalize_api(payload, now=None):
     return quotes, skipped
 
 
-async def request_payload():
+async def request_payload(url=API_URL):
     # Standard system curl works with this public endpoint; httpx receives HTTP 403.
     # Fixed URL/headers, no shell, credentials, impersonation or browser session.
     try:
         process = await asyncio.create_subprocess_exec(
             'curl', '--silent', '--show-error', '--fail', '--max-time', '30',
             '-H', 'Accept-Language: en-GB', '-H', 'X-PAN-TARGET: BROWSER',
-            '-H', 'X-PAN-SOURCE: REDESIGN_WEB', API_URL,
+            '-H', 'X-PAN-SOURCE: REDESIGN_WEB', url,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
     except OSError as error:
         raise RuntimeError('Marathonbet-henting krever curl installert på backend-maskinen.') from error
@@ -117,12 +119,56 @@ async def request_payload():
         raise RuntimeError('Ugyldig JSON fra Marathonbet API. Tidligere odds er beholdt.') from error
 
 
+def tournament_ids(payload):
+    if not isinstance(payload, dict) or not isinstance(payload.get('items'), list):
+        raise ValueError('Unknown football directory')
+    ids = set()
+    for item in payload['items']:
+        if not isinstance(item, dict) or item.get('sportCode') != 'Football':
+            raise ValueError('Invalid football directory entry')
+        if item.get('sportItemType') == 'SportItemTournament':
+            rows = [item]
+        elif item.get('sportItemType') == 'ContainerTournaments' and isinstance(item.get('tournaments'), list):
+            rows = item['tournaments']
+        else:
+            raise ValueError('Unknown football container')
+        for row in rows:
+            if (not isinstance(row, dict) or row.get('sportCode') != 'Football'
+                    or type(row.get('treeId')) is not int or row['treeId'] <= 0):
+                raise ValueError('Invalid tournament ID')
+            ids.add(row['treeId'])
+    return sorted(ids)
+
+
 async def fetch_quotes():
-    payload = await request_payload()
     try:
-        quotes, skipped = normalize_api(payload)
-    except ValueError as error:
-        raise RuntimeError('Ukjent Marathonbet API-format. Tidligere odds er beholdt.') from error
+        async with asyncio.timeout(120):
+            ids = tournament_ids(await request_payload())
+            semaphore = asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)
+
+            async def fetch_tournament(tree_id):
+                async with semaphore:
+                    payload = await request_payload(API_BASE + f'/tournaments/{tree_id}')
+                    if (not isinstance(payload, dict) or payload.get('treeId') != tree_id
+                            or payload.get('sportCode') != 'Football'
+                            or not isinstance(payload.get('prematchEvents'), list)):
+                        raise ValueError('Unknown tournament response')
+                    return normalize_api({'items': [{'sportCode': 'Football', 'events': payload['prematchEvents']}]})
+
+            tasks = [asyncio.create_task(fetch_tournament(tree_id)) for tree_id in ids]
+            try:
+                results = await asyncio.gather(*tasks)
+            finally:
+                for task in tasks:
+                    if not task.done():
+                        task.cancel()
+                await asyncio.gather(*tasks, return_exceptions=True)
+            quotes, skipped = {}, 0
+            for parsed, count in results:
+                quotes.update((q.id, q) for q in parsed)
+                skipped += count
+    except (ValueError, TypeError, TimeoutError) as error:
+        raise RuntimeError('Marathonbet API kunne ikke levere et komplett, gyldig uttrekk. Tidligere odds er beholdt.') from error
     if not quotes:
         raise RuntimeError('Ingen gyldige kommende fotballodds fra Marathonbet. Tidligere odds er beholdt.')
-    return quotes, skipped
+    return list(quotes.values()), skipped

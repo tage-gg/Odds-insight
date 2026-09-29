@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 URL = 'https://www.reddice.com/no/sports/odds'
-API_URL = 'https://sb2frontend-altenar2.biahosted.com/api/widget/GetTopEvents'
+API_URL = 'https://sb2frontend-altenar2.biahosted.com/api/widget/GetEvents'
 OSLO = ZoneInfo('Europe/Oslo')
 
 
@@ -149,15 +149,23 @@ def normalize_api(payload, now=None):
 
 
 async def fetch_quotes():
+    # GetTopEvents is a curated shortlist (often only eight matches).
+    # GetEvents without league/date/page filters returns the football overview
+    # across available leagues; timePeriod=0 includes all upcoming dates.
     now = datetime.now(timezone.utc)
     params = dict(culture='no-NO', timezoneOffset=-int(now.astimezone(OSLO).utcoffset().total_seconds() / 60),
                   integration='reddice', deviceType=1, numFormat='en-GB', countryCode='NO',
-                  eventCount=0, sportId=66, timePeriod=0)
+                  sportId=66, timePeriod=0)
     try:
         async with httpx.AsyncClient(timeout=30) as client:
             response = await client.get(API_URL, params=params)
             response.raise_for_status()
-        quotes, skipped = normalize_api(response.json())
+        payload = response.json()
+        # The observed overview is unpaginated (pageCount=0). Do not silently
+        # replace broad coverage with one page if the provider changes this.
+        if isinstance(payload, dict) and payload.get('pageCount', 0) != 0:
+            raise ValueError('Unexpected paginated RedDice overview')
+        quotes, skipped = normalize_api(payload)
     except httpx.HTTPStatusError as error:
         raise RuntimeError(f'RedDice API svarte HTTP {error.response.status_code}. Tidligere lagrede odds er beholdt.') from error
     except httpx.RequestError as error:

@@ -26,14 +26,16 @@ Adapteren bruker `wss://black.betinasia.com/cpricefeed/`. TLS-verifisering bruke
 
 ## Dekning og oppførsel
 
-- Opptil 50 kommende fotballkamper, valgt etter kampstart fra innledende hendelsesstrøm.
+- Alle kommende fotballkamper fra innledende hendelsesstrøm, hentet i grupper på 50 med bekreftelse for hver gruppe. Ingen samlet 50-kampersgrense.
 - Bare `fb` + `wdw` uten handicap, med tre gyldige utfall `h`, `d`, `a`. Første omgang, live, andre idretter og andre markeder ignoreres.
 - Kamp-ID og konkurranse-ID må stemme. Et løst oddsuttrekk uten kampmetadata brukes ikke.
 - Lag, kampstart og marked må matche referansefeedens data. Samme eksisterende edge-, innsats- og ferskhetsregler gjelder som for Reddice og Marathonbet.
 - `offers_hcap` er oversiktspriser fra BLACK, ikke en bekreftelse på utførbar pris, bookmaker eller tilgjengelig innsats. Kupongspesifikke `pmm`-priser brukes ikke.
 - Deloppdateringer av andre markeder endrer ikke lagrede `wdw`-verdier. Eksplisitt fjerning, ugyldig pris eller overgang til live utelukker kampen.
 - `api`-meldinger med konto-, saldo-, ordre- eller kuponginnhold ignoreres og lagres ikke.
-- Fast tilkoblingsadresse, bare lesende `watch_hcaps`-abonnement, 45 sekunders samlet tidsgrense og minst ett minutt mellom hentinger. Ingen plassering av spill, innlogging eller automatisk tokenfornyelse.
+- Fast tilkoblingsadresse, bare lesende `watch_hcaps`-abonnement, 120 sekunders samlet tidsgrense og minst ett minutt mellom hentinger. Ingen plassering av spill, innlogging eller automatisk tokenfornyelse.
 - Ved manglende/utløpt sesjon, timeout eller ugyldige/tomme data beholdes gamle priser med opprinnelig tidspunkt og hentefeil. Ingen delvis uferdig abonnementsrespons lagres.
 
 Live-testen bekrefter henting av oversiktspriser med den lokale sesjonen. Den bekrefter ikke komplett markedsdekning eller kupongpriser og innsatsgrenser.
+
+Live-test 29. september 2026 av utvidet henting ga 3 216 priser fra 1 072 kamper i 139 ligaer. Antallet avhenger av sesjonens tilgjengelige kamper og gyldige priser. Feil eller manglende bekreftelse i en senere gruppe avbryter hele uttrekket; tidligere lagrede odds beholdes.

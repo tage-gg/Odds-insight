@@ -4,7 +4,7 @@ from contextlib import suppress
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException
-from . import reddice, marathonbet, betinasia, norsk_tipping, coolbet
+from . import reddice, marathonbet, betinasia, norsk_tipping, coolbet, betway
 
 router = APIRouter(prefix='/api/monitor', tags=['Direct bookmaker monitoring'])
 
@@ -41,7 +41,7 @@ class Monitor:
 
     async def run(self):
         providers = [('RedDice', reddice), ('Marathonbet', marathonbet),
-                     ('BLACK', betinasia), ('Norsk Tipping', norsk_tipping), ('Coolbet', coolbet)]
+                     ('BLACK', betinasia), ('Norsk Tipping', norsk_tipping), ('Coolbet', coolbet), ('Betway', betway)]
         while True:
             self.refreshing = True
             try:

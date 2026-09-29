@@ -63,7 +63,7 @@ class FetchTests(unittest.IsolatedAsyncioTestCase):
             body = json.loads(request.content)
             self.assertEqual(body['contentId']['type'], 'eventListBySportTypeDay')
             calls.append(body['contentId']['id'])
-            response = responses[len(calls)-1]
+            response = responses[len(calls)-1] if len(calls) <= len(responses) else httpx.Response(200, json={'data': []})
             if isinstance(response, Exception): raise response
             return response
         client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
@@ -77,8 +77,38 @@ class FetchTests(unittest.IsolatedAsyncioTestCase):
         result, calls = await self.fetch_responses([httpx.Response(200, json=first), httpx.Response(200, json={'data': []}),
                                                   httpx.Response(200, json={'data': []})])
         self.assertEqual(len(result[0]), 3)
+        self.assertEqual(len(calls), 15)
+        self.assertEqual(len({call.split('/')[1] for call in calls}), 14)
         self.assertIn('/1/35/D', calls[1])
         self.assertNotEqual(calls[0].split('/')[1], calls[2].split('/')[1])
+
+    async def test_prices_beyond_tomorrow_are_included(self):
+        responses = [httpx.Response(200, json={'data': []}) for _ in range(5)]
+        result, calls = await self.fetch_responses(responses + [httpx.Response(200, json=FIXTURE)])
+        self.assertEqual(len(result[0]), 3)
+        dates = [datetime.strptime(call.split('/')[1], '%Y%m%d') for call in calls]
+        self.assertEqual((dates[5] - dates[0]).days, 5)
+
+    async def test_observed_missing_coupon_is_empty_only_on_first_page(self):
+        def handler(request):
+            content = json.loads(request.content)['contentId']
+            return httpx.Response(200, json={'errorType': 'CONTENT_NOT_FOUND',
+                'data': [content['type'], content['id'], 'ContentServiceImpl.get()']})
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        with patch('backend.app.providers.norsk_tipping.httpx.AsyncClient', return_value=client):
+            with self.assertRaisesRegex(RuntimeError, 'Ingen gyldige kommende HUB-priser'):
+                await fetch_quotes()
+        first = copy.deepcopy(FIXTURE); first['data'].append({'idfoevent': '_TOKEN_'})
+        def later_handler(request):
+            content = json.loads(request.content)['contentId']
+            if content['id'].split('/')[2] == '0':
+                return httpx.Response(200, json=first)
+            return httpx.Response(200, json={'errorType': 'CONTENT_NOT_FOUND',
+                'data': [content['type'], content['id'], 'ContentServiceImpl.get()']})
+        client = httpx.AsyncClient(transport=httpx.MockTransport(later_handler))
+        with patch('backend.app.providers.norsk_tipping.httpx.AsyncClient', return_value=client):
+            with self.assertRaisesRegex(RuntimeError, 'komplett, gyldig uttrekk'):
+                await fetch_quotes()
 
     async def test_failed_later_page_does_not_return_partial_success(self):
         first = copy.deepcopy(FIXTURE); first['data'].append({'idfoevent': '_TOKEN_'})

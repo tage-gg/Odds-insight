@@ -80,12 +80,12 @@ class ParserTests(unittest.TestCase):
         s.apply([changed], NOW)
         self.assertEqual(s.quotes(s.watch_list(NOW), NOW)[0], [])
 
-    def test_account_frames_are_not_retained_and_subscription_is_bounded(self):
+    def test_account_frames_are_not_retained_and_all_upcoming_events_are_selected(self):
         s = state(); s.apply([['api', {'data': [['pmm', {'username': 'secret'}], ['balance', 100]]}]], NOW)
         self.assertNotIn('secret', str(vars(s)))
         for i in range(60):
             e = event(); e[1][1] = f'test-{i}'; s.apply([e], NOW)
-        self.assertEqual(len(s.watch_list(NOW)), 50)
+        self.assertEqual(len(s.watch_list(NOW)), 61)
 
 
 class ConnectionTests(unittest.IsolatedAsyncioTestCase):
@@ -95,6 +95,27 @@ class ConnectionTests(unittest.IsolatedAsyncioTestCase):
         quotes, skipped = await collect(socket)
         self.assertEqual((len(quotes), skipped), (3, 0))
         self.assertEqual(json.loads(socket.send.call_args.args[0]), ['watch_hcaps', [[64092, 'fb', ID]]])
+
+    async def test_multiple_batches_cover_more_than_50_events_and_leagues(self):
+        events, offers = [], []
+        for i in range(123):
+            e = event(datetime.now(timezone.utc)); e[1][1] = f'event-{i:03d}'
+            e[2]['competition_name'] = f'League {i % 10}'
+            offer = copy.deepcopy(OFFER); offer[1][2] = e[1][1]
+            events.append(e); offers.append(offer)
+        socket = AsyncMock()
+        socket.recv.side_effect = [json.dumps(events + [['synced']])] + [
+            json.dumps(offers[i:i + 50] + [['ok']]) for i in range(0, 123, 50)]
+        quotes, skipped = await collect(socket)
+        self.assertEqual((len(quotes), skipped), (369, 0))
+        batches = [json.loads(call.args[0])[1] for call in socket.send.call_args_list]
+        self.assertEqual([len(batch) for batch in batches], [50, 50, 23])
+        self.assertEqual(len({q.league for q in quotes}), 10)
+        socket = AsyncMock()
+        socket.recv.side_effect = [json.dumps(events + [['synced']]),
+                                   json.dumps(offers[:50] + [['ok']]), json.dumps([['error']])]
+        with self.assertRaises(ValueError):
+            await collect(socket)
 
     async def test_missing_or_demo_session_fails_without_connection(self):
         for token in ['', 'demo-example', 'REDACTED']:

@@ -4,6 +4,7 @@ from urllib.parse import urlsplit
 from .config import MARATHONBET_FEED_MATCHES_ACCOUNT
 
 BOOKMAKERS = {
+    'betway': {'name': 'Betway', 'url': 'https://betway.com/g/en/sports', 'host': 'betway.com', 'provider_key': None},
     'reddice': {'name': 'Reddice', 'url': 'https://reddice.com/', 'host': 'reddice.com', 'provider_key': None},
     'marathonbet': {'name': 'Marathonbet', 'url': 'https://new.marathonbet.com/en/betting', 'host': 'marathonbet.com', 'provider_key': 'marathonbet' if MARATHONBET_FEED_MATCHES_ACCOUNT else None},
     'betinasia': {'name': 'BetInAsia BLACK', 'url': 'https://black.betinasia.com/', 'host': 'black.betinasia.com', 'provider_key': None},
@@ -31,7 +32,7 @@ def safe_link(bookmaker_id, value):
 def reference_family(name):
     """Conservatively collapse regional labels from the same provider family."""
     normalized = ''.join(c for c in name.casefold() if c.isalnum())
-    for family in ('coolbet', 'marathon', 'reddice', 'betinasia', 'norsktipping',
+    for family in ('betway', 'coolbet', 'marathon', 'reddice', 'betinasia', 'norsktipping',
                    'unibet', 'betfair', 'williamhill', 'betvictor', 'leovegas', 'betsson', 'nordicbet'):
         if normalized.startswith(family):
             return family
@@ -39,4 +40,4 @@ def reference_family(name):
 
 
 def is_funded_bookmaker(name):
-    return reference_family(name) in {'coolbet', 'marathon', 'reddice', 'betinasia', 'norsktipping'}
+    return reference_family(name) in {'betway', 'coolbet', 'marathon', 'reddice', 'betinasia', 'norsktipping'}

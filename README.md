@@ -239,16 +239,16 @@ RedDice vises i samme shortlist og samme kort som Coolbet. «Fetch latest odds»
 
 Scrapede priser kobles til en entydig referansekamp med samme hjemme-/bortelag og nøyaktig kampstart. Noen norske landslagsnavn har eksplisitte engelske aliaser. Ukjente eller tvetydige kamper hoppes over. RedDice må oppfylle de samme eksisterende filtrene som Coolbet: minst tre referansebookmakere, matching av marked/linje, edge fra 3 til 20 prosent og beregnet innsats over €0,10. RedDice brukes ikke som referanse for sin egen edge.
 
-Automatisk RedDice-henting bruker nå Altenars JSON-endepunkt `GetTopEvents` direkte, uten nettleser eller innlogging. Live-test 26. september 2026 returnerte seks 1X2-priser fra to kommende fotballkamper. Dekningen er begrenset til API-ets toppkamper og verifiserte 1X2-markeder; hele nettstedet og automatiske over/under-priser er ikke dekket. Manuell DOM-import støtter fortsatt 1X2 og halvmålslinjer. Ved API-feil beholdes tidligere priser med opprinnelig tidspunkt og synlig hentefeil.
+Automatisk RedDice-henting bruker Altenars JSON-endepunkt `GetEvents` direkte, uten nettleser eller innlogging. Den henter fotballoversikten på tvers av tilgjengelige ligaer og datoer (`sportId=66`, `timePeriod=0`), i stedet for kortlisten fra `GetTopEvents`. Live-test 29. september 2026 ga 2 964 gyldige 1X2-priser fra 988 kommende kamper i 140 ligaer/turneringer. Antall og dekning varierer med API-tilbudet. Bare verifiserte fulltid 1X2-markeder importeres automatisk; manuell DOM-import støtter fortsatt også halvmålslinjer. Ved API-feil eller uventet paginering beholdes tidligere priser med opprinnelig tidspunkt og synlig hentefeil.
 
 Trinnvis veiledning med eksportskript, importkommando og feilsøking: [RedDice-oppsett](REDDICE_SETUP.md).
 
 
 ## Marathonbet via direkte API
 
-«Fetch latest odds» henter også Marathonbet fra `new.marathonbet.com/eag/event-line/api/v1/sports/top-events/prematch`. Dette er nettsidens offentlige JSON-kilde, uten innlogging, cookies eller tokens. Hentingen bruker systemets `curl` (må være installert); HTTP-klienten `httpx` fikk 403 i live-testen. Ingen nettleser er nødvendig.
+«Fetch latest odds» henter også Marathonbet fra `new.marathonbet.com/eag/event-line/api/v1/sports/11/containers/prematch`, etterfulgt av `/tournaments/{treeId}` for hver liga. Dette er nettsidens offentlige JSON-kilde, uten innlogging, cookies eller tokens. Hentingen bruker systemets `curl` (må være installert); HTTP-klienten `httpx` fikk 403 i live-testen. Ingen nettleser er nødvendig.
 
-Dekning: kommende toppkamper i fotball, fulltid 1X2. Livekamper, øvrige idretter, handicap og over/under tas ikke inn. Prisene konverteres fra API-ets brøkformat til desimalodds. Live-test 26. september 2026 ga 72 priser fra 24 kamper; to kamper ble utelatt av valideringen. Dette er et udokumentert nettsted-API som kan endres, ikke en garantert komplett feed.
+Dekning: kommende fotballkamper på tvers av tilgjengelige ligaer, fulltid 1X2. Livekamper, øvrige idretter, handicap og over/under tas ikke inn. Prisene konverteres fra API-ets brøkformat til desimalodds. Live-test 29. september 2026 ga 3 117 priser fra 1 039 kamper i 116 ligaer. Ligaene hentes med opptil fire samtidige forespørsler og 120 sekunders samlet tidsgrense. Dette er et udokumentert nettsted-API som kan endres, ikke en garantert komplett feed.
 
 Marathonbet bruker samme kampmatching, referansekrav, edge- og ferskhetsfiltre som Reddice. Umatchede priser lagres og vurderes igjen ved senere skanning. Ved feil beholdes tidligere priser med opprinnelig tidspunkt og synlig hentefeil. En vellykket henting erstatter det tidligere API-uttrekket. Den eksisterende innstillingen `MARATHONBET_FEED_MATCHES_ACCOUNT` gjelder kun Marathonbet-feeden fra The Odds API, ikke denne direkte integrasjonen.
 
@@ -262,10 +262,21 @@ curl --fail-with-body -X POST http://127.0.0.1:8000/api/marathonbet/refresh
 
 ## BetInAsia BLACK via WebSocket
 
-«Fetch latest odds» forsøker også BLACKs `cpricefeed`, med en sesjon som legges lokalt i `backend/.env`. Adapteren leser opptil 50 kommende fotballkamper med fulltid 1X2 og bruker de samme analysefiltrene som de andre kildene. Manglende sesjon vises som hentefeil uten å hindre de andre kildene.
+«Fetch latest odds» forsøker også BLACKs `cpricefeed`, med en sesjon som legges lokalt i `backend/.env`. Adapteren leser kommende fotballkamper fra hele den innledende strømmen, i grupper på 50, med fulltid 1X2 og bruker de samme analysefiltrene som de andre kildene. Manglende sesjon vises som hentefeil uten å hindre de andre kildene.
 
 **Status: live-verifisert 28. september 2026 med autentisert lokal sesjon: 138 priser fra 46 kommende kamper.** Prisene er oversiktspriser, ikke kupongbekreftede priser eller innsatsgrenser. Se [lokalt BLACK-oppsett](BETINASIA_SETUP.md). Tokenet skal ikke deles i chat eller Git.
 
 ## Norsk Tipping via direkte API
 
-«Fetch latest odds» henter også åpne fulltid HUB-priser fra Norsk Tippings offentlige dagskupong for i dag og i morgen. Ingen token eller innlogging kreves. Live-test 28. september 2026 ga 78 priser fra 26 kommende fotballkamper. Priser matches mot samme referansefeed og vurderes med samme filtre som Reddice og Marathonbet. Start backend på nytt etter oppdateringen. Se [Norsk Tipping-oppsett](NORSK_TIPPING_SETUP.md) for dekning, API-kommando og feilhåndtering.
+«Fetch latest odds» henter også åpne fulltid HUB-priser fra Norsk Tippings offentlige dagskupong for de neste 14 dagene (inkludert i dag). Ingen token eller innlogging kreves. Live-test 29. september 2026 ga 306 priser fra 102 kommende fotballkamper i 16 ligaer. Priser matches mot samme referansefeed og vurderes med samme filtre som Reddice og Marathonbet. Start backend på nytt etter oppdateringen. Se [Norsk Tipping-oppsett](NORSK_TIPPING_SETUP.md) for dekning, API-kommando og feilhåndtering.
+
+
+## Betway
+
+Betway er integrert i **Fetch latest odds**, automatisk overvåking og felles
+oddsanalyse. Hentingen leser strukturerte kampdata fra den offentlige
+[All-oversikten](https://betway.com/g/en/sports/cat/soccer/all), uten innlogging eller API-nøkkel.
+Adapteren går gjennom alle ligaene under All og henter kommende kamper med vanlig fulltid 1X2.
+Komprimerte svar og åtte samtidige ligaforespørsler ga omtrent 14 sekunder i live-testen
+29. september; faktisk tid varierer.
+Start backend på nytt for å opprette tabellene. Se [BETWAY_SETUP.md](BETWAY_SETUP.md).
