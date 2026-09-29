@@ -95,7 +95,7 @@ class RecommendationTests(unittest.TestCase):
             self.assertEqual(get_recommendations(self.now).recommendations[0].bookmaker_id, key)
         with self.assertRaises(ValidationError):
             self.quote(bookmaker_id='betsson')
-        self.assertEqual(len(get_recommendations(self.now).bookmakers), 7)
+        self.assertEqual(len([b for b in get_recommendations(self.now).bookmakers if not b.get('reference_only')]), 7)
 
     def test_reference_excludes_funded_and_duplicate_regional_books(self):
         self.seed(names=('Coolbet', 'Marathon Bet', 'Ref A'))

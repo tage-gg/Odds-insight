@@ -284,8 +284,36 @@ Start backend på nytt for å opprette tabellene. Se [BETWAY_SETUP.md](BETWAY_SE
 ## Polymarket
 
 Polymarket er inkludert i **Fetch latest odds**, automatisk overvåking og felles
-oddsanalyse via det offentlige Gamma-API-et, uten innlogging eller API-nøkkel.
+oddsanalyse via Gamma (kampoversikt) og CLOB (aktuelle kjøpspriser), uten innlogging eller API-nøkkel.
 Adapteren henter kommende fulltid 1X2-kamper og konverterer kjøpsprisene til
 desimalodds med markedets takergebyr inkludert. Live-test 29. september 2026:
 1 980 priser fra 660 kamper i 56 ligaer. Se [Polymarket-oppsett](POLYMARKET_SETUP.md)
 for prisberegning, dekning, begrensninger og API-endepunkter.
+
+## Pinnacle som referansekilde
+
+**Fetch latest odds** henter også Pinnacles offentlige gjestefeed. Pinnacle
+bidrar bare til edge-beregningen for andre bookmakere og kan aldri bli en
+anbefalt spilldestinasjon. Fulltid 1X2, kampmatching og familiededuplisering
+bruker de samme analysereglene som øvrige sammenligningsdata.
+Gjestefeeden er mellomlagret i omtrent 15 minutter; kildealderen bevares og
+prisene utløper etter 30 minutter. Se [Pinnacle-oppsett](PINNACLE_SETUP.md).
+
+## Direktelenker fra recommendations
+
+Anbefalingskortene åpner den aktuelle kampen hos Betway, Marathonbet,
+Norsk Tipping, BetInAsia BLACK og Polymarket. Utfallet velges manuelt på kampsiden;
+lenkene plasserer ikke spill. «Copy selection» inkluderer også lenken.
+
+Rutene ble kontrollert mot offentlig nettstedskode 29. september 2026:
+Betway `/g/en/sports/event/{eventId}`, Marathonbet
+`/en/betting/event/{sportSlug}/{champSlug}/{matchSlug}` (slugs fra feeden),
+Norsk Tipping `/sport/oddsen?event={idfoevent}` og BLACK
+`/sportsbook#event-feed={eventId}` (nettsidens Share Event-format).
+Betway, Norsk Tipping og BLACK fungerer også med allerede lagrede kamp-ID-er;
+Marathonbet får lenken ved neste henting. Polymarket beholder lenken fra feeden.
+
+Kun HTTPS-lenker på riktig bookmakerdomene godtas. RedDice og Coolbet bruker
+fortsatt en tydelig merket generell lenke når ingen verifisert kamplenk er
+levert. Importerte direkteuttrekk kan angi `event_url`; ugyldige lenker fjernes
+uten at ellers gyldige odds går tapt.

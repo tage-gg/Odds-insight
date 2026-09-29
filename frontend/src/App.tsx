@@ -23,6 +23,7 @@ function PickCard({ pick, disabled, expired }: { pick: Recommendation; disabled:
                 `Bookmaker: ${pick.bookmaker}`,
                 ...(expired ? ['EXPIRED SAVED PRICES — TESTING ONLY'] : []),
                 `Estimated edge: ${formatEdge(pick.edge)}`,
+                `Link: ${pick.bookmaker_url}`,
                 `Suggested stake: ${stakeLabel(pick.suggested_stake_eur)} (${euro(pick.reference_bankroll_eur)} reference bankroll)`,
             ].join('\n'));
             setCopyStatus('Selection copied');
@@ -53,10 +54,10 @@ function PickCard({ pick, disabled, expired }: { pick: Recommendation; disabled:
             </div>
             <a className="primary bookmakerLink" href={disabled || expired ? undefined : pick.bookmaker_url}
                 target="_blank" rel="noopener noreferrer" aria-disabled={disabled || expired} tabIndex={disabled || expired ? -1 : undefined}>
-                {expired ? 'Expired price · fetch latest odds to continue' : `Open ${pick.bookmaker} ↗`}
+                {expired ? 'Expired price · fetch latest odds to continue' : pick.link_type === 'provider_link' ? `Open match at ${pick.bookmaker} ↗` : `Open ${pick.bookmaker} ↗`}
             </a>
             <div className="cardFoot">
-                {pick.link_type === 'homepage' && <span>Opens the bookmaker homepage. Search for this match there.</span>}
+                {pick.link_type === 'provider_link' ? <span>Opens this match. Select the market and outcome shown above.</span> : <span>Direct match link unavailable. Search for this match at the bookmaker.</span>}
                 <span>Place manually in your bookmaker account</span>
                 <span role="status">{copyStatus}</span>
             </div>
@@ -153,9 +154,9 @@ export default function App() {
                 <div className="bookmakerConnections">{feed.bookmakers.map(book => <div key={book.id}>
                     <a href={book.url} target="_blank" rel="noopener noreferrer">{book.name} ↗</a>
                     <span>{book.status}</span>
-                    <small>{book.fresh_quotes ? `${book.fresh_quotes} recent prices` : book.id === 'polymarket' ? 'Full-time 1X2 · ask prices after taker fees' : book.id === 'betway' ? 'All football leagues · upcoming full-time 1X2' : ['reddice', 'marathonbet', 'norsk_tipping', 'coolbet'].includes(book.id) ? 'Public bookmaker odds · matched against reference markets' : book.id === 'betinasia' ? 'BLACK price stream · local session required' : 'Direct feed not connected'}</small>
+                    <small>{book.reference_only ? `Edge reference only · delayed guest feed · ${book.fresh_quotes} valid prices` : book.fresh_quotes ? `${book.fresh_quotes} recent prices` : book.id === 'polymarket' ? 'Full-time 1X2 · ask prices after taker fees' : book.id === 'betway' ? 'All football leagues · upcoming full-time 1X2' : ['reddice', 'marathonbet', 'norsk_tipping', 'coolbet'].includes(book.id) ? 'Public bookmaker odds · matched against reference markets' : book.id === 'betinasia' ? 'BLACK price stream · local session required' : 'Direct feed not connected'}</small>
                 </div>)}</div>
-                <p>Account balances and login sessions are not connected. Only selections priced at these bookmakers appear below.</p>
+                <p>Account balances and login sessions are not connected. Pinnacle contributes only to edge calculations; it never appears as a recommended bookmaker.</p>
             </details>}
             {error && <div className="error" role="alert"><strong>Couldn’t update the shortlist.</strong><p>{error}</p></div>}
             <section className="shortlist" aria-label="Selections to review" aria-busy={busy}>

@@ -88,6 +88,7 @@ class DirectMarketsTests(unittest.TestCase):
         with patch('backend.app.monitor.reddice.refresh', AsyncMock()), \
              patch('backend.app.monitor.betway.refresh', AsyncMock()), \
              patch('backend.app.monitor.polymarket.refresh', AsyncMock()), \
+             patch('backend.app.monitor.pinnacle.refresh', AsyncMock()), \
              patch('backend.app.monitor.marathonbet.refresh', AsyncMock()), \
              patch('backend.app.monitor.betinasia.refresh', AsyncMock()), \
              patch('backend.app.monitor.norsk_tipping.refresh', AsyncMock()), \
@@ -128,6 +129,7 @@ class MonitorTests(unittest.IsolatedAsyncioTestCase):
         with patch('backend.app.monitor.reddice.refresh', AsyncMock(side_effect=refresh)), \
              patch('backend.app.monitor.betway.refresh', AsyncMock()), \
              patch('backend.app.monitor.polymarket.refresh', AsyncMock()), \
+             patch('backend.app.monitor.pinnacle.refresh', AsyncMock()), \
              patch('backend.app.monitor.marathonbet.refresh', AsyncMock()), \
              patch('backend.app.monitor.betinasia.refresh', AsyncMock(side_effect=RuntimeError('private'))), \
              patch('backend.app.monitor.norsk_tipping.refresh', AsyncMock()), \
@@ -156,6 +158,7 @@ class MonitorTests(unittest.IsolatedAsyncioTestCase):
         with patch('backend.app.monitor.reddice.refresh', AsyncMock(side_effect=HTTPException(429, 'Cooldown'))), \
              patch('backend.app.monitor.betway.refresh', AsyncMock()), \
              patch('backend.app.monitor.polymarket.refresh', AsyncMock()), \
+             patch('backend.app.monitor.pinnacle.refresh', AsyncMock()), \
              patch('backend.app.monitor.marathonbet.refresh', AsyncMock(side_effect=HTTPException(409, 'Busy'))), \
              patch('backend.app.monitor.betinasia.refresh', AsyncMock()), \
              patch('backend.app.monitor.norsk_tipping.refresh', AsyncMock()), \
@@ -169,6 +172,6 @@ class MonitorTests(unittest.IsolatedAsyncioTestCase):
                 status = monitor.status()
                 self.assertEqual(set(status['waiting']), {'RedDice', 'Marathonbet'})
                 self.assertEqual(status['errors'], {'Coolbet': 'Coolbet access blocked'})
-                self.assertEqual(status['successful_sources'], ['BLACK', 'Norsk Tipping', 'Betway', 'Polymarket'])
+                self.assertEqual(status['successful_sources'], ['BLACK', 'Norsk Tipping', 'Betway', 'Polymarket', 'Pinnacle'])
             finally:
                 await monitor.stop()

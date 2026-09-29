@@ -33,7 +33,7 @@ def safe_link(bookmaker_id, value):
 def reference_family(name):
     """Conservatively collapse regional labels from the same provider family."""
     normalized = ''.join(c for c in name.casefold() if c.isalnum())
-    for family in ('polymarket', 'betway', 'coolbet', 'marathon', 'reddice', 'betinasia', 'norsktipping',
+    for family in ('pinnacle', 'polymarket', 'betway', 'coolbet', 'marathon', 'reddice', 'betinasia', 'norsktipping',
                    'unibet', 'betfair', 'williamhill', 'betvictor', 'leovegas', 'betsson', 'nordicbet'):
         if normalized.startswith(family):
             return family

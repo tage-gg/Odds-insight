@@ -29,5 +29,5 @@ export type RecommendationFeed = {
     needs_refresh: boolean;
     recommendations: Recommendation[];
     placement_mode: 'bookmaker_confirmation';
-    bookmakers: { id: string; name: string; url: string; fresh_quotes: number; feed_available: boolean; status: string }[];
+    bookmakers: { id: string; name: string; url: string; fresh_quotes: number; feed_available: boolean; reference_only?: boolean; status: string }[];
 };

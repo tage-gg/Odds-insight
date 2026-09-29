@@ -4,6 +4,7 @@ from datetime import datetime
 
 from .reddice import ReddiceQuote
 from ..target_quotes import TargetQuote
+from ..event_links import event_link
 
 # Shared by every bookmaker and direct comparison market.
 from ..team_names import ALIASES, team_key
@@ -42,7 +43,7 @@ def map_quotes(raw_rows, fixtures, *, bookmaker_id='reddice', source_reference='
                 home_team=fixture['home_team'], away_team=fixture['away_team'], kickoff=quote.kickoff,
                 market=market, outcome=outcome, line=line, decimal_odds=quote.decimal_odds,
                 observed_at=quote.observed_at, source_reference=source_reference,
-                event_url=quote.source_url if bookmaker_id == "polymarket" else None))
+                event_url=event_link(bookmaker_id, quote)))
         except (ValueError, KeyError, TypeError):
             continue
     return result

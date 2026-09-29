@@ -4,13 +4,14 @@ from datetime import datetime, timedelta, timezone
 from math import floor, isfinite
 
 from .analysis import analyse_fixture
-from .direct_markets import add_direct_fixtures, comparison_rows, fixture_key
+from .direct_markets import add_direct_fixtures, comparison_rows, fixture_key, reference_snapshot_rows
 from .bookmakers import BOOKMAKERS, is_funded_bookmaker, reference_family
 from .database import database
 from .models import Recommendation, RecommendationFeed
 from .target_quotes import TargetQuote, TARGET_MAX_AGE, revision
 from .providers.reddice_mapping import map_quotes, team_key
 from .providers.betinasia import session_token
+from .providers.pinnacle import REFERENCE_MAX_AGE as PINNACLE_MAX_AGE
 
 MINIMUM_EDGE = 0.0
 MAXIMUM_EDGE = 0.20  # Quarantine extreme discrepancies pending manual investigation.
@@ -62,11 +63,13 @@ def get_recommendations(now=None, *, include_expired=False):
         betway_status = connection.execute('SELECT * FROM betway_sync WHERE id=1').fetchone()
         polymarket_rows = connection.execute('SELECT payload FROM polymarket_quotes').fetchall()
         polymarket_status = connection.execute('SELECT * FROM polymarket_sync WHERE id=1').fetchone()
+        pinnacle_rows = connection.execute('SELECT payload FROM pinnacle_quotes').fetchall()
+        pinnacle_status = connection.execute('SELECT * FROM pinnacle_sync WHERE id=1').fetchone()
 
     raw_quotes = add_direct_fixtures(fixtures, [*reddice_rows, *marathon_rows, *black_rows, *nt_rows, *coolbet_rows, *betway_rows, *polymarket_rows], parse_time)
 
     mapped_betway = map_quotes(betway_rows, fixtures, bookmaker_id='betway', source_reference='betway:public-overview')
-    mapped_polymarket = map_quotes(polymarket_rows, fixtures, bookmaker_id='polymarket', source_reference='polymarket:gamma-ask-after-fees')
+    mapped_polymarket = map_quotes(polymarket_rows, fixtures, bookmaker_id='polymarket', source_reference='polymarket:clob-ask-after-fees')
     mapped_coolbet = map_quotes(coolbet_rows, fixtures, bookmaker_id='coolbet', source_reference='coolbet:direct-snapshot')
     mapped_nt = map_quotes(nt_rows, fixtures, bookmaker_id='norsk_tipping', source_reference='norsk_tipping:public-api')
     mapped_black = map_quotes(black_rows, fixtures, bookmaker_id='betinasia', source_reference='betinasia:cpricefeed')
@@ -108,6 +111,10 @@ def get_recommendations(now=None, *, include_expired=False):
         quotes.append(quote)
 
     direct_references = comparison_rows(quotes)
+    pinnacle_references, pinnacle_quotes = reference_snapshot_rows(
+        pinnacle_rows, fixtures, now, name='Pinnacle', max_age=PINNACLE_MAX_AGE, include_expired=include_expired)
+    for fixture_id, rows in pinnacle_references.items():
+        direct_references.setdefault(fixture_id, {}).update(rows)
     ranked = []
     checked = set()
     for quote in quotes:
@@ -149,7 +156,7 @@ def get_recommendations(now=None, *, include_expired=False):
             quote_source=quote.source_reference, quote_observed_at=quote.observed_at.isoformat(),
             fetched_at=fetched.isoformat(),
             expires_at=min(quote.kickoff, quote.observed_at + TARGET_MAX_AGE,
-                           *(parse_time(row['quote_updated_at']) + (TARGET_MAX_AGE if row.get('direct') else MAX_FETCH_AGE) for row in rows),
+                           *(parse_time(row['quote_updated_at']) + timedelta(seconds=row.get('reference_max_age_seconds', (TARGET_MAX_AGE if row.get('direct') else MAX_FETCH_AGE).total_seconds())) for row in rows),
                            fetched + MAX_FETCH_AGE).isoformat(),
         )))
     ranked.sort(key=lambda item: (-item[0], item[1].kickoff, item[1].id))
@@ -210,6 +217,14 @@ def get_recommendations(now=None, *, include_expired=False):
                 'Stored odds awaiting fresh comparison markets' if nt_rows else 'Awaiting Norsk Tipping prices')
             if nt_status and nt_status['error']:
                 statuses[-1]['status'] += ' · Last Norsk Tipping fetch failed'
+    pinnacle_fresh = sum(q.kickoff > now and now - PINNACLE_MAX_AGE < q.observed_at <= now for q in pinnacle_quotes)
+    pinnacle_message = ('Reference prices available' if pinnacle_fresh else
+                        'Saved reference prices expired' if pinnacle_quotes else 'Awaiting Pinnacle reference prices')
+    if pinnacle_status and pinnacle_status['error']:
+        pinnacle_message += ' · Last Pinnacle fetch failed'
+    statuses.append(dict(id='pinnacle', name='Pinnacle', url='https://www.pinnacle.com/en/soccer',
+                         fresh_quotes=pinnacle_fresh, saved_quotes=len(pinnacle_quotes),
+                         feed_available=True, reference_only=True, status=pinnacle_message))
     observed = [q.observed_at for q in raw_quotes if q.observed_at <= now]
     observed.extend(q.observed_at for q in candidates.values() if q.observed_at <= now)
     latest = max(observed, default=None)

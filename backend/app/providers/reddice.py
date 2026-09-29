@@ -25,6 +25,7 @@ class ReddiceQuote(BaseModel):
     decimal_odds: float = Field(gt=1, le=1000)
     observed_at: AwareDatetime
     source_url: str = URL
+    event_url: str | None = None
 
 
 def normalize_cards(cards, now=None):

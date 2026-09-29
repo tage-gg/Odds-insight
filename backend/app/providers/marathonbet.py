@@ -4,6 +4,7 @@ import json
 from datetime import datetime, timedelta, timezone
 
 from .reddice import ReddiceQuote
+from ..event_links import marathon_event_url
 
 URL = 'https://new.marathonbet.com/en/betting'
 API_BASE = 'https://new.marathonbet.com/eag/event-line/api/v1'
@@ -84,7 +85,7 @@ def normalize_api(payload, now=None):
                         id=f"marathon:{event_id}:{market_id}:{selection['selId']}", event_id=f'marathon:{event_id}',
                         league=league, home_team=home, away_team=away, kickoff=kickoff,
                         market='1X2', selection={'1': home, 'X': 'Uavgjort', '2': away}[label],
-                        decimal_odds=1 + n / d, observed_at=now))
+                        decimal_odds=1 + n / d, observed_at=now, event_url=marathon_event_url(event)))
                 quotes.extend(batch)
             except (KeyError, ValueError, TypeError, OverflowError, OSError):
                 skipped += 1
