@@ -4,7 +4,7 @@ from contextlib import suppress
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException
-from . import reddice, marathonbet, betinasia, norsk_tipping, coolbet, betway, polymarket, pinnacle
+from . import reddice, marathonbet, betinasia, norsk_tipping, coolbet, betway, polymarket, pinnacle, betfair
 
 router = APIRouter(prefix='/api/monitor', tags=['Direct bookmaker monitoring'])
 
@@ -27,6 +27,7 @@ class Monitor:
 
     def start(self):
         if self.task is None or self.task.done():
+            betfair.stream.start()
             self.task = asyncio.create_task(self.run())
         return self.status()
 
@@ -36,6 +37,7 @@ class Monitor:
             with suppress(asyncio.CancelledError):
                 await self.task
         self.task = None
+        await betfair.stream.stop()
         await coolbet.close_browser()
         return self.status()
 

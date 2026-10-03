@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from backend.app import database as db
 from backend.app.main import app
-from backend.app.providers.pinnacle import normalize_api, decimal_price, fetch_quotes, request_payload, MARKETS_URL
+from backend.app.providers.pinnacle import normalize_api, decimal_price, fetch_quotes, request_payload, MARKETS_URL, CONFIG_URL
 from backend.app.providers.reddice import ReddiceQuote
 from backend.app.recommendations import get_recommendations
 from backend.app.bookmakers import BOOKMAKERS, reference_family, is_funded_bookmaker
@@ -61,6 +61,26 @@ class ParserTests(unittest.TestCase):
 
 
 class FetchTests(unittest.IsolatedAsyncioTestCase):
+    async def test_regional_redirect_reports_destination_without_following(self):
+        response = httpx.Response(301, headers={'Location': 'https://www.pinnacle.it/?private=value'},
+                                  request=httpx.Request('GET', CONFIG_URL))
+        error = httpx.HTTPStatusError('redirect', request=response.request, response=response)
+        with patch('backend.app.providers.pinnacle.request_payload', AsyncMock(side_effect=error)) as request:
+            with self.assertRaisesRegex(RuntimeError, r'konfigurasjonen til www\.pinnacle\.it \(HTTP 301\)') as caught:
+                await fetch_quotes()
+            self.assertNotIn('private', str(caught.exception))
+            self.assertEqual(request.await_count, 1)
+
+    async def test_network_timeout_and_http_errors_are_distinct(self):
+        response = httpx.Response(403, request=httpx.Request('GET', MARKETS_URL))
+        for error, message in [
+            (httpx.ConnectError('network'), 'nettverk og DNS'),
+            (httpx.ReadTimeout('timeout'), 'brukte for lang tid'),
+            (httpx.HTTPStatusError('denied', request=response.request, response=response), 'gjestefeeden \\(HTTP 403\\)')]:
+            with self.subTest(message=message), patch('backend.app.providers.pinnacle.request_payload', AsyncMock(side_effect=error)):
+                with self.assertRaisesRegex(RuntimeError, message):
+                    await fetch_quotes()
+
     async def test_fetch_and_failed_second_response(self):
         for fail in (False, True):
             responses = [({'api': {'haywire': {'apiKey': 'public-test'}}}, NOW),

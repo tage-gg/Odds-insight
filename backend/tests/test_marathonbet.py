@@ -92,9 +92,32 @@ class FetchTests(unittest.IsolatedAsyncioTestCase):
             process = AsyncMock()
             process.returncode = status
             process.communicate.return_value = (body, b'')
-            with patch('asyncio.create_subprocess_exec', return_value=process):
+            with patch('asyncio.create_subprocess_exec', return_value=process), patch('asyncio.sleep', new=AsyncMock()):
                 with self.assertRaises(RuntimeError):
                     await request_payload()
+
+    async def test_transient_gateway_error_is_retried(self):
+        for code in (22, 56):
+            failed, success = AsyncMock(), AsyncMock()
+            failed.returncode = code
+            failed.communicate.return_value = (b'', b'curl: requested URL returned error: 502')
+            success.returncode = 0
+            success.communicate.return_value = (b'{"items": []}', b'')
+            with patch('asyncio.create_subprocess_exec', side_effect=[failed, success]) as spawn, \
+                    patch('asyncio.sleep', new=AsyncMock()):
+                self.assertEqual(await request_payload(), {'items': []})
+                self.assertEqual(spawn.call_count, 2)
+
+    async def test_retries_are_bounded_and_access_denied_is_not_retried(self):
+        for status, attempts in (('502', 3), ('403', 1)):
+            process = AsyncMock()
+            process.returncode = 22
+            process.communicate.return_value = (b'', f'curl: requested URL returned error: {status}'.encode())
+            with patch('asyncio.create_subprocess_exec', return_value=process) as spawn, \
+                    patch('asyncio.sleep', new=AsyncMock()):
+                with self.assertRaisesRegex(RuntimeError, f'HTTP {status}'):
+                    await request_payload()
+                self.assertEqual(spawn.call_count, attempts)
 
 
 class IntegrationTests(unittest.TestCase):

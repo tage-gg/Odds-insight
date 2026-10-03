@@ -27,3 +27,6 @@ repo-to-text*.txt
 repo.txt
 
 PROJECT_GUIDE.md
+
+# Private account browser sessions and local balance selectors
+backend/data/accounts/

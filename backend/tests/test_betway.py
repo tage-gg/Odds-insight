@@ -118,6 +118,15 @@ class FetchTests(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaises(RuntimeError):
                     await request_payload()
 
+    async def test_http_failure_reports_status_and_affected_page(self):
+        for url, page in [(ALL_URL, 'All-siden'), (GROUP_PREFIX + 'england/premier-league', 'en ligaside')]:
+            process = AsyncMock()
+            process.returncode = 22
+            process.communicate.return_value = (b'', b'ODDS_HTTP_STATUS:404\n')
+            with patch('asyncio.create_subprocess_exec', return_value=process):
+                with self.assertRaisesRegex(RuntimeError, f'HTTP 404 for {page}'):
+                    await request_payload(url)
+
 
 class IntegrationTests(unittest.TestCase):
     def setUp(self):

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { getRecommendations, getMonitor, setMonitoring } from './api';
-import type { MonitorStatus } from './api';
+import { getRecommendations, getMonitor, setMonitoring, getAccounts } from './api';
+import type { MonitorStatus, AccountBalance } from './api';
 import type { Recommendation, RecommendationFeed } from './types';
 
 const euro = (value: number) => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(value);
@@ -63,6 +63,42 @@ function PickCard({ pick, disabled, expired }: { pick: Recommendation; disabled:
             </div>
         </article>
     );
+}
+
+function AccountBalances() {
+    const [accounts, setAccounts] = useState<AccountBalance[]>([]);
+    const [error, setError] = useState('');
+    useEffect(() => {
+        let active = true;
+        let timer: number;
+        const load = async () => {
+            try {
+                const result = await getAccounts();
+                if (active) { setAccounts(result); setError(''); }
+            } catch {
+                if (active) setError('Kunne ikke hente saldo. Tidligere viste beløp er ikke bekreftet.');
+            } finally {
+                if (active) timer = window.setTimeout(load, 10_000);
+            }
+        };
+        void load();
+        return () => { active = false; window.clearTimeout(timer); };
+    }, []);
+    return <details className="connections" open>
+        <summary>Kontosaldo</summary>
+        <p>Tilgjengelig saldo per konto og valuta. Innsatsforslagene bruker fortsatt referansebankroll, ikke disse beløpene.</p>
+        {error && <p role="alert">{error}</p>}
+        <div className="bookmakerConnections">{accounts.map(account => <div key={account.id}>
+            <strong>{account.name}</strong>
+            <span>{account.amount === null ? 'Saldo ukjent' : `${account.amount} ${account.currency}`}</span>
+            <small>{error ? 'Ikke bekreftet' : account.status === 'not_connected' ? 'Ikke tilkoblet' : account.status === 'error' ? 'Synkronisering feilet · siste kjente saldo' : account.status === 'stale' ? 'Utdatert · siste kjente saldo' : 'Nylig avlest'}
+                {account.source === 'manual' ? ' · manuelt registrert' : account.source === 'browser' ? ' · lokal nettleser' : ''}</small>
+            {!error && account.checks_passed && <small>Automatisk kontroll: innloggingsfelt, valuta og beløpsformat OK</small>}
+            {account.observed_at && <small>Sist lest: {dateTime(account.observed_at)}</small>}
+            {account.error && <small>{account.error}</small>}
+        </div>)}</div>
+        <p>Oppsett og innlogging: følg ACCOUNT_BALANCES_SETUP.md i prosjektmappen. Saldosynkronisering kjøres separat fra oddsovervåkingen.</p>
+    </details>;
 }
 
 export default function App() {
@@ -156,8 +192,9 @@ export default function App() {
                     <span>{book.status}</span>
                     <small>{book.reference_only ? `Edge reference only · delayed guest feed · ${book.fresh_quotes} valid prices` : book.fresh_quotes ? `${book.fresh_quotes} recent prices` : book.id === 'polymarket' ? 'Full-time 1X2 · ask prices after taker fees' : book.id === 'betway' ? 'All football leagues · upcoming full-time 1X2' : ['reddice', 'marathonbet', 'norsk_tipping', 'coolbet'].includes(book.id) ? 'Public bookmaker odds · matched against reference markets' : book.id === 'betinasia' ? 'BLACK price stream · local session required' : 'Direct feed not connected'}</small>
                 </div>)}</div>
-                <p>Account balances and login sessions are not connected. Pinnacle contributes only to edge calculations; it never appears as a recommended bookmaker.</p>
+                <p>Pinnacle and Betfair Exchange contribute only to edge calculations; they never appear as recommended bookmakers.</p>
             </details>}
+            <AccountBalances />
             {error && <div className="error" role="alert"><strong>Couldn’t update the shortlist.</strong><p>{error}</p></div>}
             <section className="shortlist" aria-label="Selections to review" aria-busy={busy}>
                 {picks.map(pick => <PickCard key={pick.id} pick={pick} disabled={busy} expired={new Date(pick.expires_at).getTime() <= now} />)}

@@ -12,6 +12,7 @@ from .target_quotes import TargetQuote, TARGET_MAX_AGE, revision
 from .providers.reddice_mapping import map_quotes, team_key
 from .providers.betinasia import session_token
 from .providers.pinnacle import REFERENCE_MAX_AGE as PINNACLE_MAX_AGE
+from .providers.betfair import REFERENCE_MAX_AGE as BETFAIR_MAX_AGE, credentials as betfair_credentials
 
 MINIMUM_EDGE = 0.0
 MAXIMUM_EDGE = 0.20  # Quarantine extreme discrepancies pending manual investigation.
@@ -63,6 +64,8 @@ def get_recommendations(now=None, *, include_expired=False):
         betway_status = connection.execute('SELECT * FROM betway_sync WHERE id=1').fetchone()
         polymarket_rows = connection.execute('SELECT payload FROM polymarket_quotes').fetchall()
         polymarket_status = connection.execute('SELECT * FROM polymarket_sync WHERE id=1').fetchone()
+        betfair_rows = connection.execute('SELECT payload FROM betfair_quotes').fetchall()
+        betfair_status = connection.execute('SELECT * FROM betfair_sync WHERE id=1').fetchone()
         pinnacle_rows = connection.execute('SELECT payload FROM pinnacle_quotes').fetchall()
         pinnacle_status = connection.execute('SELECT * FROM pinnacle_sync WHERE id=1').fetchone()
 
@@ -114,6 +117,10 @@ def get_recommendations(now=None, *, include_expired=False):
     pinnacle_references, pinnacle_quotes = reference_snapshot_rows(
         pinnacle_rows, fixtures, now, name='Pinnacle', max_age=PINNACLE_MAX_AGE, include_expired=include_expired)
     for fixture_id, rows in pinnacle_references.items():
+        direct_references.setdefault(fixture_id, {}).update(rows)
+    betfair_references, betfair_quotes = reference_snapshot_rows(
+        betfair_rows, fixtures, now, name='Betfair Exchange', max_age=BETFAIR_MAX_AGE, include_expired=include_expired)
+    for fixture_id, rows in betfair_references.items():
         direct_references.setdefault(fixture_id, {}).update(rows)
     ranked = []
     checked = set()
@@ -225,6 +232,15 @@ def get_recommendations(now=None, *, include_expired=False):
     statuses.append(dict(id='pinnacle', name='Pinnacle', url='https://www.pinnacle.com/en/soccer',
                          fresh_quotes=pinnacle_fresh, saved_quotes=len(pinnacle_quotes),
                          feed_available=True, reference_only=True, status=pinnacle_message))
+    betfair_fresh = sum(q.kickoff > now and now - BETFAIR_MAX_AGE < q.observed_at <= now for q in betfair_quotes)
+    betfair_message = ('Reference prices available' if betfair_fresh else 'Awaiting Betfair stream prices')
+    if not all(betfair_credentials()):
+        betfair_message = 'Set BETFAIR_APP_KEY and BETFAIR_SESSION_TOKEN locally'
+    elif betfair_status and betfair_status['error']:
+        betfair_message += ' · ' + betfair_status['error']
+    statuses.append(dict(id='betfair', name='Betfair Exchange', url='https://www.betfair.com/exchange/plus/football',
+                         fresh_quotes=betfair_fresh, saved_quotes=len(betfair_quotes),
+                         feed_available=all(betfair_credentials()), reference_only=True, status=betfair_message))
     observed = [q.observed_at for q in raw_quotes if q.observed_at <= now]
     observed.extend(q.observed_at for q in candidates.values() if q.observed_at <= now)
     latest = max(observed, default=None)

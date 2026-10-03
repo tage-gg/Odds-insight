@@ -85,7 +85,7 @@ class DirectMarketsTests(unittest.TestCase):
         self.assertEqual(get_recommendations(self.now).recommendations, [])
 
     def test_monitor_routes_and_shutdown(self):
-        with patch('backend.app.monitor.reddice.refresh', AsyncMock()), \
+        with patch('backend.app.monitor.betfair.stream.start'), patch('backend.app.monitor.betfair.stream.stop', AsyncMock()), patch('backend.app.monitor.reddice.refresh', AsyncMock()), \
              patch('backend.app.monitor.betway.refresh', AsyncMock()), \
              patch('backend.app.monitor.polymarket.refresh', AsyncMock()), \
              patch('backend.app.monitor.pinnacle.refresh', AsyncMock()), \
@@ -126,7 +126,7 @@ class MonitorTests(unittest.IsolatedAsyncioTestCase):
             if count >= 2:
                 called.set()
 
-        with patch('backend.app.monitor.reddice.refresh', AsyncMock(side_effect=refresh)), \
+        with patch('backend.app.monitor.betfair.stream.start'), patch('backend.app.monitor.betfair.stream.stop', AsyncMock()), patch('backend.app.monitor.reddice.refresh', AsyncMock(side_effect=refresh)), \
              patch('backend.app.monitor.betway.refresh', AsyncMock()), \
              patch('backend.app.monitor.polymarket.refresh', AsyncMock()), \
              patch('backend.app.monitor.pinnacle.refresh', AsyncMock()), \
@@ -155,7 +155,7 @@ class MonitorTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_cooldown_is_waiting_and_failures_include_safe_details(self):
         monitor = Monitor()
-        with patch('backend.app.monitor.reddice.refresh', AsyncMock(side_effect=HTTPException(429, 'Cooldown'))), \
+        with patch('backend.app.monitor.betfair.stream.start'), patch('backend.app.monitor.betfair.stream.stop', AsyncMock()), patch('backend.app.monitor.reddice.refresh', AsyncMock(side_effect=HTTPException(429, 'Cooldown'))), \
              patch('backend.app.monitor.betway.refresh', AsyncMock()), \
              patch('backend.app.monitor.polymarket.refresh', AsyncMock()), \
              patch('backend.app.monitor.pinnacle.refresh', AsyncMock()), \

@@ -43,6 +43,12 @@ En anbefalings utløp tar hensyn til kildealderen til Pinnacle-referansen.
 
 ## Drift
 
+Ved kontroll 30. september 2026 videresendte konfigurasjonsadressen til
+`https://www.pinnacle.it/` med HTTP 301 fra testtilkoblingen. Dermed kunne
+adapteren ikke hente den offentlige klientnøkkelen. Appen viser nå denne
+videresendingen med vertsnavn og HTTP-status, og skiller den fra nettverksfeil
+og tidsavbrudd. En regional HTML-side kan ikke brukes som JSON-konfigurasjon.
+
 Start backend på nytt etter kodeoppdateringen. **Fetch latest odds** inkluderer
 Pinnacle automatisk, med samme pause på 60 sekunder etter hver fullførte runde.
 

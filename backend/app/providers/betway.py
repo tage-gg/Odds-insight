@@ -269,12 +269,13 @@ async def request_payload(url=ALL_URL):
     try:
         process = await asyncio.create_subprocess_exec(
             'curl', '--silent', '--show-error', '--fail', '--compressed', '--max-time', '30',
+            '--write-out', '%{stderr}\nODDS_HTTP_STATUS:%{http_code}\n',
             '-L', '-H', 'Accept-Language: en-GB', '-H', 'Cache-Control: no-cache', url,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
     except OSError as error:
         raise RuntimeError('Betway-henting krever curl installert på backend-maskinen.') from error
     try:
-        stdout, _ = await asyncio.wait_for(process.communicate(), timeout=35)
+        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=35)
     except (asyncio.TimeoutError, asyncio.CancelledError) as error:
         if process.returncode is None:
             process.kill()
@@ -283,7 +284,22 @@ async def request_payload(url=ALL_URL):
             raise
         raise RuntimeError('Betway-siden brukte for lang tid. Tidligere odds er beholdt.') from error
     if process.returncode:
-        raise RuntimeError('Betway-siden kunne ikke hentes. Tidligere odds er beholdt.')
+        status = re.search(rb'ODDS_HTTP_STATUS:(\d{3})', stderr)
+        code = status[1].decode() if status else None
+        page = 'All-siden' if url == ALL_URL else 'en ligaside'
+        if code == '404':
+            reason = f'Betway returnerte HTTP 404 for {page} (siden finnes ikke).'
+        elif code in ('401', '403', '451'):
+            reason = f'Betway avviste tilgang til {page} (HTTP {code}).'
+        elif code == '429':
+            reason = 'Betway begrenser antall forespørsler (HTTP 429). Prøv igjen senere.'
+        elif code and code != '000':
+            reason = f'Betway kunne ikke levere {page} (HTTP {code}).'
+        elif process.returncode == 28:
+            reason = 'Betway-siden brukte for lang tid.'
+        else:
+            reason = f'Betway-siden kunne ikke hentes (curl-feilkode {process.returncode}).'
+        raise RuntimeError(reason + ' Tidligere odds er beholdt.')
     try:
         html = stdout.decode('utf-8')
         return extract_leagues(html) if url == ALL_URL else extract_league(html)

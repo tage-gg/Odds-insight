@@ -317,3 +317,18 @@ Kun HTTPS-lenker på riktig bookmakerdomene godtas. RedDice og Coolbet bruker
 fortsatt en tydelig merket generell lenke når ingen verifisert kamplenk er
 levert. Importerte direkteuttrekk kan angi `event_url`; ugyldige lenker fjernes
 uten at ellers gyldige odds går tapt.
+
+## Betfair Exchange som referansekilde
+
+**Fetch latest odds** starter også en vedvarende Betfair Exchange Stream API-
+forbindelse. Betfair bidrar bare til edge-beregningen, som Pinnacle, og blir
+aldri anbefalt bookmaker. Adapteren leser kommende fotballkamper med fulltid
+1X2 og beste back-priser; den krever lokal Live App Key og sesjonstoken.
+Se [Betfair-oppsett](BETFAIR_SETUP.md) for tilgang, dekningsgrenser og status.
+
+### Lokal kontosaldo
+
+Saldo for alle sidene i Recommendation kan registreres manuelt eller leses gjennom egne lokale,
+innloggede nettleserprofiler. Første oppsett krever at du velger og bekrefter saldofelt og valuta per side.
+Se [kontosaldo-guiden](ACCOUNT_BALANCES_SETUP.md) for installasjon, innlogging, synkronisering og frakobling.
+Start `sync-kontosaldo.command` for løpende lesing av alle konfigurerte kontoer i ett Terminal-vindu.

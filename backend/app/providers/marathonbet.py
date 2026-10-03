@@ -1,6 +1,7 @@
 """Public Marathonbet prematch JSON. No account credentials or browser required."""
 import asyncio
 import json
+import re
 from datetime import datetime, timedelta, timezone
 
 from .reddice import ReddiceQuote
@@ -92,7 +93,23 @@ def normalize_api(payload, now=None):
     return quotes, skipped
 
 
+class FetchError(RuntimeError):
+    def __init__(self, message, retryable=False):
+        super().__init__(message)
+        self.retryable = retryable
+
+
 async def request_payload(url=API_URL):
+    for attempt in range(3):
+        try:
+            return await _request_payload_once(url)
+        except FetchError as error:
+            if not error.retryable or attempt == 2:
+                raise
+            await asyncio.sleep(1 + attempt)
+
+
+async def _request_payload_once(url):
     # Standard system curl works with this public endpoint; httpx receives HTTP 403.
     # Fixed URL/headers, no shell, credentials, impersonation or browser session.
     try:
@@ -104,16 +121,26 @@ async def request_payload(url=API_URL):
     except OSError as error:
         raise RuntimeError('Marathonbet-henting krever curl installert på backend-maskinen.') from error
     try:
-        stdout, _ = await asyncio.wait_for(process.communicate(), timeout=35)
+        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=35)
     except (asyncio.TimeoutError, asyncio.CancelledError) as error:
         if process.returncode is None:
             process.kill()
         await process.communicate()
         if isinstance(error, asyncio.CancelledError):
             raise
-        raise RuntimeError('Marathonbet API brukte for lang tid. Tidligere odds er beholdt.') from error
+        raise FetchError('Marathonbet API brukte for lang tid. Tidligere odds er beholdt.', retryable=True) from error
     if process.returncode:
-        raise RuntimeError('Marathonbet API kunne ikke hentes. Tidligere odds er beholdt.')
+        # curl can report HTTP failures as either exit 22 or transport exit 56.
+        match = re.search(r'returned error: (\d{3})', stderr.decode('utf-8', errors='replace'))
+        status = int(match[1]) if match else None
+        detail = f'HTTP {status}' if status else {
+            5: 'DNS-feil for proxy', 6: 'DNS-feil', 7: 'tilkoblingsfeil',
+            28: 'tidsavbrudd', 35: 'TLS-tilkoblingsfeil', 60: 'sertifikatfeil',
+        }.get(process.returncode, f'nettverksfeil, curl {process.returncode}')
+        retryable = (status in {408, 429, 500, 502, 503, 504} if status else
+                     process.returncode in {5, 6, 7, 18, 28, 35, 52, 55, 56, 92})
+        raise FetchError(f'Marathonbet API kunne ikke hentes ({detail}). Tidligere odds er beholdt.',
+                         retryable=retryable)
     try:
         return json.loads(stdout)
     except (ValueError, UnicodeError) as error:

@@ -15,6 +15,7 @@ from .models import (
     RefreshResult,
     RecommendationFeed,
 )
+from .accounts import router as accounts_router
 from .recommendations import get_recommendations
 from .monitor import monitor, router as monitor_router
 from .reddice import router as reddice_router
@@ -24,6 +25,7 @@ from .betinasia import router as betinasia_router
 from .betway import router as betway_router
 from .polymarket import router as polymarket_router
 from .pinnacle import router as pinnacle_router
+from .betfair import router as betfair_router
 from .coolbet import router as coolbet_router
 from .service import (
     ensure_demo_data,
@@ -50,6 +52,7 @@ app = FastAPI(
     version="0.2.0",
     lifespan=lifespan,
 )
+app.include_router(accounts_router)
 app.include_router(monitor_router)
 app.include_router(reddice_router)
 app.include_router(marathonbet_router)
@@ -59,6 +62,7 @@ app.include_router(coolbet_router)
 app.include_router(betway_router)
 app.include_router(polymarket_router)
 app.include_router(pinnacle_router)
+app.include_router(betfair_router)
 
 app.add_middleware(
     CORSMiddleware,

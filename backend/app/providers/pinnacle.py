@@ -140,5 +140,25 @@ async def fetch_quotes():
             return quotes, skipped
     try:
         return await asyncio.wait_for(collect(), timeout=65)
+    except httpx.HTTPStatusError as error:
+        response = error.response
+        stage = 'konfigurasjonen' if str(response.request.url) == CONFIG_URL else 'gjestefeeden'
+        code = response.status_code
+        if response.is_redirect:
+            # Only expose the destination hostname, never arbitrary response text
+            # or query parameters. A regional HTML site is not the JSON feed.
+            try:
+                host = httpx.URL(response.headers.get('location', '')).host
+            except httpx.InvalidURL:
+                host = ''
+            destination = f' til {host}' if host else ''
+            reason = f'Pinnacle videresendte {stage}{destination} (HTTP {code}). Den forventede JSON-feeden er ikke tilgjengelig fra denne tilkoblingen.'
+        else:
+            reason = f'Pinnacle kunne ikke levere {stage} (HTTP {code}).'
+        raise RuntimeError(reason + ' Tidligere odds er beholdt.') from error
+    except (httpx.TimeoutException, asyncio.TimeoutError) as error:
+        raise RuntimeError('Pinnacle brukte for lang tid. Tidligere odds er beholdt.') from error
+    except httpx.RequestError as error:
+        raise RuntimeError('Kunne ikke koble til Pinnacle. Kontroller nettverk og DNS. Tidligere odds er beholdt.') from error
     except (httpx.HTTPError, KeyError, ValueError, TypeError, RuntimeError, asyncio.TimeoutError) as error:
         raise RuntimeError('Pinnacle-gjestefeeden kunne ikke hentes eller manglet gyldige fulltid 1X2-priser. Tidligere odds er beholdt.') from error

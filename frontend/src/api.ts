@@ -31,3 +31,13 @@ export async function getMonitor(): Promise<MonitorStatus> {
 export async function setMonitoring(running: boolean): Promise<MonitorStatus> {
     return (await check(await fetch(`${API}/api/monitor/${running ? 'start' : 'stop'}`, { method: 'POST' }))).json();
 }
+
+export type AccountBalance = {
+    id: string; name: string; amount: string | null; currency: string | null;
+    checks_passed: boolean; source: 'browser' | 'manual' | null; observed_at: string | null;
+    error: string | null; status: 'fresh' | 'stale' | 'error' | 'not_connected';
+};
+
+export async function getAccounts(): Promise<AccountBalance[]> {
+    return (await check(await fetch(`${API}/api/accounts`, { cache: 'no-store' }))).json();
+}

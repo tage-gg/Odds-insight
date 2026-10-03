@@ -42,6 +42,12 @@ kommende standard fulltid 1X2, som resten av den automatiske analysen.
 
 ## Verifikasjon
 
+Ved kontroll 30. september 2026 svarte All-adressen med HTTP 404, selv om
+fotballsiden fortsatt lenket dit. Forsiden og fotballsiden svarte med HTTP 200.
+Appen viser nå HTTP-status og om feilen gjelder All-siden eller en ligaside.
+Denne kildefeilen må løses før en komplett ligaoppdatering kan lykkes; gamle
+priser beholder sitt opprinnelige tidspunkt og blir ikke gjort ferske igjen.
+
 `.venv/bin/python -m unittest backend.tests.test_betway -v` tester et opptak av
 offentlige kampdata, normalisering, feiltilfeller, lagring, ratebegrensning,
 felles analyse og utløp. Testene bruker isolert database og gjør ingen nettverkskall.

@@ -29,6 +29,15 @@ def initialize_database():
     with closing(sqlite3.connect(DATABASE_PATH)) as connection, connection:
         connection.executescript(
             """
+            CREATE TABLE IF NOT EXISTS account_balances (
+                account_id TEXT PRIMARY KEY,
+                amount TEXT,
+                currency TEXT,
+                source TEXT,
+                observed_at TEXT,
+                error TEXT
+            );
+
             CREATE TABLE IF NOT EXISTS fixtures (
                 fixture_id TEXT PRIMARY KEY,
                 league TEXT NOT NULL DEFAULT 'Premier League',
@@ -104,6 +113,17 @@ def initialize_database():
                 error TEXT,
                 skipped INTEGER NOT NULL DEFAULT 0
             );
+            CREATE TABLE IF NOT EXISTS betfair_quotes (
+                id TEXT PRIMARY KEY,
+                payload TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS betfair_sync (
+                id INTEGER PRIMARY KEY CHECK(id = 1),
+                last_attempt TEXT,
+                last_success TEXT,
+                error TEXT,
+                skipped INTEGER NOT NULL DEFAULT 0
+            );
             CREATE TABLE IF NOT EXISTS pinnacle_quotes (
                 id TEXT PRIMARY KEY,
                 payload TEXT NOT NULL
@@ -168,6 +188,8 @@ def initialize_database():
         )
 
         _add_column_if_missing(connection, "odds", "quote_updated_at", "TEXT")
+
+        _add_column_if_missing(connection, "account_balances", "checks_passed", "INTEGER NOT NULL DEFAULT 0")
 
         # Oppgraderer en eksisterende database som ble laget
         # før over/under-feltene ble lagt til.
