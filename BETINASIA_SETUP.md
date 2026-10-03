@@ -6,16 +6,20 @@ Adapteren bruker `wss://black.betinasia.com/cpricefeed/`. TLS-verifisering bruke
 
 ## Lokalt oppsett
 
-1. Logg inn i BLACK i din egen nettleser. Finn `cpricefeed` under Inspiser → Nettverk.
-2. Kopier **bare verdien etter `token=`** fra forbindelsesadressen, frem til eventuell `&`. Legg den direkte i `backend/.env`:
+1. Hvis du bruker automatisk BLACK-saldo, logg inn i Chromium-vinduet fra `setup-betinasia.command`. Saldoleseren lagrer tokenet fra denne nettleserens `cpricefeed` lokalt etter en bekreftet saldoavlesning. Ved senere avlesninger oppdateres tokenet når en ny forbindelse blir observert. Backend leser dette tokenet ved hver oddshenting, uten omstart. Tokenet lagres i `backend/data/accounts/betinasia/session_token` og skal ikke deles.
+
+   Er BLACK-saldo allerede satt opp, stopp `sync-kontosaldo.command` og dobbeltklikk `login-betinasia.command`. Logg inn i Chromium-vinduet som åpnes, trykk Enter i Terminal når kontosiden er klar, og start saldosynken igjen. Kommandoen bruker eksisterende saldofeltoppsett.
+
+   Hvis du ikke bruker automatisk BLACK-saldo, kan du i stedet logge inn i BLACK i din egen nettleser og finne `cpricefeed` under Inspiser → Nettverk.
+2. Bare ved manuelt oppsett: Kopier **bare verdien etter `token=`** fra forbindelsesadressen, frem til eventuell `&`. Legg den direkte i `backend/.env`:
 
    ```dotenv
    BETINASIA_SESSION_TOKEN=din_sesjonsverdi
    ```
 
-   Ikke send tokenet i chat, HAR-filer, skjermbilder eller Git. `.env` er ignorert av Git. Sesjonen kan ha kontotilgang selv om denne adapteren bare leser odds. Når sesjonen utløper, erstatt verdien lokalt.
+   Dette manuelle steget er bare nødvendig uten Chromium-token. Ikke send tokenet i chat, HAR-filer, skjermbilder eller Git. `.env` er ignorert av Git. Sesjonen kan ha kontotilgang selv om denne adapteren bare leser odds. Når sesjonen utløper, erstatt verdien lokalt.
 
-3. Installer backend-avhengigheter hvis nødvendig, og start backend på nytt. `websockets>=15,<18` er lagt til i `backend/requirements.txt`.
+3. Installer backend-avhengigheter hvis nødvendig. Start backend på nytt hvis du endrer `.env`; Chromium-tokenet leses automatisk fra fil ved neste henting. `websockets>=15,<18` er lagt til i `backend/requirements.txt`.
 4. Klikk **Fetch latest odds**, eller test bare BLACK uten Odds API-forbruk:
 
    ```sh

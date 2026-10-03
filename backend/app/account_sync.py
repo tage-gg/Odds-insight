@@ -3,12 +3,14 @@ import argparse
 import json
 import os
 import re
+import threading
 import time
 from urllib.parse import urlsplit
 
 from .accounts import ACCOUNTS, parse_amount, record_error, save_balance
 from .config import DATA_DIR
 from .database import database, initialize_database
+from .providers.betinasia import save_session_token, token_from_websocket
 
 ROOT = DATA_DIR / 'accounts'
 SETUP_URLS = {'reddice': 'https://reddice.com/no/logg-inn'}
@@ -308,7 +310,19 @@ def read_balance(page, account_id, config):
     return amount
 
 
-def sync(account_id, setup=False, inspect_errors=False):
+def wait_for_balance_after_login(page, account_id, config, stop_event, timeout=600):
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            return read_balance(page, account_id, config)
+        except Exception:
+            # Login and two-factor pages can temporarily have other URLs and fields.
+            if stop_event.is_set() or time.monotonic() >= deadline:
+                raise BalanceCheckError('Innlogging eller saldofelt ble ikke klart innen ti minutter.') from None
+            page.wait_for_timeout(5000)
+
+
+def sync(account_id, setup=False, inspect_errors=False, interactive_login=False, recovery_event=None):
     from playwright.sync_api import sync_playwright
     folder = ROOT / account_id
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -326,11 +340,20 @@ def sync(account_id, setup=False, inspect_errors=False):
             str(folder / 'profile'), **launch_options)
         try:
             page = context.pages[0] if context.pages else context.new_page()
+            black_tokens = []
+            if account_id == 'betinasia':
+                def capture_black_socket(socket):
+                    token = token_from_websocket(socket.url)
+                    if token:
+                        black_tokens.append(token)
+                page.on('websocket', capture_black_socket)
             url = config['url'] if config else SETUP_URLS.get(account_id, ACCOUNTS[account_id]['url'])
             if not valid_url(account_id, url):
                 raise ValueError('Ugyldig konto-URL.')
             stage = 'Kontosiden kunne ikke lastes. Kontroller nettverk og tilgang til nettstedet.'
             page.goto(url, wait_until='commit' if setup else 'domcontentloaded', timeout=45000)
+            if interactive_login:
+                input('Logg inn i nettleservinduet om nødvendig. Trykk Enter når kontosiden er klar: ')
             if setup:
                 input('Logg inn selv i nettleseren og åpne tilgjengelig saldo. Trykk Enter her når klart: ')
                 if not valid_url(account_id, page.url):
@@ -360,9 +383,20 @@ def sync(account_id, setup=False, inspect_errors=False):
                 path.chmod(0o600)
             else:
                 stage = 'Saldooversikten kunne ikke leses. Kontroller at Balance-knappen og Available balance vises.'
-                amount = read_balance(page, account_id, config)
+                if recovery_event is None:
+                    amount = read_balance(page, account_id, config)
+                else:
+                    print(f"{ACCOUNTS[account_id]['name']}: Logg inn i det åpne nettleservinduet og åpne saldosiden. Leser på nytt automatisk.", flush=True)
+                    amount = wait_for_balance_after_login(page, account_id, config, recovery_event)
+            if account_id == 'betinasia' and black_tokens:
+                save_session_token(black_tokens[-1])
             save_balance(account_id, amount, config['currency'], 'browser', checks_passed=True)
             print(f"{ACCOUNTS[account_id]['name']}: {amount} {config['currency']} lagret. Innloggingsfelt, valuta og beløpsformat kontrollert.")
+            if account_id == 'betinasia':
+                if black_tokens:
+                    print('BLACK: Odds-token fra Chromium er oppdatert lokalt.', flush=True)
+                else:
+                    print('BLACK: Ingen ny odds-token ble observert i Chromium. Tidligere token er beholdt.', flush=True)
         except BalanceCheckError as error:
             if inspect_errors:
                 print(str(error), flush=True)
@@ -377,6 +411,28 @@ def sync(account_id, setup=False, inspect_errors=False):
             context.close()
 
 
+def recover_account(account_id, stop_event):
+    """Keep one expired account's browser open without delaying the other accounts."""
+    import fcntl
+    folder = ROOT / account_id
+    with (folder / '.lock').open('w') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return
+        if stop_event.is_set():
+            return
+        try:
+            sync(account_id, recovery_event=stop_event)
+            print(f"{ACCOUNTS[account_id]['name']}: Innlogging og saldoavlesning gjenopprettet.", flush=True)
+        except BalanceCheckError as error:
+            record_error(account_id, str(error))
+            print(f'{account_id}: {error}', flush=True)
+        except Exception:
+            record_error(account_id)
+            print(f'{account_id}: Kunne ikke gjenoppta saldolesing.', flush=True)
+
+
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
@@ -387,8 +443,11 @@ def main():
     parser.add_argument('--amount', help='Manuell saldo uten tusenskille, punktum som desimaltegn')
     parser.add_argument('--currency', choices=['EUR', 'USD', 'NOK', 'GBP', 'SEK', 'DKK', 'USDC'])
     parser.add_argument('--inspect-errors', action='store_true', help='Behold nettleseren åpen ved lesefeil')
+    parser.add_argument('--login', action='store_true', help='Vent på manuell innlogging i lagret nettleserprofil før synkronisering')
     parser.add_argument('--watch', action='store_true', help='Gjenta synkronisering hvert 5. minutt')
     args = parser.parse_args()
+    if args.login and (args.action != 'sync' or args.account == 'all' or args.additional or args.watch):
+        parser.error('--login krever sync av én konto uten --watch')
     if args.watch and args.action != 'sync':
         parser.error('--watch gjelder bare sync')
     if args.action == 'manual' and (args.account == 'all' or args.amount is None or not args.currency):
@@ -402,9 +461,15 @@ def main():
     # updating while another account is being configured.
     import fcntl
     ids = list(ACCOUNTS) if args.account == 'all' else list(dict.fromkeys([args.account, *args.additional]))
-    while True:
+    stop_event = threading.Event()
+    recoveries = {}
+    while not stop_event.is_set():
         failed = False
         for account_id in ids:
+            if account_id in recoveries and recoveries[account_id].is_alive():
+                continue
+            recoveries.pop(account_id, None)
+            recovery_needed = False
             folder = ROOT / account_id
             folder.mkdir(parents=True, exist_ok=True, mode=0o700)
             with (folder / '.lock').open('w') as lock:
@@ -431,16 +496,22 @@ def main():
                             print(f'{account_id}: ikke satt opp; kjør setup {account_id}.')
                             failed = True
                             continue
-                        sync(account_id, setup=args.action == 'setup', inspect_errors=args.inspect_errors)
+                        sync(account_id, setup=args.action == 'setup', inspect_errors=args.inspect_errors,
+                             interactive_login=args.login)
                 except BalanceCheckError as error:
                     record_error(account_id, str(error))
                     print(f'{account_id}: {error}', flush=True)
                     failed = True
+                    recovery_needed = args.watch and args.action == 'sync'
                 except Exception:
                     # Provider exceptions can contain private page text, URLs or cookies.
                     record_error(account_id)
                     print(f'{account_id}: kunne ikke lese saldo. Kontroller innlogging, valuta og selektor med setup {account_id}.')
                     failed = True
+            if recovery_needed:
+                worker = threading.Thread(target=recover_account, args=(account_id, stop_event), daemon=True)
+                recoveries[account_id] = worker
+                worker.start()
         if not args.watch:
             if failed:
                 raise SystemExit(1)

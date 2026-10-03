@@ -4,16 +4,19 @@ import json
 import logging
 import os
 import ssl
+from pathlib import Path
 
 import certifi
 from datetime import datetime, timedelta, timezone
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 from .reddice import ReddiceQuote
+from ..config import DATA_DIR
 
 URL = 'https://black.betinasia.com/sportsbook'
 WS_URL = 'wss://black.betinasia.com/cpricefeed/'
 WATCH_BATCH_SIZE = 50
+TOKEN_FILE = DATA_DIR / 'accounts' / 'betinasia' / 'session_token'
 
 
 class BetInAsiaQuote(ReddiceQuote):
@@ -21,8 +24,44 @@ class BetInAsiaQuote(ReddiceQuote):
 
 
 def session_token():
-    token = os.getenv('BETINASIA_SESSION_TOKEN', '').strip()
-    return token if token and not token.startswith('demo-') and token != 'REDACTED' else ''
+    try:
+        token = TOKEN_FILE.read_text().strip() if TOKEN_FILE.exists() else os.getenv('BETINASIA_SESSION_TOKEN', '').strip()
+    except OSError:
+        return ''
+    return token if valid_token(token) else ''
+
+
+def valid_token(token):
+    return bool(token and len(token) <= 4096 and not any(char.isspace() for char in token)
+                and not token.startswith('demo-') and token != 'REDACTED')
+
+
+def token_from_websocket(url):
+    """Accept only the token from BLACK's own authenticated price stream."""
+    try:
+        parsed = urlsplit(url)
+        if (parsed.scheme != 'wss' or parsed.hostname != 'black.betinasia.com'
+                or parsed.path != '/cpricefeed/' or parsed.port not in (None, 443)
+                or parsed.username or parsed.password):
+            return ''
+        values = parse_qs(parsed.query).get('token', [])
+        return values[0] if len(values) == 1 and valid_token(values[0]) else ''
+    except ValueError:
+        return ''
+
+
+def save_session_token(token):
+    if not valid_token(token):
+        raise ValueError('Ugyldig BLACK-token.')
+    TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    temporary = Path(str(TOKEN_FILE) + '.tmp')
+    try:
+        fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, 'w') as handle:
+            handle.write(token + '\n')
+        os.replace(temporary, TOKEN_FILE)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def upcoming(event, now):

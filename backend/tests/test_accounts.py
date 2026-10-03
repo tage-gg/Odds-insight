@@ -12,10 +12,23 @@ from backend.app.accounts import ACCOUNTS, list_accounts, parse_amount, record_e
 from backend.app.account_sync import (BalanceCheckError, BETINASIA_FUNDS_CONFIG,
                                       BETWAY_CASH_CONFIG,
                                       MARATHON_AVAILABLE_CONFIG, POLYMARKET_CASH_CONFIG,
-                                      parse_norsk_tipping_saldo, read_balance, valid_url)
+                                      parse_norsk_tipping_saldo, read_balance, valid_url,
+                                      wait_for_balance_after_login)
 
 
 class AmountTests(unittest.TestCase):
+    def test_expired_login_can_be_completed_in_open_browser(self):
+        page, stop_event = Mock(), Mock()
+        stop_event.is_set.return_value = False
+        with patch('backend.app.account_sync.read_balance', side_effect=[BalanceCheckError('Utlogget'), '42.00']) as reader:
+            self.assertEqual(wait_for_balance_after_login(page, 'norsk_tipping', {}, stop_event), '42.00')
+        self.assertEqual(reader.call_count, 2)
+        page.wait_for_timeout.assert_called_once_with(5000)
+        stop_event.is_set.return_value = True
+        with patch('backend.app.account_sync.read_balance', side_effect=BalanceCheckError('Utlogget')):
+            with self.assertRaises(BalanceCheckError):
+                wait_for_balance_after_login(page, 'norsk_tipping', {}, stop_event)
+
     def test_norsk_tipping_visible_and_spoken_balance_must_agree(self):
         self.assertEqual(parse_norsk_tipping_saldo('50,66\xa0kr', 'Saldo: 50 kroner og 66\xa0 øre'), '50.66')
         self.assertEqual(parse_norsk_tipping_saldo('1 234,05 kr', 'Saldo: 1 234 kroner og 5 øre'), '1234.05')

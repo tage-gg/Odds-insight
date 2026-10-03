@@ -12,7 +12,8 @@ from unittest.mock import AsyncMock, patch
 from fastapi.testclient import TestClient
 from backend.app import database as db
 from backend.app.main import app
-from backend.app.providers.betinasia import PriceStream, collect, fetch_quotes, session_token
+from backend.app.providers.betinasia import (PriceStream, collect, fetch_quotes,
+                                            save_session_token, session_token, token_from_websocket)
 from backend.app.recommendations import get_recommendations
 from backend.app.service import _insert_rows
 
@@ -89,6 +90,14 @@ class ParserTests(unittest.TestCase):
 
 
 class ConnectionTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.token_dir = tempfile.TemporaryDirectory()
+        self.token_path_patch = patch('backend.app.providers.betinasia.TOKEN_FILE',
+                                      Path(self.token_dir.name) / 'session_token')
+        self.token_path_patch.start()
+        self.addCleanup(self.token_path_patch.stop)
+        self.addCleanup(self.token_dir.cleanup)
+
     async def test_mock_stream_sync_subscription_and_complete_response(self):
         socket = AsyncMock()
         socket.recv.side_effect = [json.dumps([event(datetime.now(timezone.utc)), ['synced']]), json.dumps([OFFER, ['ok']])]
@@ -123,6 +132,22 @@ class ConnectionTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(session_token(), '')
                 with self.assertRaises(RuntimeError):
                     await fetch_quotes()
+
+    async def test_chromium_token_replaces_old_safari_token_without_restart(self):
+        with tempfile.TemporaryDirectory() as folder, patch(
+                'backend.app.providers.betinasia.TOKEN_FILE', Path(folder) / 'session_token'), patch.dict(
+                os.environ, {'BETINASIA_SESSION_TOKEN': 'old-safari-token'}):
+            self.assertEqual(session_token(), 'old-safari-token')
+            self.assertEqual(token_from_websocket(
+                'wss://black.betinasia.com/cpricefeed/?token=chromium-token&lang=en'), 'chromium-token')
+            for url in ('wss://other.example/cpricefeed/?token=stolen',
+                        'https://black.betinasia.com/cpricefeed/?token=stolen',
+                        'wss://black.betinasia.com/cpricefeed/?token=one&token=two',
+                        'wss://black.betinasia.com/cpricefeed/?token=demo-public'):
+                self.assertEqual(token_from_websocket(url), '')
+            save_session_token('chromium-token')
+            self.assertEqual(session_token(), 'chromium-token')
+            self.assertEqual((Path(folder) / 'session_token').stat().st_mode & 0o777, 0o600)
 
     async def test_connection_uses_verified_ca_bundle(self):
         socket = AsyncMock()

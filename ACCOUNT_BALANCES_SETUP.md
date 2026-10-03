@@ -94,6 +94,13 @@ python -m app.account_sync sync all
 Den løpende prosessen kjører en ny runde fem minutter etter at forrige runde er ferdig. Nettleservinduer åpnes og lukkes
 for hver konto. La Terminal kjøre; Ctrl+C stopper. Bare én prosess kan bruke samme konto om gangen;
 stopp derfor den løpende prosessen før du setter opp en konto på nytt.
+Hvis en konto ikke kan leses, åpner synken den lagrede nettleserprofilen igjen og lar vinduet stå åpent i opptil ti minutter.
+Logg inn der selv, fullfør eventuell tofaktor og åpne den lagrede saldosiden. Programmet prøver avlesningen på nytt
+automatisk og lukker vinduet etter en vellykket kontroll. Andre kontoer synkroniseres videre mens dette vinduet er åpent.
+Hvis du ikke rekker det, blir saldoen merket som feilet og et nytt forsøk gjøres ved neste runde.
+For BLACK fanger saldoleseren også et nytt odds-token fra den samme Chromium-profilens prisstrøm når den er synlig.
+Tokenet lagres lokalt bare etter at saldoen er kontrollert, og backend bruker det ved neste oddshenting.
+Hvis synken melder at ingen ny token ble observert, beholdes forrige token; se [BLACK-oppsettet](BETINASIA_SETUP.md).
 `sync all` hopper over kontoer som ikke er konfigurert, melder fra og returnerer feilkode når noen ikke kan oppdateres.
 Dette er separat fra knappen for oddsovervåking. Frontend-polling leser bare den sist lagrede saldoen.
 
@@ -115,7 +122,7 @@ Neste vellykkede nettleseravlesning vil erstatte den manuelle verdien.
 
 ## 5. Feilsøking og frakobling
 
-- **Innlogging utløpt:** stopp watch, kjør `setup` for kontoen igjen og logg inn på nytt.
+- **Innlogging utløpt:** logg inn i nettleservinduet som synken åpner, og gå til saldosiden. Det lagrede saldofeltoppsettet brukes på nytt.
 - **Felt finnes ikke / flere treff:** velg et entydig element for beløpet. Oppsettet lagrer ikke hele siden eller skjermbilder.
 - **Saldo skjult eller nettstedet blokkerer:** bruk manuell registrering dersom tilpasning ikke er mulig.
 - **Feil valuta eller bonus inkludert:** kjør setup igjen med riktig lommebok og felt. Programmet kan ikke bekrefte disse semantisk.
