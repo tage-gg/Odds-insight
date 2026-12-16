@@ -12,7 +12,8 @@ from backend.app.accounts import ACCOUNTS, list_accounts, parse_amount, record_e
 from backend.app.account_sync import (BalanceCheckError, BETINASIA_FUNDS_CONFIG,
                                       BETWAY_CASH_CONFIG,
                                       MARATHON_AVAILABLE_CONFIG, POLYMARKET_CASH_CONFIG,
-                                      parse_norsk_tipping_saldo, read_balance, valid_url,
+                                      parse_norsk_tipping_saldo, parse_norsk_tipping_visible_saldo,
+                                      read_balance, valid_url,
                                       wait_for_balance_after_login)
 
 
@@ -26,7 +27,7 @@ class AmountTests(unittest.TestCase):
         page.wait_for_timeout.assert_called_once_with(5000)
         stop_event.is_set.return_value = True
         with patch('backend.app.account_sync.read_balance', side_effect=BalanceCheckError('Utlogget')):
-            with self.assertRaises(BalanceCheckError):
+            with self.assertRaisesRegex(BalanceCheckError, 'Siste kontroll: Utlogget'):
                 wait_for_balance_after_login(page, 'norsk_tipping', {}, stop_event)
 
     def test_norsk_tipping_visible_and_spoken_balance_must_agree(self):
@@ -37,6 +38,24 @@ class AmountTests(unittest.TestCase):
                               ('50,66 EUR', 'Saldo: 50 kroner og 66 øre')]:
             with self.subTest(value=value, speech=speech), self.assertRaises(BalanceCheckError):
                 parse_norsk_tipping_saldo(value, speech)
+
+    def test_norsk_tipping_already_visible_balance_without_reveal_button(self):
+        self.assertEqual(parse_norsk_tipping_visible_saldo('Saldo\n85,66 kr'), '85.66')
+        with self.assertRaises(BalanceCheckError):
+            parse_norsk_tipping_visible_saldo('Saldo\n85,66 kr\nBonus 10,00 kr')
+        page = Mock(url='https://www.norsk-tipping.no/sport/oddsen')
+        heading, logout, section = Mock(), Mock(), Mock()
+        heading.is_visible.return_value = True
+        heading.count.return_value = 1
+        heading.locator.return_value.inner_text.return_value = 'Saldo\n85,66 kr\nOverfør penger'
+        logout.count.return_value = 1
+        logout.is_visible.return_value = True
+        page.get_by_role.side_effect = [heading, logout]
+        page.locator.return_value = section
+        section.count.return_value = 1
+        section.locator.return_value.count.return_value = 0
+        self.assertEqual(read_balance(page, 'norsk_tipping', {'adapter': 'norsk_tipping_saldo_v1'}), '85.66')
+        section.locator.return_value.click.assert_not_called()
 
     def test_explicit_locales_and_zero(self):
         for text, decimal, group, expected in [
@@ -120,24 +139,32 @@ class AmountTests(unittest.TestCase):
         funds_link = Mock()
         funds_link.count.return_value = 1
         funds_link.inner_text.return_value = '50.19'
-        funds.locator.return_value.get_by_role.return_value = funds_link
+        funds_row = funds.locator.return_value
+        rendered_name = ['€50.19']
+        funds_row.get_by_role.side_effect = lambda role, name=None: (
+            funds_link if name is None or name.search(rendered_name[0]) else missing_euro
+        )
+        missing_euro = Mock()
+        missing_euro.count.return_value = 0
         account_menu = Mock()
         account_menu.count.return_value = 1
         account_menu.inner_text.return_value = 'test-user'
-        euro_marker = Mock()
-        euro_marker.count.return_value = 1
-        euro_marker.inner_text.return_value = '€'
-        euro_marker.all_inner_texts.return_value = ['€']
         def locate(selector):
             result = Mock()
-            result.filter.side_effect = lambda has_text: (funds if selector == 'label' else
-                                                          euro_marker if '€' in has_text.pattern else account_menu)
+            result.filter.side_effect = lambda has_text: funds if selector == 'label' else account_menu
             return result
         page.locator.side_effect = locate
+        page.get_by_text.return_value = account_menu
         page.get_by_role.return_value.is_visible.return_value = True
         self.assertEqual(read_balance(page, 'betinasia', config), '50.19')
+        page.get_by_text.assert_called_with('test-user', exact=True)
         account_menu.click.assert_called_once()
         funds_link.inner_text.return_value = '$50.19'
+        rendered_name[0] = '$50.19'
+        with self.assertRaises(BalanceCheckError):
+            read_balance(page, 'betinasia', config)
+        funds_link.inner_text.return_value = '50.19'
+        funds_row.get_by_role.side_effect = lambda role, name=None: funds_link if name is None else missing_euro
         with self.assertRaises(BalanceCheckError):
             read_balance(page, 'betinasia', config)
 

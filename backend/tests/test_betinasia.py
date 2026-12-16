@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock, patch
 
 from fastapi.testclient import TestClient
 from backend.app import database as db
-from backend.app.main import app
+from backend.tests.legacy_main import app
 from backend.app.providers.betinasia import (PriceStream, collect, fetch_quotes,
                                             save_session_token, session_token, token_from_websocket)
 from backend.app.recommendations import get_recommendations
@@ -95,6 +95,10 @@ class ConnectionTests(unittest.IsolatedAsyncioTestCase):
         self.token_path_patch = patch('backend.app.providers.betinasia.TOKEN_FILE',
                                       Path(self.token_dir.name) / 'session_token')
         self.token_path_patch.start()
+        self.env_file = Path(self.token_dir.name) / '.env'
+        env_patch = patch('backend.app.providers.betinasia.ENV_PATH', self.env_file)
+        env_patch.start()
+        self.addCleanup(env_patch.stop)
         self.addCleanup(self.token_path_patch.stop)
         self.addCleanup(self.token_dir.cleanup)
 
@@ -148,6 +152,35 @@ class ConnectionTests(unittest.IsolatedAsyncioTestCase):
             save_session_token('chromium-token')
             self.assertEqual(session_token(), 'chromium-token')
             self.assertEqual((Path(folder) / 'session_token').stat().st_mode & 0o777, 0o600)
+
+    async def test_hot_reload_after_rotation_and_removal(self):
+        with patch.dict(os.environ, clear=True):
+            save_session_token('old-file')
+            token_file = self.env_file.parent / 'session_token'
+            token_file.unlink()
+            self.env_file.write_text('BETINASIA_SESSION_TOKEN=updated')
+            self.assertEqual(session_token(), 'updated')
+            self.env_file.write_text('BETINASIA_SESSION_TOKEN=rotated')
+            self.assertEqual(session_token(), 'rotated')
+            save_session_token('new-login')
+            self.env_file.touch()
+            self.assertEqual(session_token(), 'new-login')
+            token_file.unlink()
+            self.env_file.unlink()
+            self.assertEqual(session_token(), '')
+
+    async def test_rotation_during_request_retries_once(self):
+        with patch('backend.app.providers.betinasia.session_token', side_effect=['first', 'second']), patch(
+                'backend.app.providers.betinasia._snapshot', side_effect=[OSError(), ([], 0)]) as fetch:
+            self.assertEqual(await fetch_quotes(), ([], 0))
+            self.assertEqual([call.args[0] for call in fetch.await_args_list], ['first', 'second'])
+
+    async def test_unchanged_token_not_retried(self):
+        with patch('backend.app.providers.betinasia.session_token', return_value='same'), patch(
+                'backend.app.providers.betinasia._snapshot', side_effect=OSError()) as fetch:
+            with self.assertRaises(RuntimeError):
+                await fetch_quotes()
+            fetch.assert_awaited_once()
 
     async def test_connection_uses_verified_ca_bundle(self):
         socket = AsyncMock()

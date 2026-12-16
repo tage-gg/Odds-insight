@@ -1,11 +1,13 @@
 """Public Betway sports-page snapshots (observed Next.js EMOS data).
 
-Discovers every league in All, then reads standard full-time 1X2 from each league.
+Discovers leagues in All, then reads a bounded selection of full-time 1X2 markets.
 No JavaScript evaluation, account session, or guessed API endpoints are used.
 """
 import asyncio
 import json
 import re
+import time
+from email.utils import parsedate_to_datetime
 from datetime import datetime, timedelta, timezone
 from math import isfinite
 
@@ -15,7 +17,39 @@ URL = 'https://betway.com/g/en/sports'
 ALL_URL = URL + '/cat/soccer/all'
 GROUP_PREFIX = URL + '/grp/soccer/'
 # Keep the fan-out bounded while overlapping network waits across leagues.
-MAX_PARALLEL_REQUESTS = 8
+MAX_PARALLEL_REQUESTS = 4
+ROUND_LIMIT = 12
+CORE = ('england/premier-league', 'spain/la-liga', 'germany/bundesliga',
+        'italy/serie-a', 'france/ligue-1', 'norway/eliteserien',
+        'uefa-club-competitions/champions-league', 'uefa-club-competitions/uefa-europa-league')
+_league_by_quote = {}
+
+
+def round_urls(leagues, minute):
+    if len(leagues) <= ROUND_LIMIT:
+        return leagues
+    fixed = [GROUP_PREFIX + key for key in CORE if GROUP_PREFIX + key in leagues]
+    other = [url for url in leagues if url not in fixed]
+    slots = ROUND_LIMIT - len(fixed)
+    return fixed + [other[(minute * slots + n) % len(other)] for n in range(slots)]
+
+
+class UnavailableLeague(RuntimeError):
+    """A missing or stale league must not replace fresh prices from other leagues."""
+
+
+def response_time(headers, now):
+    try:
+        date = re.search(rb'^ODDS_DATE:([^\r\n]+)', headers, re.M)[1].decode('ascii')
+        age = re.search(rb'^ODDS_AGE:([^\r\n]*)', headers, re.M)[1]
+        if age and not age.isdigit():
+            raise ValueError()
+        stamp = min(now - timedelta(seconds=int(age or 0)), parsedate_to_datetime(date))
+        if now - stamp >= timedelta(seconds=60):
+            raise ValueError()
+        return stamp
+    except (TypeError, ValueError, OverflowError, IndexError):
+        raise UnavailableLeague('Betway mangler en fersk serverdato.') from None
 
 
 class BetwayQuote(ReddiceQuote):
@@ -268,8 +302,8 @@ async def request_payload(url=ALL_URL):
     # Fixed public URL, no shell or account credentials.
     try:
         process = await asyncio.create_subprocess_exec(
-            'curl', '--silent', '--show-error', '--fail', '--compressed', '--max-time', '30',
-            '--write-out', '%{stderr}\nODDS_HTTP_STATUS:%{http_code}\n',
+            'curl', '--disable', '--proto', '=https', '--silent', '--show-error', '--fail', '--compressed', '--max-time', '30',
+            '--write-out', '%{stderr}\nODDS_HTTP_STATUS:%{http_code}\nODDS_DATE:%header{date}\nODDS_AGE:%header{age}\n',
             '-L', '-H', 'Accept-Language: en-GB', '-H', 'Cache-Control: no-cache', url,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
     except OSError as error:
@@ -299,23 +333,40 @@ async def request_payload(url=ALL_URL):
             reason = 'Betway-siden brukte for lang tid.'
         else:
             reason = f'Betway-siden kunne ikke hentes (curl-feilkode {process.returncode}).'
+        if code == '404' and url != ALL_URL:
+            raise UnavailableLeague(reason)
         raise RuntimeError(reason + ' Tidligere odds er beholdt.')
     try:
         html = stdout.decode('utf-8')
-        return extract_leagues(html) if url == ALL_URL else extract_league(html)
+        if url == ALL_URL:
+            return extract_leagues(html)
+        payload = extract_league(html)
+        payload['observed_at'] = response_time(stderr, datetime.now(timezone.utc))
+        return payload
     except (ValueError, TypeError, KeyError, UnicodeError) as error:
         raise RuntimeError('Ukjent datastruktur fra Betway-siden. Tidligere odds er beholdt.') from error
 
 
-async def fetch_quotes():
-    leagues = await request_payload()
+async def fetch_quotes(*, quote_id=None):
+    if quote_id is not None:
+        if quote_id not in _league_by_quote:
+            raise RuntimeError('Betway mangler liga for denne prisen.')
+        leagues = [_league_by_quote[quote_id]]
+    else:
+        leagues = round_urls(await request_payload(), int(time.time() // 60))
     semaphore = asyncio.Semaphore(MAX_PARALLEL_REQUESTS)
 
     async def fetch_league(url):
         async with semaphore:
-            payload = await request_payload(url)
             try:
+                payload = await request_payload(url)
+                if 'observed_at' in payload:
+                    return normalize_league(payload, payload['observed_at'])
                 return normalize_league(payload)
+            except UnavailableLeague:
+                if quote_id is not None:
+                    raise
+                return [], 1
             except (ValueError, KeyError, TypeError) as error:
                 raise RuntimeError('Ukjent ligaformat fra Betway. Tidligere odds er beholdt.') from error
 
@@ -333,14 +384,19 @@ async def fetch_quotes():
     # market so prices from separate snapshots are never mixed.
     markets = {}
     skipped = 0
-    for quotes, ignored in results:
+    routes = {}
+    for url, (quotes, ignored) in zip(leagues, results):
         skipped += ignored
         for start in range(0, len(quotes), 3):
             batch = quotes[start:start + 3]
             old = markets.get(batch[0].event_id)
             if old is None or batch[0].observed_at > old[0].observed_at:
                 markets[batch[0].event_id] = batch
+                routes[batch[0].event_id] = url
     quotes = [q for batch in markets.values() for q in batch]
     if not quotes:
         raise RuntimeError('Ingen gyldige kommende fotballodds fra Betway All. Tidligere odds er beholdt.')
+    if quote_id is None:
+        _league_by_quote.clear()
+        _league_by_quote.update((q.id, routes[q.event_id]) for q in quotes)
     return quotes, skipped

@@ -176,6 +176,28 @@ def initialize_database():
                 updated_at TEXT NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS marathonbet_bot_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                created_at TEXT NOT NULL,
+                recommendation_id TEXT NOT NULL,
+                fixture_id TEXT NOT NULL,
+                event_id TEXT,
+                selection TEXT NOT NULL,
+                decimal_odds REAL NOT NULL,
+                edge REAL NOT NULL,
+                bankroll_amount TEXT NOT NULL,
+                stake_amount TEXT NOT NULL,
+                currency TEXT NOT NULL DEFAULT 'EUR',
+                status TEXT NOT NULL,
+                detail TEXT NOT NULL,
+                UNIQUE(fixture_id)
+            );
+            CREATE TABLE IF NOT EXISTS marathonbet_bot_state (
+                id INTEGER PRIMARY KEY CHECK(id = 1),
+                last_scan_at TEXT NOT NULL,
+                last_result TEXT NOT NULL
+            );
+
             -- Remove storage for the retired simulation feature.
             DROP TABLE IF EXISTS paper_bets;
             DROP TABLE IF EXISTS paper_bankroll;
@@ -186,6 +208,15 @@ def initialize_database():
         _add_column_if_missing(
             connection, "odds", "source", "TEXT NOT NULL DEFAULT 'unknown'"
         )
+
+        bot_columns = {row[1] for row in connection.execute('PRAGMA table_info(marathonbet_bot_events)')}
+        if 'bankroll_eur' in bot_columns:
+            connection.execute('ALTER TABLE marathonbet_bot_events RENAME COLUMN bankroll_eur TO bankroll_amount')
+            connection.execute('ALTER TABLE marathonbet_bot_events RENAME COLUMN stake_eur TO stake_amount')
+        _add_column_if_missing(connection, 'marathonbet_bot_events', 'currency', "TEXT NOT NULL DEFAULT 'EUR'")
+        _add_column_if_missing(connection, 'marathonbet_bot_events', 'event_id', 'TEXT')
+        connection.execute('''CREATE UNIQUE INDEX IF NOT EXISTS marathonbet_bot_event_id
+            ON marathonbet_bot_events(event_id) WHERE event_id IS NOT NULL''')
 
         _add_column_if_missing(connection, "odds", "quote_updated_at", "TEXT")
 

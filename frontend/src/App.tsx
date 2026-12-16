@@ -1,211 +1,216 @@
-import { useEffect, useRef, useState } from 'react';
-import { getRecommendations, getMonitor, setMonitoring, getAccounts } from './api';
-import type { MonitorStatus, AccountBalance } from './api';
-import type { Recommendation, RecommendationFeed } from './types';
+import {useEffect, useState, useRef} from 'react'
+import {request, type Details, type Pick, type Source, type Status} from './api'
 
-const euro = (value: number) => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(value);
-const stakeLabel = (value: number) => value > 0 ? euro(value) : 'No stake (below €0.10)';
+const time = (iso:string|null) => iso ? new Date(iso).toLocaleTimeString('nb-NO') : '–'
+const date = (iso:string) => new Date(iso).toLocaleString('nb-NO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
+const number = (n:number) => n.toLocaleString('nb-NO',{minimumFractionDigits:2,maximumFractionDigits:3})
 
-const formatEdge = (value: number) => `${value >= 0 ? '+' : ''}${(value * 100).toFixed(Math.abs(value) < 0.001 ? 2 : 1)}%`;
-
-const dateTime = (value: string) => new Date(value).toLocaleString([], {
-    weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
-});
-
-function PickCard({ pick, disabled, expired }: { pick: Recommendation; disabled: boolean; expired: boolean }) {
-    const [copyStatus, setCopyStatus] = useState('');
-    const copy = async () => {
-        try {
-            await navigator.clipboard.writeText([
-                `${pick.home_team} vs ${pick.away_team}`,
-                `${pick.league} · ${dateTime(pick.kickoff)}`,
-                `${pick.market}: ${pick.selection}`,
-                `Bookmaker: ${pick.bookmaker}`,
-                ...(expired ? ['EXPIRED SAVED PRICES — TESTING ONLY'] : []),
-                `Estimated edge: ${formatEdge(pick.edge)}`,
-                `Link: ${pick.bookmaker_url}`,
-                `Suggested stake: ${stakeLabel(pick.suggested_stake_eur)} (${euro(pick.reference_bankroll_eur)} reference bankroll)`,
-            ].join('\n'));
-            setCopyStatus('Selection copied');
-        } catch {
-            setCopyStatus('Could not copy. Select the details above to copy manually.');
-        }
-    };
-
-    return (
-        <article className="pickCard">
-            <div className="matchHeader">
-                <span className="league">{pick.league}</span>
-                <time dateTime={pick.kickoff}>{dateTime(pick.kickoff)}</time>
-            </div>
-            {expired && <p className="expiredNotice">Expired saved prices · testing only<br /><small>Quote from {dateTime(pick.quote_observed_at)}</small></p>}
-            <h2>{pick.home_team} <span>vs</span> {pick.away_team}</h2>
-            <div className="selection">
-                <span className="label">{pick.market}</span>
-                <strong>{pick.selection}</strong>
-            </div>
-            <div className="pickMetrics">
-                <div><span className="label">{expired ? 'Edge at saved price' : 'Estimated edge'}</span><strong>{formatEdge(pick.edge)}</strong></div>
-                <div><span className="label">{expired ? 'Stake at saved price' : 'Suggested stake'}</span><strong>{stakeLabel(pick.suggested_stake_eur)}</strong><small>Based on a {euro(pick.reference_bankroll_eur)} bankroll · Full Kelly, €0.10 minimum</small></div>
-            </div>
-            <div className="placement">
-                <div><span className="label">Find this selection at</span><b>{pick.bookmaker}</b></div>
-                <button className="secondary" onClick={copy} disabled={disabled}>Copy selection <span aria-hidden="true">↗</span></button>
-            </div>
-            <a className="primary bookmakerLink" href={disabled || expired ? undefined : pick.bookmaker_url}
-                target="_blank" rel="noopener noreferrer" aria-disabled={disabled || expired} tabIndex={disabled || expired ? -1 : undefined}>
-                {expired ? 'Expired price · fetch latest odds to continue' : pick.link_type === 'provider_link' ? `Open match at ${pick.bookmaker} ↗` : `Open ${pick.bookmaker} ↗`}
-            </a>
-            <div className="cardFoot">
-                {pick.link_type === 'provider_link' ? <span>Opens this match. Select the market and outcome shown above.</span> : <span>Direct match link unavailable. Search for this match at the bookmaker.</span>}
-                <span>Place manually in your bookmaker account</span>
-                <span role="status">{copyStatus}</span>
-            </div>
-        </article>
-    );
+function Panel({source, status}:{source:Source; status:Status}) {
+  const [data,setData] = useState<Details>()
+  const [notice,setNotice] = useState('')
+  const [failed,setFailed] = useState(false)
+  const [busy,setBusy] = useState(false)
+  const [review,setReview] = useState<{pick:Pick;checked:string}>()
+  const [version,reload] = useState(0)
+  useEffect(()=>{
+    const controller = new AbortController()
+    const timer = window.setTimeout(()=>{controller.abort();setFailed(true)},8000)
+    setFailed(false)
+    request<Details>('/sources/'+source.id,{signal:controller.signal})
+      .then(d=>{if(!controller.signal.aborted) setData(d)})
+      .catch(()=>{if(!controller.signal.aborted) setFailed(true)})
+      .finally(()=>clearTimeout(timer))
+    return ()=>{clearTimeout(timer);controller.abort()}
+  },[source.id,source.state,status.completed,status.running,version])
+  useEffect(()=>{
+    if(!data?.account?.pending || !status.running) return
+    const timer=window.setTimeout(()=>reload(n=>n+1),2500)
+    return ()=>clearTimeout(timer)
+  },[data,status.running])
+  async function check(path:string){
+    setBusy(true)
+    setNotice('')
+    try {
+      await request('/sources/'+source.id+'/'+path,{method:'POST'})
+    } catch(e) {
+      setNotice(e instanceof Error ? e.message : 'Kontrollen feilet.')
+    } finally {setBusy(false);reload(n=>n+1)}
+  }
+  async function verify(p:Pick){
+    setBusy(true)
+    setNotice('Kontrollerer pris hos '+source.name+' …')
+    reload(n=>n+1)
+    try {
+      const result=await request<{pick:Pick;checked:string}>('/sources/'+source.id+'/review/'+p.id,{method:'POST'})
+      setReview(result)
+      setNotice('')
+    } catch(e) {
+      setNotice(e instanceof Error ? e.message : 'Prisen kunne ikke bekreftes.')
+    } finally {setBusy(false);reload(n=>n+1)}
+  }
+  async function record(event:React.FormEvent<HTMLFormElement>){
+    event.preventDefault()
+    if(!review || busy) return
+    const form=new FormData(event.currentTarget)
+    const values=Object.fromEntries(form.entries())
+    setBusy(true)
+    try {
+      await request('/sources/'+source.id+'/receipts',{method:'POST',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({...values,id:review.pick.id})})
+      setNotice('Kvitteringen er lagret i historikken.')
+      setReview(undefined)
+      reload(n=>n+1)
+    } catch(e) {setNotice(e instanceof Error ? e.message : 'Kvitteringen kunne ikke lagres.')}
+    finally {setBusy(false)}
+  }
+  async function login(){
+    setBusy(true)
+    setNotice('')
+    try {
+      await request('/sources/betinasia/login',{method:'POST'})
+    } catch {
+      setNotice('Klarte ikke å starte innloggingen. Sjekk at backend kjører.')
+    } finally {setBusy(false)}
+  }
+  async function confirm(p:Pick){
+    const t = data?.ticket
+    if(!t || busy || !window.confirm(`Send ekte spill på Betfair?\n${p.home} – ${p.away}\n${p.selection} · ${number(p.odds)}\nInnsats ${t.amount} ${t.currency}`)) return
+    setBusy(true)
+    try {
+      const order = await request<{status:string}>('/sources/betfair/confirm',{
+        method:'POST',headers:{'Content-Type':'application/json','X-Confirm':p.id},body:JSON.stringify({...t,id:p.id})})
+      setNotice(order.status === 'Uavklart' ? 'Uavklart ordre. Kontroller Betfair før nye spill.' : order.status)
+    } catch(e) {
+      setNotice((e instanceof Error ? e.message : '') + ' Sjekk ordrehistorikken hos Betfair.')
+    } finally {setBusy(false); reload(n=>n+1)}
+  }
+  const picks = data?.picks.filter(p=>Date.parse(p.expires)>Date.now()) ?? []
+  return <section className="panel" aria-label={source.name}>
+    {source.error && <p className={source.state==='Ingen odds'?'coverage':'alert'}>{source.error}</p>}
+    {source.id==='betinasia' && status.running && <div className="black-session">
+      {status.black_message && <p role="status">{status.black_message}</p>}
+      {!status.black_login_pending && <>
+        {data?.funds && source.state!=='Error' ?
+          <p>Saldo ved innlogging {date(data.funds.observed)} · {data.funds.amount} {data.funds.currency}</p> :
+          <p>Ingen bekreftet saldo fra denne innloggingen.</p>}
+        <button disabled={busy} onClick={login}>Logg inn på BLACK</button>
+      </>}
+    </div>}
+    {data?.account && status.running && <section className="account">
+      <strong>{data.account.method}</strong>
+      <p role="status">{data.account.message} {data.account.checked && !data.account.pending && '· '+date(data.account.checked)}</p>
+      {data.account.funds && <p>Sist avlest saldo · {data.account.funds.amount} {data.account.funds.currency}</p>}
+      <div className="actions">
+        <button disabled={busy || data.account.pending} onClick={()=>check('account')}>
+          {data.account.pending?'Kontroll pågår …':data.account.method==='Kontovindu'?'Åpne kontovindu':'Kontroller saldo'}
+        </button>
+        {source.id==='reddice' && <>
+          <button disabled={busy} onClick={()=>check('safari')}>Åpne i Safari</button>
+          <a href="https://reddice.com/no/logg-inn" target="_blank" rel="noopener noreferrer">Åpne i ny fane</a>
+        </>}
+        {source.id==='betfair' && <button disabled={busy || data.account.pending} onClick={()=>check('account?login=true')}>Logg inn på Betfair</button>}
+      </div>
+      {source.id==='reddice' ? <small>Kun kontovinduet kan lese saldo automatisk. I Safari eller en ny fane sjekker du saldoen selv.</small>
+        : data.account.method==='Kontovindu' && <small>Logg inn ved behov. Vinduet lukkes etter kontrollen. Saldo vises bare når den kan bekreftes.</small>}
+    </section>}
+    {review && <form className="receipt" onSubmit={record}>
+      <h3>{review.pick.home} – {review.pick.away}</h3>
+      <p>{review.pick.selection} · Odds {number(review.pick.odds)} kontrollert kl. {time(review.checked)}</p>
+      <p>Kontroller prisen på nytt hos bookmakeren. Registrer kun et spill du allerede har fått kvittering for. Skjemaet sender ingen ordre.</p>
+      {review.pick.link && <a href={review.pick.link} target="_blank" rel="noreferrer">Åpne kampen hos {source.name} ↗</a>}
+      <div className="fields">
+        <label>Kvitteringsnummer<input name="receipt" required maxLength={100}  /></label>
+        <label>Faktisk odds<input name="odds" type="number" step="any" required min="1.00000001" max="1000" /></label>
+        <label>Innsats<input name="stake" type="number" step="0.00000001" min="0.00000001" required /></label>
+        <label>Valuta<select name="currency" required defaultValue=""><option value="">Velg…</option>
+          {['NOK','EUR','USD','pUSD','USDC','GBP','SEK','DKK',...(source.id==='cloudbet'?['BTC','ETH','USDT','LTC','DOGE','XRP','SOL','BCH','TRX']:[])].map(c=><option key={c}>{c}</option>)}</select></label>
+      </div>
+      <div className="actions">
+        <button disabled={busy}>Lagre kvittering</button>
+        <button disabled={busy} type="button" onClick={()=>setReview(undefined)}>Avbryt</button>
+      </div>
+    </form>}
+    <h3>Spillforslag</h3>
+    {notice && <p role="status">{notice}</p>}
+    {failed ? <button onClick={()=>reload(n=>n+1)}>Prøv å hente detaljer igjen</button> :
+     !status.running ? <p>Henting er stoppet.</p> :
+     status.refreshing || !data ? <p>Henter nye priser og sammenligner kamper …</p> :
+     !picks.length ? <p>Ingen aktuelle forslag. Hver kamp trenger ferske 1X2-odds fra minst tre andre kilder.</p> :
+     <>
+       <p>{data.ticket ? 'Du må bekrefte hvert spill. Saldo sjekkes ved innsending.' : 'Kun analyse. Ingen spill sendes.'}
+       {source.id==='betfair' && (data.commission===null ? ' Edge før provisjon.' : ` Provisjon ${number(100*data.commission)} %.`)}</p>
+       {picks.map(p=><article key={p.id}>
+         <div><strong>{p.home} – {p.away}</strong><small>{date(p.kickoff)} · {p.references} referanser</small></div>
+         <div><small>Utfall</small>{p.selection}</div>
+         <div><small>Odds</small>{number(p.odds)}</div>
+         <div><small>Edge</small>+{number(100*p.edge)} %</div>
+         <div className="actions">
+           <button disabled={busy || !!review} onClick={()=>verify(p)}>{data.account?'Sjekk odds og konto':'Sjekk odds'}</button>
+           {data.ticket && <button disabled={busy || !!review} onClick={()=>confirm(p)}>Bekreft {data.ticket.amount} {data.ticket.currency}</button>}
+         </div>
+       </article>)}
+     </>}
+    {!!data?.orders.length && <><h3>Spillhistorikk</h3>
+      {data.orders.map((o,i)=><article key={i}>
+        <div>{o.fixture} {o.selection}<small>{date(o.created)} {o.receipt}</small></div>
+        <span>{number(o.odds)}</span><span>{o.stake} {o.currency}</span><strong>{o.status}</strong>
+      </article>)}</>}
+  </section>
 }
 
-function AccountBalances() {
-    const [accounts, setAccounts] = useState<AccountBalance[]>([]);
-    const [error, setError] = useState('');
-    useEffect(() => {
-        let active = true;
-        let timer: number;
-        const load = async () => {
-            try {
-                const result = await getAccounts();
-                if (active) { setAccounts(result); setError(''); }
-            } catch {
-                if (active) setError('Kunne ikke hente saldo. Tidligere viste beløp er ikke bekreftet.');
-            } finally {
-                if (active) timer = window.setTimeout(load, 10_000);
-            }
-        };
-        void load();
-        return () => { active = false; window.clearTimeout(timer); };
-    }, []);
-    return <details className="connections" open>
-        <summary>Kontosaldo</summary>
-        <p>Tilgjengelig saldo per konto og valuta. Innsatsforslagene bruker fortsatt referansebankroll, ikke disse beløpene.</p>
-        {error && <p role="alert">{error}</p>}
-        <div className="bookmakerConnections">{accounts.map(account => <div key={account.id}>
-            <strong>{account.name}</strong>
-            <span>{account.amount === null ? 'Saldo ukjent' : `${account.amount} ${account.currency}`}</span>
-            <small>{error ? 'Ikke bekreftet' : account.status === 'not_connected' ? 'Ikke tilkoblet' : account.status === 'error' ? 'Synkronisering feilet · siste kjente saldo' : account.status === 'stale' ? 'Utdatert · siste kjente saldo' : 'Nylig avlest'}
-                {account.source === 'manual' ? ' · manuelt registrert' : account.source === 'browser' ? ' · lokal nettleser' : ''}</small>
-            {!error && account.checks_passed && <small>Automatisk kontroll: innloggingsfelt, valuta og beløpsformat OK</small>}
-            {account.observed_at && <small>Sist lest: {dateTime(account.observed_at)}</small>}
-            {account.error && <small>{account.error}</small>}
-        </div>)}</div>
-        <p>Oppsett og innlogging: følg ACCOUNT_BALANCES_SETUP.md i prosjektmappen. Saldosynkronisering kjøres separat fra oddsovervåkingen.</p>
-    </details>;
-}
-
-export default function App() {
-    const [feed, setFeed] = useState<RecommendationFeed | null>(null);
-    const [monitor, setMonitor] = useState<MonitorStatus | null>(null);
-    const [busy, setBusy] = useState(false);
-    const [error, setError] = useState('');
-    const [now, setNow] = useState(Date.now());
-    const requestVersion = useRef(0);
-    const acting = useRef(false);
-
-    useEffect(() => {
-        let active = true;
-        let timer: number;
-        const load = async () => {
-            const version = requestVersion.current;
-            try {
-                const [result, status] = await Promise.all([getRecommendations(), getMonitor()]);
-                if (active && version === requestVersion.current && !acting.current) {
-                    setFeed(result);
-                    setMonitor(status);
-                    setError('');
-                }
-            } catch (cause) {
-                if (active && version === requestVersion.current && !acting.current) {
-                    setError(cause instanceof Error ? cause.message : 'Unable to load selections.');
-                }
-            } finally {
-                if (active) timer = window.setTimeout(load, 5_000);
-            }
-        };
-        void load();
-        const clock = window.setInterval(() => setNow(Date.now()), 1_000);
-        return () => { active = false; window.clearTimeout(timer); window.clearInterval(clock); };
-    }, []);
-
-    const toggleMonitoring = async (running: boolean) => {
-        if (acting.current) return;
-        acting.current = true;
-        ++requestVersion.current;
-        setBusy(true);
-        setError('');
-        try {
-            setMonitor(await setMonitoring(running));
-            setFeed(await getRecommendations());
-            setNow(Date.now());
-        } catch (cause) {
-            setError(cause instanceof Error ? cause.message : 'Could not update monitoring.');
-        } finally {
-            acting.current = false;
-            setBusy(false);
-        }
-    };
-
-    const picks = feed?.recommendations.filter(pick => new Date(pick.expires_at).getTime() > now) ?? [];
-    const expired = !!feed && feed.recommendations.length > 0 && picks.length === 0;
-    const needsRefresh = feed?.needs_refresh || expired;
-
-    return (
-        <main>
-            <header className="topbar">
-                <a className="brand" href="/" aria-label="Odds Insight home"><span className="brandMark" aria-hidden="true">i</span> Odds Insight</a>
-                <span className="mode"><span aria-hidden="true" /> Manual placement</span>
-            </header>
-            <section className="intro">
-                <div><p className="eyebrow">YOUR BETTING SHORTLIST</p><h1>Found for your review.</h1><p>The bot finds selections. You decide what to place.</p></div>
-                <div className="scanActions">
-                    <div><button className="primary" onClick={() => void toggleMonitoring(!monitor?.running)} disabled={busy}>
-                        {busy ? 'Updating…' : monitor?.running ? 'Stop monitoring' : 'Fetch latest odds'}
-                    </button><small>{monitor?.running ? 'Monitoring bookmaker prices in the background' : 'Fetch directly from bookmakers and start monitoring'}</small></div>
-                </div>
-            </section>
-            <div className="scanSummary" aria-live="polite">
-                <span><b>{picks.length}</b> positive-edge selections</span>
-                <span>{feed ? `${feed.saved_fixtures} bookmaker matches saved · ${feed.fixtures_checked} with comparison markets` : 'Connecting to the bot'}</span>
-                <span>{feed?.last_fetched_at ? `Latest bookmaker price ${dateTime(feed.last_fetched_at)}` : 'No bookmaker prices saved'}</span>
-            </div>
-            <p className="actionNotice" role="status">{monitor?.refreshing ? 'Fetching current bookmaker prices…' : monitor?.running ? `Monitoring active. Next fetch within ${monitor.interval_seconds} seconds after each completed round. Results update automatically.` : 'Monitoring stopped. Fetch latest odds to start.'}</p>
-            {monitor && Object.keys(monitor.errors).length > 0 && <div className="error" role="status">
-                <strong>Errors in the last completed fetch{monitor.last_completed_at ? ` · ${dateTime(monitor.last_completed_at)}` : ''}</strong>
-                {Object.entries(monitor.errors).map(([name, detail]) => <p key={name}><b>{name}:</b> {detail}</p>)}
-                <p>{monitor.successful_sources?.length ? `Updated successfully: ${monitor.successful_sources.join(', ')}.` : 'No source updated successfully in that round.'} {monitor.running ? 'Monitoring will retry automatically.' : 'Monitoring is stopped.'} Old prices expire automatically.</p>
-            </div>}
-            {monitor && Object.keys(monitor.waiting ?? {}).length > 0 && <p className="actionNotice" role="status">
-                Waiting: {Object.entries(monitor.waiting).map(([name, reason]) => `${name}: ${reason}`).join(' · ')}
-            </p>}
-            {feed && <details className="connections" open>
-                <summary>Bookmaker connections</summary>
-                <div className="bookmakerConnections">{feed.bookmakers.map(book => <div key={book.id}>
-                    <a href={book.url} target="_blank" rel="noopener noreferrer">{book.name} ↗</a>
-                    <span>{book.status}</span>
-                    <small>{book.reference_only ? `Edge reference only · delayed guest feed · ${book.fresh_quotes} valid prices` : book.fresh_quotes ? `${book.fresh_quotes} recent prices` : book.id === 'polymarket' ? 'Full-time 1X2 · ask prices after taker fees' : book.id === 'betway' ? 'All football leagues · upcoming full-time 1X2' : ['reddice', 'marathonbet', 'norsk_tipping', 'coolbet'].includes(book.id) ? 'Public bookmaker odds · matched against reference markets' : book.id === 'betinasia' ? 'BLACK price stream · local session required' : 'Direct feed not connected'}</small>
-                </div>)}</div>
-                <p>Pinnacle and Betfair Exchange contribute only to edge calculations; they never appear as recommended bookmakers.</p>
-            </details>}
-            <AccountBalances />
-            {error && <div className="error" role="alert"><strong>Couldn’t update the shortlist.</strong><p>{error}</p></div>}
-            <section className="shortlist" aria-label="Selections to review" aria-busy={busy}>
-                {picks.map(pick => <PickCard key={pick.id} pick={pick} disabled={busy} expired={new Date(pick.expires_at).getTime() <= now} />)}
-                {!error && picks.length === 0 && <div className="empty">
-                    <span className="emptyMark" aria-hidden="true">{busy || !feed ? '···' : '—'}</span>
-                    <h2>{monitor?.refreshing ? 'Fetching latest odds' : !feed ? 'Loading your shortlist' : 'No verified positive-edge selections yet'}</h2>
-                    <p>{!monitor?.running ? 'Start monitoring to fetch current matches directly from bookmakers.' : needsRefresh ? 'Waiting for enough fresh comparison prices for the same match. A selection needs three other bookmaker families before its edge can be estimated.' : 'Current prices have no qualifying positive edge. The shortlist updates automatically when prices change.'}</p>
-                </div>}
-            </section>
-            <aside className="manualNote"><span aria-hidden="true">↗</span><div><strong>Your account. Your final decision.</strong><p>Find the match, market and selection at the listed bookmaker. Check the current price and market terms there before placing a bet. Suggestions can expire or change.</p></div></aside>
-            <footer>Odds Insight · No bets are placed by this app.</footer>
-        </main>
-    );
+export default function App(){
+  const [status,setStatus]=useState<Status>()
+  const [open,setOpen]=useState('')
+  const [offline,setOffline]=useState(false)
+  const [busy,setBusy]=useState(false)
+  const seq=useRef(0)
+  useEffect(()=>{
+    let timer:number
+    const poll=async()=>{
+      if(document.hidden || busy) return
+      const id=++seq.current
+      try {
+        const next=await request<Status>('/monitor',{signal:AbortSignal.timeout(4500)})
+        if(id===seq.current){setStatus(next);setOffline(false)}
+      } catch {if(id===seq.current)setOffline(true)}
+      if(id===seq.current) timer=window.setTimeout(poll,5000)
+    }
+    const resume=()=>{clearTimeout(timer); void poll()}
+    resume()
+    document.addEventListener('visibilitychange',resume)
+    return ()=>{seq.current++; clearTimeout(timer);document.removeEventListener('visibilitychange',resume)}
+  },[busy])
+  async function toggle(){
+    setBusy(true)
+    try {
+      setStatus(await request<Status>('/monitor/'+(status?.running?'stop':'start'),{method:'POST'}))
+      setOffline(false)
+    } catch {setOffline(true)}
+    finally {setBusy(false)}
+  }
+  return <main>
+    <header><div className="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="9" fill="#b7f5c8"/><path d="M8 22V16M16 22V9M24 22V13" stroke="#143a30" strokeWidth="4" strokeLinecap="round"/>
+    </svg>Odds Insight</div><span>{offline?'Frakoblet':!status?'Kobler til …':status.live?'Betfair · Ekte spill med bekreftelse':'Kun analyse'}</span></header>
+    <div className="title"><div><h1>Bookmakere</h1>
+     <p>{offline?'Ingen kontakt med backend. Sjekk at den kjører på port 8000.':
+       !status?'Venter på backend …':!status.running?'Automatisk henting er stoppet.':
+       `Hvert ${status.interval}. sekund  ·  ${status.refreshing?'Henter odds …':'Neste runde kl. '+time(status.next_fetch)}`}</p></div>
+     {status&&!offline&&<button className="control" disabled={busy} onClick={toggle}>{status.running?'Stopp henting':'Start henting'}</button>}
+    </div>
+    {!offline && status && <>
+      {status.problem && <p role="alert">{status.problem}</p>}
+      <div className="list">
+        <div className="row labels"><span>Kilde</span><span>Sist hentet</span><span>Status</span></div>
+        {status.sources.map(s=><div key={s.id} className="entry">
+          <button className="row" aria-expanded={open===s.id} onClick={()=>setOpen(open===s.id?'':s.id)}>
+            <strong>{s.name}</strong><span className="clock">{time(s.updated)}</span>
+            <span className={'badge '+(s.state==='Ingen odds'?'coverage':s.state)}>{s.state}</span><span className="chevron">›</span>
+          </button>
+          {open===s.id&&<Panel source={s} status={status}/>}
+        </div>)}
+      </div>
+      <footer>Velg en bookmaker for å se spillforslag og eventuell historikk.</footer>
+    </>}
+  </main>
 }

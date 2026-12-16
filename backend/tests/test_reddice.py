@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, patch
 
 from fastapi.testclient import TestClient
 from backend.app import database as db
-from backend.app.main import app
+from backend.tests.legacy_main import app
 from backend.app.providers.reddice import normalize_cards, URL
 
 NOW = datetime(2026, 9, 22, 18, 0, tzinfo=timezone.utc)

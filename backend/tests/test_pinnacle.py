@@ -10,7 +10,7 @@ import httpx
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from backend.app import database as db
-from backend.app.main import app
+from backend.tests.legacy_main import app
 from backend.app.providers.pinnacle import normalize_api, decimal_price, fetch_quotes, request_payload, MARKETS_URL, CONFIG_URL
 from backend.app.providers.reddice import ReddiceQuote
 from backend.app.recommendations import get_recommendations

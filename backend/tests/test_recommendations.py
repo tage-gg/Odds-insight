@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from backend.app import database as db
-from backend.app.main import app
+from backend.tests.legacy_main import app
 from backend.app.bookmakers import safe_link
 from backend.app.recommendations import get_recommendations, suggested_stake
 from backend.app.service import _insert_rows

@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, patch
 import httpx
 from fastapi.testclient import TestClient
 from backend.app import database as db
-from backend.app.main import app
+from backend.tests.legacy_main import app
 from backend.app.providers.norsk_tipping import API_URL, fetch_quotes, normalize_api
 from backend.app.recommendations import get_recommendations
 from backend.app.service import _insert_rows

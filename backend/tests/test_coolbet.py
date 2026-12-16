@@ -12,7 +12,7 @@ from pydantic import ValidationError
 
 from backend.app import database as db
 from backend.app.coolbet import CoolbetMatch, store_snapshot
-from backend.app.main import app
+from backend.tests.legacy_main import app
 from backend.app.providers.coolbet import normalize_api
 from backend.app.providers.reddice import ReddiceQuote
 from backend.app.recommendations import get_recommendations

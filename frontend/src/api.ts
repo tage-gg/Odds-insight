@@ -1,43 +1,17 @@
-import type { RecommendationFeed } from './types';
-
-const API = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
-
-async function check(response: Response) {
-    if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        throw new Error(typeof body.detail === 'string' ? body.detail : `Request failed: ${response.status}`);
-    }
-    return response;
+const base = (import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '')) + '/api'
+export async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(base + path, {cache:'no-store', signal:AbortSignal.timeout(40000), ...options})
+  const data = await response.json()
+  if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Forespørselen feilet.')
+  return data
 }
-
-export async function getRecommendations(includeExpired = false): Promise<RecommendationFeed> {
-    return (await check(await fetch(`${API}/api/recommendations${includeExpired ? "?include_expired=true" : ""}`, { cache: 'no-store' }))).json();
-}
-
-export type MonitorStatus = {
-    running: boolean;
-    refreshing: boolean;
-    interval_seconds: number;
-    last_completed_at: string | null;
-    errors: Record<string, string>;
-    waiting: Record<string, string>;
-    successful_sources: string[];
-};
-
-export async function getMonitor(): Promise<MonitorStatus> {
-    return (await check(await fetch(`${API}/api/monitor`, { cache: 'no-store' }))).json();
-}
-
-export async function setMonitoring(running: boolean): Promise<MonitorStatus> {
-    return (await check(await fetch(`${API}/api/monitor/${running ? 'start' : 'stop'}`, { method: 'POST' }))).json();
-}
-
-export type AccountBalance = {
-    id: string; name: string; amount: string | null; currency: string | null;
-    checks_passed: boolean; source: 'browser' | 'manual' | null; observed_at: string | null;
-    error: string | null; status: 'fresh' | 'stale' | 'error' | 'not_connected';
-};
-
-export async function getAccounts(): Promise<AccountBalance[]> {
-    return (await check(await fetch(`${API}/api/accounts`, { cache: 'no-store' }))).json();
-}
+export type Source = {id:string; name:string; state:string; updated:string|null; error:string|null}
+export type Status = {black_login_pending:boolean; black_message:string|null; running:boolean; refreshing:boolean; sources:Source[]; problem:string|null;
+  completed:string|null; next_fetch:string|null; interval:number; live:boolean}
+type Ticket = {amount:string; currency:string}
+export type Pick = {link:string|null;id:string; home:string; away:string; kickoff:string; selection:string; odds:number;
+  edge:number; expires:string; references:number}
+export type Account = {method:string; pending:boolean; message:string; checked:string|null;
+  funds:{amount:string;currency:string;observed:string}|null}
+export type Details = {account:Account|null;funds:{amount:string;currency:string;observed:string}|null; ticket:Ticket|null; picks:Pick[]; commission:number|null;
+  orders:{created:string; fixture?:string; selection:string; odds:number; stake:string; currency:string; status:string; receipt?:string}[]}

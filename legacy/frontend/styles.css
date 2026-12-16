@@ -1,0 +1,99 @@
+:root { font-family: Inter, system-ui, sans-serif; color: #eef5ff; background: #07121e; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 85% 0%, #123a393d, transparent 55%), #07121e; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; cursor: pointer; border: 0; border-radius: 9px; padding: 13px 18px; font-size: 14px; font-weight: 650; }
+button:disabled { opacity: .55; cursor: wait; }
+button:focus-visible, a:focus-visible { outline: 3px solid #a9efd9; outline-offset: 4px; }
+button:hover:not(:disabled) { filter: brightness(1.1); }
+main { width: min(1120px, calc(100% - 64px)); margin: auto; }
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 26px 0; border-bottom: 1px solid #ffffff14; }
+.brand { color: #edf6f5; text-decoration: none; font-size: 18px; font-weight: 700; display: flex; gap: 10px; align-items: center; }
+.brandMark { display: grid; place-items: center; background: #77e0b9; color: #07271c; width: 28px; height: 28px; border-radius: 8px; font-family: Georgia, serif; font-style: italic; }
+.mode { display: flex; gap: 8px; align-items: center; color: #a1b6b4; font-size: 12px; }
+.mode > span { width: 6px; height: 6px; border-radius: 50%; background: #77e0b9; }
+.intro { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 42px 0 32px; }
+.eyebrow { color: #77e0b9; font-size: 11px; font-weight: 700; letter-spacing: .16em; margin: 0 0 12px; }
+h1 { font-size: clamp(28px, 4vw, 42px); letter-spacing: -.045em; line-height: 1.1; margin: 0; font-weight: 650; }
+.intro p:last-child { color: #99adbf; font-size: 15px; margin: 14px 0 0; }
+.primary { background: #77e0b9; color: #07271c; white-space: nowrap; }
+.primary span, .secondary span { margin-left: 14px; }
+.secondary { color: #d8e8f5; background: #1a3042; }
+.scanSummary { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 24px; padding: 17px 0; border-top: 1px solid #ffffff14; border-bottom: 1px solid #ffffff14; color: #99adbf; font-size: 12px; }
+.scanSummary b { color: #edf6f5; font-size: 15px; margin-right: 4px; }
+.scanSummary span:last-child { margin-left: auto; }
+.shortlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding: 24px 0; }
+.pickCard { background: #0d1d2c; border: 1px solid #233746; border-radius: 14px; padding: 22px; min-width: 0; }
+.matchHeader { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #91a9bb; font-size: 11px; }
+.league { color: #b3c5d2; }
+h2 { font-size: 20px; line-height: 1.4; font-weight: 600; letter-spacing: -.025em; margin: 14px 0 22px; overflow-wrap: anywhere; }
+h2 span { color: #7991a5; font-size: 15px; font-weight: 400; }
+.selection { border-left: 2px solid #77e0b9; background: #77e0b908; padding: 14px 16px; margin-bottom: 22px; }
+.label { display: block; color: #95aabc; font-size: 11px; margin-bottom: 7px; }
+.selection strong { font-size: 22px; line-height: 1.25; color: #8ce7c4; font-weight: 600; }
+.placement { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.placement b { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.placement button { flex-shrink: 0; font-size: 12px; }
+.cardFoot { margin-top: 20px; border-top: 1px solid #ffffff0c; padding-top: 13px; font-size: 10px; color: #91a7b9; display: flex; flex-direction: column; gap: 5px; }
+.cardFoot [role=status]:not(:empty) { color: #8ce7c4; }
+.empty { grid-column: 1 / -1; text-align: center; border: 1px dashed #304557; border-radius: 14px; padding: 44px 24px; }
+.emptyMark { display: grid; place-items: center; width: 44px; height: 44px; background: #142b38; color: #77e0b9; border-radius: 50%; margin: auto; font-size: 24px; }
+.empty h2 { margin: 18px 0 9px; }
+.empty p { color: #99adbf; font-size: 14px; line-height: 1.6; max-width: 440px; margin: auto; }
+.manualNote { display: flex; gap: 14px; padding: 20px 0; border-top: 1px solid #ffffff14; }
+.manualNote > span { color: #77e0b9; font-size: 21px; }
+.manualNote strong { font-size: 12px; color: #c3d4df; font-weight: 600; }
+.manualNote p { margin: 6px 0 0; color: #8fa5b8; font-size: 12px; line-height: 1.6; max-width: 750px; }
+.error { border: 1px solid #c2845b; background: #30251e; border-radius: 12px; padding: 20px; margin-top: 24px; color: #f8d0ad; font-size: 14px; overflow-wrap: anywhere; }
+footer { font-size: 11px; color: #8fa5b8; padding: 22px 0 30px; }
+@media (max-width: 760px) {
+    main { width: calc(100% - 32px); }
+    .topbar { padding: 20px 0; }
+    .intro { align-items: flex-start; flex-direction: column; padding: 30px 0 24px; }
+    .intro button { width: 100%; }
+    .scanSummary span:last-child { margin-left: 0; width: 100%; }
+    .shortlist { grid-template-columns: 1fr; }
+    .pickCard { padding: 18px; }
+    .mode { font-size: 10px; }
+    .brand { font-size: 16px; }
+}
+@media (max-width: 380px) { .placement { flex-direction: column; align-items: stretch; } }
+
+.connections { margin-top: 22px; border: 1px solid #233746; border-radius: 12px; padding: 16px; }
+.connections summary { cursor: pointer; color: #c3d4df; font-size: 14px; font-weight: 650; }
+.bookmakerConnections { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-top: 16px; }
+.bookmakerConnections > div { display: flex; flex-direction: column; gap: 8px; padding: 14px; background: #0d1d2c; border-radius: 9px; }
+.bookmakerConnections a { color: #8ce7c4; text-decoration: none; font-size: 14px; }
+.bookmakerConnections span { color: #c3d4df; font-size: 12px; }
+.bookmakerConnections small, .connections p { color: #99adbf; font-size: 11px; line-height: 1.6; }
+.connections p { margin-bottom: 0; }
+.bookmakerLink { display: block; padding: 12px; border-radius: 8px; margin-top: 16px; text-align: center; text-decoration: none; font-size: 13px; }
+
+.pickMetrics { display: flex; flex-wrap: wrap; gap: 24px; margin: -6px 0 22px; padding: 14px 0; border-bottom: 1px solid #ffffff14; }
+.pickMetrics strong { font-size: 22px; font-weight: 600; color: #8ce7c4; }
+.pickMetrics small { display: block; color: #99adbf; font-size: 11px; margin-top: 5px; }
+
+.scanActions { display: flex; flex-wrap: wrap; gap: 14px; flex-shrink: 0; }
+.scanActions > div { display: flex; flex-direction: column; gap: 7px; }
+.scanActions small { font-size: 11px; color: #99adbf; text-align: center; }
+.actionNotice { font-size: 13px; color: #8ce7c4; line-height: 1.5; }
+@media (max-width: 1000px) { .intro { flex-wrap: wrap; } }
+@media (max-width: 760px) { .scanActions { width: 100%; } .scanActions > div { flex: 1 1 190px; } }
+.bookmakerLink[aria-disabled="true"] { opacity: .55; cursor: wait; }
+
+.expiredNotice { color: #f8d0ad; background: #30251e; border: 1px solid #805c40; padding: 10px 12px; border-radius: 8px; font-size: 12px; line-height: 1.6; }
+.bookmakerLink[aria-disabled="true"] { cursor: not-allowed; }
+.botPanel { margin-top: 22px; padding: 20px; border: 1px solid #315765; border-radius: 12px; background: #0d1d2c; }
+.botPanel p { color: #a8bdca; font-size: 12px; line-height: 1.5; }
+.botHeading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.botHeading h2 { margin: 0; }
+.botBadge { color: #f8d0ad; background: #30251e; padding: 8px 12px; border-radius: 8px; font-size: 12px; }
+.botFacts { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.botFacts span { border: 1px solid #315765; border-radius: 8px; padding: 8px 10px; color: #d8e8f5; font-size: 12px; }
+.botEvents { display: grid; gap: 8px; max-height: 300px; overflow: auto; }
+.botEvents > div { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 12px; border-radius: 8px; background: #142b38; font-size: 12px; }
+.botEvents time, .botEvents small { color: #9bb0bf; }
+.botEvents small { flex-basis: 100%; }
+.botReconcile { display: flex; flex-basis: 100%; flex-wrap: wrap; align-items: center; gap: 8px; }
+.botReconcile a { color: #8ce7c4; margin-right: 6px; }
+.botReconcile button { background: #315765; color: #eef5ff; padding: 8px 10px; font-size: 12px; }

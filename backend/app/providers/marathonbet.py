@@ -168,10 +168,19 @@ def tournament_ids(payload):
     return sorted(ids)
 
 
-async def fetch_quotes():
+# Cache only the directory routing needed for on-demand quote checks.
+_tournament_by_id = {}
+
+
+async def fetch_quotes(*, quote_id=None):
     try:
         async with asyncio.timeout(120):
-            ids = tournament_ids(await request_payload())
+            if quote_id is not None:
+                if quote_id not in _tournament_by_id:
+                    raise ValueError('Missing tournament')
+                ids = [_tournament_by_id[quote_id]]
+            else:
+                ids = tournament_ids(await request_payload())
             semaphore = asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)
 
             async def fetch_tournament(tree_id):
@@ -199,4 +208,7 @@ async def fetch_quotes():
         raise RuntimeError('Marathonbet API kunne ikke levere et komplett, gyldig uttrekk. Tidligere odds er beholdt.') from error
     if not quotes:
         raise RuntimeError('Ingen gyldige kommende fotballodds fra Marathonbet. Tidligere odds er beholdt.')
+    if quote_id is None:
+        _tournament_by_id.clear()
+        _tournament_by_id.update((q.id, tid) for tid, (items, _) in zip(ids, results) for q in items)
     return list(quotes.values()), skipped

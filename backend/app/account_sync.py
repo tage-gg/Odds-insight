@@ -109,6 +109,27 @@ def parse_norsk_tipping_saldo(value, speech):
     return amount
 
 
+def parse_norsk_tipping_visible_saldo(text):
+    """Read one NOK amount next to the Saldo heading when the markup changes."""
+    text = text.replace('\xa0', ' ').replace('\u202f', ' ')
+    values = re.findall(r'(?<![\d.,])\d[\d ]*,\d{2}\s*kr\b', text, flags=re.I)
+    if len(values) != 1:
+        raise BalanceCheckError('Norsk Tipping: Fant ikke én entydig krone-saldo ved Saldo-overskriften.')
+    try:
+        return parse_amount(values[0], ',', ' ')
+    except ValueError:
+        raise BalanceCheckError('Norsk Tipping: Synlig saldo har ukjent tallformat.') from None
+
+
+def nearby_norsk_tipping_saldo(heading):
+    for path in ('xpath=..', 'xpath=../..'):
+        try:
+            return parse_norsk_tipping_visible_saldo(heading.locator(path).inner_text())
+        except Exception:
+            continue
+    raise BalanceCheckError('Norsk Tipping: Fant ikke saldo ved Saldo-overskriften.')
+
+
 def check_session(page, account_id, config):
     if not valid_url(account_id, page.url):
         raise ValueError('Nettleseren er ikke på forventet nettsted.')
@@ -154,30 +175,23 @@ def read_balance(page, account_id, config):
         except Exception:
             raise BalanceCheckError('Norsk Tipping: Innloggingen kunne ikke bekreftes.') from None
         section = page.locator('section:has(> h3:text-is("Saldo"))')
-        if section.count() != 1:
-            raise BalanceCheckError('Norsk Tipping: Saldo-avsnittet er ikke entydig.')
         visible = section.locator('p[aria-live="assertive"] span[aria-hidden="true"]')
         spoken = section.locator('p[aria-live="assertive"] span.sr-only')
-        if visible.count() == 0:
-            reveal = section.locator('[data-track-id="profile-menu-show-balance"]')
+        if section.count() == 1 and visible.count() == 1 and spoken.count() == 1:
+            amount = parse_norsk_tipping_saldo(visible.inner_text().strip(), spoken.inner_text())
+        else:
             try:
-                reveal.wait_for(state='visible', timeout=15000)
-            except Exception:
-                raise BalanceCheckError('Norsk Tipping: Knappen for å vise saldo mangler.') from None
-            if reveal.count() != 1:
-                raise BalanceCheckError('Norsk Tipping: Flere knapper kan vise saldo.')
-            reveal.click()
-            try:
-                visible.wait_for(state='visible', timeout=10000)
-            except Exception:
-                raise BalanceCheckError('Norsk Tipping: Saldoen ble ikke vist.') from None
-        try:
-            spoken.wait_for(state='attached', timeout=10000)
-        except Exception:
-            raise BalanceCheckError('Norsk Tipping: Skjermleserteksten for saldo mangler.') from None
-        if visible.count() != 1 or spoken.count() != 1:
-            raise BalanceCheckError('Norsk Tipping: Saldo-feltene er ikke entydige.')
-        amount = parse_norsk_tipping_saldo(visible.inner_text().strip(), spoken.inner_text())
+                amount = nearby_norsk_tipping_saldo(heading)
+            except BalanceCheckError:
+                reveal = section.locator('[data-track-id="profile-menu-show-balance"]')
+                try:
+                    reveal.wait_for(state='visible', timeout=15000)
+                    if reveal.count() != 1:
+                        raise ValueError('Flere vis-saldo-knapper.')
+                    reveal.click()
+                    amount = nearby_norsk_tipping_saldo(heading)
+                except Exception:
+                    raise BalanceCheckError('Norsk Tipping: Saldoen er verken synlig ved Saldo-overskriften eller tilgjengelig via Vis saldo.') from None
         if not logout.is_visible():
             raise BalanceCheckError('Norsk Tipping: Innloggingen utløp under saldolesingen.')
         return amount
@@ -240,20 +254,13 @@ def read_balance(page, account_id, config):
     if account_id == 'betinasia' and config.get('adapter') == 'betinasia_funds_v1':
         if not valid_url(account_id, page.url):
             raise BalanceCheckError('Nettleseren er ikke på BLACK.')
-        euro_marker = page.locator('span._3588b76a:visible').filter(has_text=re.compile(r'^€$'))
-        try:
-            euro_marker.first.wait_for(state='visible', timeout=15000)
-        except Exception:
-            raise BalanceCheckError('BLACK: Eurovalutaen kunne ikke bekreftes i kontooversikten.') from None
-        if '€' not in {text.strip() for text in euro_marker.all_inner_texts()}:
-            raise BalanceCheckError('BLACK: Eurovalutaen kunne ikke bekreftes i kontooversikten.')
         # Opening the account menu only reveals a read-only breakdown.
         funds = page.locator('label').filter(has_text=re.compile(r'^funds$', re.I))
         if not funds.is_visible():
             account_name = config.get('account_name', '')
             if not account_name:
                 raise BalanceCheckError('BLACK-oppsettet mangler kontonavn.')
-            account_menu = page.locator('span._3588b76a:visible').filter(has_text=re.compile(rf'^{re.escape(account_name)}$'))
+            account_menu = page.get_by_text(account_name, exact=True)
             try:
                 account_menu.wait_for(state='visible', timeout=15000)
             except Exception:
@@ -272,11 +279,15 @@ def read_balance(page, account_id, config):
                 raise BalanceCheckError('BLACK: Funds-raden ble ikke synlig etter åpning av kontomenyen.')
         if funds.count() != 1:
             raise BalanceCheckError('BLACK: Funds-etiketten finnes flere steder.')
-        funds_link = funds.locator('..').get_by_role('link')
+        funds_row = funds.locator('..')
+        funds_link = funds_row.get_by_role('link')
         if funds_link.count() != 1:
             raise BalanceCheckError('BLACK: Fant ikke ett entydig beløp ved Funds.')
         value = funds_link.inner_text().strip()
-        if '$' in value or re.search(r'\bkr\b', value, re.I) or explicit_currencies(value) not in (set(), {'EUR'}):
+        # BLACK may render the € prefix as generated content: it appears in the
+        # link's accessible name even when inner_text() contains only digits.
+        euro_link = funds_row.get_by_role('link', name=re.compile(r'^\s*(?:€|EUR\b)'))
+        if euro_link.count() != 1 or explicit_currencies(value) not in (set(), {'EUR'}):
             raise BalanceCheckError('BLACK: Funds-beløpet viser ikke euro.')
         try:
             amount = parse_amount(value, '.', ',')
@@ -312,17 +323,21 @@ def read_balance(page, account_id, config):
 
 def wait_for_balance_after_login(page, account_id, config, stop_event, timeout=600):
     deadline = time.monotonic() + timeout
+    last_error = None
     while True:
         try:
             return read_balance(page, account_id, config)
-        except Exception:
-            # Login and two-factor pages can temporarily have other URLs and fields.
+        except Exception as error:
+            # Login pages and changed balance fields can both require recovery.
+            last_error = str(error) if isinstance(error, BalanceCheckError) else None
             if stop_event.is_set() or time.monotonic() >= deadline:
-                raise BalanceCheckError('Innlogging eller saldofelt ble ikke klart innen ti minutter.') from None
+                detail = f' Siste kontroll: {last_error}' if last_error else ''
+                raise BalanceCheckError(f'Innlogging eller saldofelt ble ikke klart innen ti minutter.{detail}') from None
             page.wait_for_timeout(5000)
 
 
-def sync(account_id, setup=False, inspect_errors=False, interactive_login=False, recovery_event=None):
+def sync(account_id, setup=False, inspect_errors=False, interactive_login=False,
+         recovery_event=None, recovery_reason=None):
     from playwright.sync_api import sync_playwright
     folder = ROOT / account_id
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -386,7 +401,10 @@ def sync(account_id, setup=False, inspect_errors=False, interactive_login=False,
                 if recovery_event is None:
                     amount = read_balance(page, account_id, config)
                 else:
-                    print(f"{ACCOUNTS[account_id]['name']}: Logg inn i det åpne nettleservinduet og åpne saldosiden. Leser på nytt automatisk.", flush=True)
+                    reason = f' {recovery_reason}' if recovery_reason else ''
+                    print(f"{ACCOUNTS[account_id]['name']}: Saldokontroll feilet.{reason} "
+                          'Kontroller konto- og saldovisningen i det åpne nettleservinduet. '
+                          'Leser på nytt automatisk.', flush=True)
                     amount = wait_for_balance_after_login(page, account_id, config, recovery_event)
             if account_id == 'betinasia' and black_tokens:
                 save_session_token(black_tokens[-1])
@@ -411,7 +429,7 @@ def sync(account_id, setup=False, inspect_errors=False, interactive_login=False,
             context.close()
 
 
-def recover_account(account_id, stop_event):
+def recover_account(account_id, stop_event, reason=None):
     """Keep one expired account's browser open without delaying the other accounts."""
     import fcntl
     folder = ROOT / account_id
@@ -423,7 +441,7 @@ def recover_account(account_id, stop_event):
         if stop_event.is_set():
             return
         try:
-            sync(account_id, recovery_event=stop_event)
+            sync(account_id, recovery_event=stop_event, recovery_reason=reason)
             print(f"{ACCOUNTS[account_id]['name']}: Innlogging og saldoavlesning gjenopprettet.", flush=True)
         except BalanceCheckError as error:
             record_error(account_id, str(error))
@@ -470,6 +488,7 @@ def main():
                 continue
             recoveries.pop(account_id, None)
             recovery_needed = False
+            recovery_reason = None
             folder = ROOT / account_id
             folder.mkdir(parents=True, exist_ok=True, mode=0o700)
             with (folder / '.lock').open('w') as lock:
@@ -503,13 +522,15 @@ def main():
                     print(f'{account_id}: {error}', flush=True)
                     failed = True
                     recovery_needed = args.watch and args.action == 'sync'
+                    recovery_reason = str(error)
                 except Exception:
                     # Provider exceptions can contain private page text, URLs or cookies.
                     record_error(account_id)
                     print(f'{account_id}: kunne ikke lese saldo. Kontroller innlogging, valuta og selektor med setup {account_id}.')
                     failed = True
             if recovery_needed:
-                worker = threading.Thread(target=recover_account, args=(account_id, stop_event), daemon=True)
+                worker = threading.Thread(target=recover_account,
+                                          args=(account_id, stop_event, recovery_reason), daemon=True)
                 recoveries[account_id] = worker
                 worker.start()
         if not args.watch:

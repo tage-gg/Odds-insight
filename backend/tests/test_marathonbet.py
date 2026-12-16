@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, patch
 
 from fastapi.testclient import TestClient
 from backend.app import database as db
-from backend.app.main import app
+from backend.tests.legacy_main import app
 from backend.app.providers.marathonbet import normalize_api, fetch_quotes, request_payload, tournament_ids
 from backend.app.recommendations import get_recommendations
 from backend.app.service import _insert_rows

@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, patch
 
 from fastapi.testclient import TestClient
 from backend.app import database as db
-from backend.app.main import app
+from backend.tests.legacy_main import app
 from backend.app.providers.betway import normalize_api, extract_snapshot, fetch_quotes, request_payload, normalize_league, extract_league, extract_leagues, ALL_URL, GROUP_PREFIX
 from backend.app.recommendations import get_recommendations
 from backend.app.service import _insert_rows
@@ -235,3 +235,39 @@ class LeagueTests(unittest.TestCase):
         changed['outcomes']['2645886489']['oddsDecimal'] = 9
         with self.assertRaises(ValueError):
             extract_league(self.flight({'matchEmos': [LEAGUE, changed]}))
+
+
+class ActiveBetwayTests(unittest.IsolatedAsyncioTestCase):
+    def test_enabled_and_bounded_rotation(self):
+        import os
+        from backend.app.monitor import sources
+        from backend.app.providers import betway
+        with patch.dict(os.environ,clear=True):
+            self.assertIs(sources()['betway'][1],betway)
+            os.environ['BETWAY_ENABLED']='false'
+            self.assertNotIn('betway',sources())
+        fixed=[GROUP_PREFIX+s for s in betway.CORE]
+        leagues=fixed+[GROUP_PREFIX+'other/'+str(i) for i in range(128)]
+        batches=[betway.round_urls(leagues,i) for i in range(32)]
+        self.assertTrue(all(len(batch)==12 and set(fixed)<=set(batch) for batch in batches))
+        self.assertEqual(set().union(*batches),set(leagues))
+
+    def test_stale_http_data_rejected(self):
+        from backend.app.providers.betway import response_time, UnavailableLeague
+        from email.utils import format_datetime
+        def headers(age, seconds=0):
+            return f'ODDS_DATE:{format_datetime(NOW-timedelta(seconds=seconds))}\nODDS_AGE:{age}\n'.encode()
+        self.assertEqual(response_time(headers('',3),NOW),NOW-timedelta(seconds=3))
+        self.assertEqual(response_time(headers('8',3),NOW),NOW-timedelta(seconds=8))
+        for invalid in (b'',headers('',60),headers('60'),headers('-1')):
+            with self.assertRaises(UnavailableLeague):
+                response_time(invalid,NOW)
+
+    async def test_price_review_only_fetches_original_league(self):
+        url=GROUP_PREFIX+'england/premier-league'
+        with patch('backend.app.providers.betway.request_payload',side_effect=[[url],dict(LEAGUE,observed_at=NOW),dict(LEAGUE,observed_at=NOW)]) as request:
+            quotes,_=await fetch_quotes()
+            request.reset_mock()
+            checked,_=await fetch_quotes(quote_id=quotes[0].id)
+            self.assertEqual(checked,quotes)
+            request.assert_awaited_once_with(url)

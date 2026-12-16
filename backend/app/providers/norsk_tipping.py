@@ -104,7 +104,7 @@ def normalize_api(payload, now=None):
     return quotes, skipped
 
 
-async def fetch_quotes():
+async def fetch_quotes(*, kickoff=None):
     now = datetime.now(timezone.utc)
     day = now.astimezone(OSLO).date()
     quotes, skipped, seen_events = [], 0, set()
@@ -142,7 +142,8 @@ async def fetch_quotes():
                                 return events
                         raise ValueError('Pagination limit reached; incomplete snapshot')
 
-                tasks = [asyncio.create_task(fetch_day(offset)) for offset in range(DAYS_AHEAD)]
+                offsets = range(DAYS_AHEAD) if kickoff is None else [(kickoff.astimezone(OSLO).date()-day).days]
+                tasks = [asyncio.create_task(fetch_day(offset)) for offset in offsets]
                 try:
                     days = await asyncio.gather(*tasks)
                 finally:

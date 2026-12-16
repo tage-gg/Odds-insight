@@ -1,12 +1,14 @@
 #!/bin/zsh
-cd "$(dirname "$0")/backend" || exit 1
+set -e
+cd "$(dirname "$0")"
+umask 077
+unset DEBUG PWDEBUG
+export PYTHONPYCACHEPREFIX="${TMPDIR:-/tmp}/odds-insight-$UID/pycache"
 if [[ ! -x .venv/bin/python ]]; then
-    print 'Python-miljøet mangler. Kjør start-backend.command først.'
-    read -r '?Trykk Enter for å lukke.'
+    print 'Kjør start-backend.command først.'
     exit 1
 fi
-print 'BLACK: logg inn i den lagrede Chromium-profilen. Stopp sync-kontosaldo.command først.'
-.venv/bin/python -m app.account_sync sync betinasia --login
-result=$?
-read -r '?Trykk Enter for å lukke.'
-exit "$result"
+if ! .venv/bin/python -c 'import playwright.async_api' 2>/dev/null; then
+    .venv/bin/python -m pip install 'playwright>=1.55,<2'
+fi
+exec .venv/bin/python -m backend.app.black_login

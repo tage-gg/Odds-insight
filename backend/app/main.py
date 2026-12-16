@@ -1,162 +1,170 @@
 from contextlib import asynccontextmanager
-import os
-import secrets
+import subprocess
+import sys
 
-from fastapi import FastAPI, File, Header, HTTPException, UploadFile
-from pydantic import BaseModel, Field
-
-from .target_quotes import TargetQuote, store_quotes
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from .database import initialize_database
-from .models import (
-    CsvImportResult,
-    FixtureAnalysis,
-    RefreshResult,
-    RecommendationFeed,
-)
-from .accounts import router as accounts_router
-from .recommendations import get_recommendations
-from .monitor import monitor, router as monitor_router
-from .reddice import router as reddice_router
-from .marathonbet import router as marathonbet_router
-from .norsk_tipping import router as norsk_tipping_router
-from .betinasia import router as betinasia_router
-from .betway import router as betway_router
-from .polymarket import router as polymarket_router
-from .pinnacle import router as pinnacle_router
-from .betfair import router as betfair_router
-from .coolbet import router as coolbet_router
-from .service import (
-    ensure_demo_data,
-    get_all_analyses,
-    get_analysis,
-    import_csv_bytes,
-    refresh_real_odds,
-    replace_with_demo_data,
-)
+from . import exchange, play_log
+from .account_window import WEB
+from .config import DATA_DIR
+from .database import database
+from .monitor import monitor
+
+ACCOUNT_SOURCES = set(WEB) | {'cloudbet', 'betfair'}
+ORIGINS = [f'http://{host}:{port}' for host in ('localhost', '127.0.0.1') for port in (5173, 5174, 8000)]
 
 
 @asynccontextmanager
 async def lifespan(app):
-    initialize_database()
-    ensure_demo_data()
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    exchange.init_orders()
+    play_log.init_log()
+    await monitor.start()
     try:
         yield
     finally:
         await monitor.stop()
 
 
-app = FastAPI(
-    title="Premier League Odds Analyser",
-    version="0.2.0",
-    lifespan=lifespan,
-)
-app.include_router(accounts_router)
-app.include_router(monitor_router)
-app.include_router(reddice_router)
-app.include_router(marathonbet_router)
-app.include_router(norsk_tipping_router)
-app.include_router(betinasia_router)
-app.include_router(coolbet_router)
-app.include_router(betway_router)
-app.include_router(polymarket_router)
-app.include_router(pinnacle_router)
-app.include_router(betfair_router)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:5174",
-        "http://127.0.0.1:5174",
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+app = FastAPI(title='Odds Insight', lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_headers=['Content-Type', 'X-Confirm'],
+                   allow_methods=['GET', 'POST'])
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost', '127.0.0.1', 'testserver'])
 
 
-@app.get("/api/health")
-def health():
-    return {"status": "ok"}
+@app.get('/api/health')
+async def health():
+    return {'status': 'ok'}
 
 
-@app.get("/api/fixtures", response_model=list[FixtureAnalysis])
-def fixtures():
-    return get_all_analyses()
+@app.get('/api/monitor')
+async def status():
+    return monitor.status()
 
 
-@app.get("/api/fixtures/{fixture_id}", response_model=FixtureAnalysis)
-def fixture(fixture_id):
-    result = get_analysis(fixture_id)
-    if result is None:
-        raise HTTPException(404, "Fixture not found")
+@app.post('/api/monitor/{action}')
+async def control(action: str, request: Request):
+    if request.headers.get('origin') not in ORIGINS + [None] or action not in ('start', 'stop'):
+        raise HTTPException(403)
+    return await (monitor.start() if action == 'start' else monitor.stop())
+
+
+def previous_orders(key):
+    if key == 'betfair':
+        return exchange.history()
+    if key == 'marathonbet':
+        with database() as db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='marathonbet_bot_events'").fetchone():
+                return [dict(r) for r in db.execute("""SELECT created_at created, selection,
+                    decimal_odds odds, stake_amount stake, currency, status FROM marathonbet_bot_events
+                    ORDER BY id DESC LIMIT 30""")]
+    return []
+
+
+@app.get('/api/sources/{key}')
+async def details(key: str, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    if key not in monitor.rows:
+        raise HTTPException(404)
+    orders = previous_orders(key) + play_log.history(key)
+    orders.sort(key=lambda item: item['created'], reverse=True)
+    return dict(picks=monitor.current(key), orders=orders[:30],
+                account=monitor.accounts.status(key) if key in ACCOUNT_SOURCES else None,
+                funds=monitor.black_funds if key == 'betinasia' else None,
+                ticket=exchange.ticket() if key == 'betfair' and not monitor.accounts.busy(key) else None,
+                commission=exchange.commission() if key == 'betfair' else None)
+
+
+@app.post('/api/sources/betinasia/login')
+async def sign_in(request: Request):
+    if (request.headers.get('origin') not in ORIGINS or not request.client
+            or request.client.host not in ('127.0.0.1', '::1')):
+        raise HTTPException(403)
+    async with monitor.control:
+        if not monitor.request_login():
+            raise HTTPException(409, 'Start oddshenting først.')
+    return {'pending': True}
+
+
+def local_action(key, request):
+    if (request.headers.get('origin') not in ORIGINS or not request.client
+            or request.client.host not in ('127.0.0.1', '::1')):
+        raise HTTPException(403)
+    if key not in monitor.rows:
+        raise HTTPException(404)
+
+
+@app.post('/api/sources/reddice/safari')
+def reddice_safari(request: Request):
+    local_action('reddice', request)
+    if sys.platform != 'darwin':
+        raise HTTPException(409, 'Safari-knappen krever macOS. Bruk lenken i stedet.')
+    try:
+        subprocess.run(['/usr/bin/open', '-b', 'com.apple.Safari', WEB['reddice']['url']],
+                       timeout=5, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        raise HTTPException(503, 'Kunne ikke åpne Safari. Bruk lenken i stedet.') from None
+    return {'manual': True}
+
+
+@app.post('/api/sources/{key}/account')
+async def check_account(key: str, request: Request, login: bool = False):
+    local_action(key, request)
+    if key not in ACCOUNT_SOURCES:
+        raise HTTPException(404)
+    async with monitor.control:
+        if not monitor.running:
+            raise HTTPException(409, 'Start henting først.')
+        monitor.accounts.start(key, login=login and key == 'betfair')
+    return {'pending': True}
+
+
+@app.post('/api/sources/{key}/review/{pick_id}')
+async def review_pick(key: str, pick_id: str, request: Request):
+    local_action(key, request)
+    if not any(p['id'] == pick_id for p in monitor.current(key)):
+        raise HTTPException(409, 'Forslaget har utløpt.')
+    if key in ACCOUNT_SOURCES:
+        # The explicit review action requests one account check, not a background scan.
+        monitor.accounts.start(key, review=True)
+    return await play_log.review(monitor,key,pick_id)
+
+
+@app.post('/api/sources/{key}/receipts')
+async def save_receipt(key: str, entry: play_log.Receipt, request: Request):
+    local_action(key, request)
+    return play_log.record(key, entry)
+
+
+class Confirmation(BaseModel):
+    id: str
+    amount: str
+    currency: str
+
+
+@app.post('/api/sources/betfair/confirm')
+async def confirm(body: Confirmation, request: Request):
+    if (request.headers.get('origin') not in ORIGINS or request.headers.get('x-confirm') != body.id
+            or not request.client or request.client.host not in ('127.0.0.1', '::1')):
+        raise HTTPException(403)
+    pick = next((p for p in monitor.current('betfair') if p['id'] == body.id), None)
+    if not pick:
+        raise HTTPException(409, 'Forslaget har utløpt.')
+    session = exchange.credentials()
+    if monitor.accounts.busy('betfair'):
+        raise HTTPException(409, 'Vent til kontokontrollen er ferdig.')
+    def valid():
+        return (not monitor.accounts.busy('betfair') and session == exchange.credentials()
+                and pick in monitor.current('betfair'))
+    result = await exchange.submit(pick, dict(amount=body.amount, currency=body.currency), valid)
+    monitor.accounts.set('betfair', 'Saldo må kontrolleres på nytt etter ordreforsøket.')
     return result
 
 
-@app.post("/api/refresh-real-odds", response_model=RefreshResult)
-async def refresh_real():
-    try:
-        fixtures_imported, odds_rows_imported = await refresh_real_odds()
-    except Exception as e:
-        raise HTTPException(400, str(e)) from e
-
-    return RefreshResult(
-        fixtures_imported=fixtures_imported,
-        odds_rows_imported=odds_rows_imported,
-    )
-
-
-@app.post("/api/import/csv", response_model=CsvImportResult)
-async def import_csv(file: UploadFile = File(...)):
-    if not file.filename or not file.filename.lower().endswith(".csv"):
-        raise HTTPException(400, "Please upload a CSV file")
-
-    try:
-        fi, rows = import_csv_bytes(await file.read())
-    except (UnicodeDecodeError, ValueError) as e:
-        raise HTTPException(400, str(e)) from e
-
-    return CsvImportResult(fixtures_imported=fi, odds_rows_imported=rows)
-
-
-@app.post("/api/reset-demo")
-def reset_demo():
-    replace_with_demo_data()
-    return {"status": "ok"}
-
-
-@app.get("/api/recommendations", response_model=RecommendationFeed)
-def recommendations(include_expired: bool = False):
-    return get_recommendations(include_expired=include_expired)
-
-
-class QuoteImport(BaseModel):
-    quotes: list[TargetQuote] = Field(min_length=1, max_length=500)
-
-
-@app.post("/api/import/target-quotes")
-def import_target_quotes(request: QuoteImport, x_import_token: str = Header(default="")):
-    expected = os.getenv("TARGET_QUOTES_IMPORT_TOKEN", "")
-    if not expected:
-        raise HTTPException(503, "Set TARGET_QUOTES_IMPORT_TOKEN in backend/.env to enable adapters")
-    if not secrets.compare_digest(x_import_token, expected):
-        raise HTTPException(401, "Invalid adapter token")
-    try:
-        count = store_quotes(request.quotes)
-    except ValueError as error:
-        raise HTTPException(400, str(error)) from error
-    return {"imported": count}
-
-
-@app.post("/api/recommendations/{recommendation_id}/prepare")
-def prepare_recommendation(recommendation_id: str):
-    # Re-evaluate current stored prices. This endpoint has no placement side effect.
-    feed = get_recommendations()
-    pick = next((item for item in feed.recommendations if item.id == recommendation_id), None)
-    if pick is None:
-        raise HTTPException(409, "Selection changed or expired. Refresh the shortlist and review again.")
-    return {"recommendation": pick, "checked_at": feed.checked_at,
-            "placement_mode": "bookmaker_confirmation", "bet_placed": False}
+dist = DATA_DIR.parent.parent / 'frontend' / 'dist'
+if dist.is_dir():
+    app.mount('/', StaticFiles(directory=dist, html=True), name='dashboard')

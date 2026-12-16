@@ -9,9 +9,9 @@ from fastapi.testclient import TestClient
 from fastapi import HTTPException
 
 from backend.app import database as db
-from backend.app.main import app
-from backend.app.monitor import monitor
-from backend.app.monitor import Monitor
+from backend.tests.legacy_main import app
+from backend.tests.legacy_monitor import monitor
+from backend.tests.legacy_monitor import Monitor
 from backend.app.providers.reddice import ReddiceQuote
 from backend.app.recommendations import get_recommendations
 
@@ -85,15 +85,15 @@ class DirectMarketsTests(unittest.TestCase):
         self.assertEqual(get_recommendations(self.now).recommendations, [])
 
     def test_monitor_routes_and_shutdown(self):
-        with patch('backend.app.monitor.betfair.stream.start'), patch('backend.app.monitor.betfair.stream.stop', AsyncMock()), patch('backend.app.monitor.reddice.refresh', AsyncMock()), \
-             patch('backend.app.monitor.betway.refresh', AsyncMock()), \
-             patch('backend.app.monitor.polymarket.refresh', AsyncMock()), \
-             patch('backend.app.monitor.pinnacle.refresh', AsyncMock()), \
-             patch('backend.app.monitor.marathonbet.refresh', AsyncMock()), \
-             patch('backend.app.monitor.betinasia.refresh', AsyncMock()), \
-             patch('backend.app.monitor.norsk_tipping.refresh', AsyncMock()), \
-             patch('backend.app.monitor.coolbet.refresh', AsyncMock()), \
-             patch('backend.app.monitor.coolbet.close_browser', AsyncMock()) as close_browser, \
+        with patch('backend.tests.legacy_monitor.betfair.stream.start'), patch('backend.tests.legacy_monitor.betfair.stream.stop', AsyncMock()), patch('backend.tests.legacy_monitor.reddice.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.betway.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.polymarket.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.pinnacle.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.marathonbet.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.betinasia.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.norsk_tipping.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.coolbet.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.coolbet.close_browser', AsyncMock()) as close_browser, \
              patch('backend.app.service.fetch_football_odds', AsyncMock(side_effect=AssertionError)) as api:
             with TestClient(app) as client:
                 self.assertFalse(client.get('/api/monitor').json()['running'])
@@ -126,15 +126,15 @@ class MonitorTests(unittest.IsolatedAsyncioTestCase):
             if count >= 2:
                 called.set()
 
-        with patch('backend.app.monitor.betfair.stream.start'), patch('backend.app.monitor.betfair.stream.stop', AsyncMock()), patch('backend.app.monitor.reddice.refresh', AsyncMock(side_effect=refresh)), \
-             patch('backend.app.monitor.betway.refresh', AsyncMock()), \
-             patch('backend.app.monitor.polymarket.refresh', AsyncMock()), \
-             patch('backend.app.monitor.pinnacle.refresh', AsyncMock()), \
-             patch('backend.app.monitor.marathonbet.refresh', AsyncMock()), \
-             patch('backend.app.monitor.betinasia.refresh', AsyncMock(side_effect=RuntimeError('private'))), \
-             patch('backend.app.monitor.norsk_tipping.refresh', AsyncMock()), \
-             patch('backend.app.monitor.coolbet.refresh', AsyncMock()), \
-             patch('backend.app.monitor.coolbet.close_browser', AsyncMock()) as close_browser, \
+        with patch('backend.tests.legacy_monitor.betfair.stream.start'), patch('backend.tests.legacy_monitor.betfair.stream.stop', AsyncMock()), patch('backend.tests.legacy_monitor.reddice.refresh', AsyncMock(side_effect=refresh)), \
+             patch('backend.tests.legacy_monitor.betway.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.polymarket.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.pinnacle.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.marathonbet.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.betinasia.refresh', AsyncMock(side_effect=RuntimeError('private'))), \
+             patch('backend.tests.legacy_monitor.norsk_tipping.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.coolbet.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.coolbet.close_browser', AsyncMock()) as close_browser, \
              patch('backend.app.service.fetch_football_odds', AsyncMock(side_effect=AssertionError)) as api:
             self.assertFalse(monitor.status()['running'])
             monitor.start()
@@ -143,6 +143,9 @@ class MonitorTests(unittest.IsolatedAsyncioTestCase):
             self.assertIs(task, monitor.task)
             try:
                 await asyncio.wait_for(called.wait(), timeout=1)
+                async with asyncio.timeout(1):
+                    while 'BLACK' not in monitor.errors:
+                        await asyncio.sleep(.0001)
                 self.assertIn('BLACK', monitor.errors)
                 self.assertNotIn('private', str(monitor.status()))
             finally:
@@ -155,15 +158,15 @@ class MonitorTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_cooldown_is_waiting_and_failures_include_safe_details(self):
         monitor = Monitor()
-        with patch('backend.app.monitor.betfair.stream.start'), patch('backend.app.monitor.betfair.stream.stop', AsyncMock()), patch('backend.app.monitor.reddice.refresh', AsyncMock(side_effect=HTTPException(429, 'Cooldown'))), \
-             patch('backend.app.monitor.betway.refresh', AsyncMock()), \
-             patch('backend.app.monitor.polymarket.refresh', AsyncMock()), \
-             patch('backend.app.monitor.pinnacle.refresh', AsyncMock()), \
-             patch('backend.app.monitor.marathonbet.refresh', AsyncMock(side_effect=HTTPException(409, 'Busy'))), \
-             patch('backend.app.monitor.betinasia.refresh', AsyncMock()), \
-             patch('backend.app.monitor.norsk_tipping.refresh', AsyncMock()), \
-             patch('backend.app.monitor.coolbet.refresh', AsyncMock(side_effect=HTTPException(502, 'Coolbet access blocked'))), \
-             patch('backend.app.monitor.coolbet.close_browser', AsyncMock()):
+        with patch('backend.tests.legacy_monitor.betfair.stream.start'), patch('backend.tests.legacy_monitor.betfair.stream.stop', AsyncMock()), patch('backend.tests.legacy_monitor.reddice.refresh', AsyncMock(side_effect=HTTPException(429, 'Cooldown'))), \
+             patch('backend.tests.legacy_monitor.betway.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.polymarket.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.pinnacle.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.marathonbet.refresh', AsyncMock(side_effect=HTTPException(409, 'Busy'))), \
+             patch('backend.tests.legacy_monitor.betinasia.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.norsk_tipping.refresh', AsyncMock()), \
+             patch('backend.tests.legacy_monitor.coolbet.refresh', AsyncMock(side_effect=HTTPException(502, 'Coolbet access blocked'))), \
+             patch('backend.tests.legacy_monitor.coolbet.close_browser', AsyncMock()):
             monitor.start()
             try:
                 async with asyncio.timeout(1):

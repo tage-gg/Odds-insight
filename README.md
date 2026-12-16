@@ -1,334 +1,84 @@
 # Odds Insight
 
-A full-stack web application for analysing football betting markets and identifying potential value based on bookmaker consensus.
+Lokal overvåking av fotballodds før kampstart. Appen starter i analysemodus med mindre du uttrykkelig har konfigurert Betfair for ekte spill.
 
-Odds Insight was built as a personal development project to explore full-stack development, API integration, data processing and probability-based analysis.
+## Start på Mac
 
-> **Note:** This application provides odds analysis. Bets must be placed separately with your bookmaker; it does not place bets or connect to betting accounts.
+1. Stopp eventuelle gamle vinduer med saldosynkronisering, Vite og backend med Ctrl+C.
+2. Dobbeltklikk på `start-backend.command`. Første oppstart krever Python 3.11+ og Node med npm. Skriptet bruker prosjektets `.venv` og bygger frontend ved behov.
+3. Åpne [Odds Insight](http://127.0.0.1:8000) eller dobbeltklikk på `start-frontend.command`.
 
-## Overview
+**Stopp henting** avbryter aktive forespørsler og tømmer forslagene. Ctrl+C i terminalen avslutter serveren. Å lukke fanen stopper bare skjermoppdateringene.
 
-Odds Insight collects decimal odds from multiple bookmakers and converts them into implied probabilities.
+## Hva kjører?
 
-Because bookmaker odds include a margin, the application removes this margin ("de-vigging") before combining prices from multiple bookmakers into a market consensus.
+Én lokal prosess starter en runde hvert 60. sekund. Hver kilde har 52 sekunders tidsgrense. BLACK og Betfair kan be om innlogging dersom sesjonen mangler eller blir avvist. Offentlige oddskilder åpner ingen vinduer i de faste henterundene. En kilde kan kreve flere API-kall per runde, særlig Marathonbet som bruker curl per turnering og Norsk Tipping som henter per dag og side.
 
-The application then uses this data to:
+| Kilde | Tilgang | Funksjon |
+| --- | --- | --- |
+| Norsk Tipping | Offentlig kupong | Kontovindu og eventuell saldo i NOK |
+| Betway | Offentlige ligasider uten nøkkel | 1X2, priskontroll og eventuell saldo i EUR |
+| RedDice | Altenar JSON | Kontovindu og eventuell saldo i NOK eller EUR |
+| Marathonbet | Offentlig JSON via curl | Kontovindu og tidligere botforsøk |
+| Polymarket | Gamma og ordrebok | API-saldo med L2-tilgang, ellers kontovindu |
+| BetInAsia BLACK | Interaktiv innlogging ved behov | Analyse og eventuell saldo ved innlogging |
+| Cloudbet | API-nøkkel | 1X2, priskontroll og saldo i kontovalutaene |
+| Betfair Exchange | Appnøkkel og interaktiv innlogging | API-saldo og valgfri ordrebekreftelse |
 
-- Estimate consensus probabilities
-- Calculate fair odds
-- Find the best available bookmaker price
-- Estimate potential value ("edge")
-- Measure agreement between bookmakers
+Tilgang til nettsidenes prisdata kan endres. Running betyr at siste henting ga ferske odds. Error viser en forklaring når du åpner kilden. BLACK er aktiv som standard. Betfair vises når BETFAIR_APP_KEY er satt. Endringer i Betfair-innstillingene krever omstart.
 
-The goal is to turn raw bookmaker data into structured and understandable market analysis.
+### Cloudbet
 
-## Tech Stack
+Lim inn RAW-nøkkelen etter `CLOUDBET_API_KEY=` i `backend/.env` og start backend på nytt. Tom verdi skjuler Cloudbet. Appen henter fotball for de neste 72 timene (opptil 1000 kamper per runde). Kun åpne 1X2-markeder for ordinær tid tas med. API-et kan ha færre markeder enn nettsiden.
 
-### Backend
+Når `startTime` mangler, bruker appen `cutoffTime` som foreløpig kamptid. Dersom fristen avviker fra avspark hos de andre kildene, blir kampen ikke sammenlignet.
 
-- Python
-- FastAPI
-- SQLite
-- REST API
-- External football odds API integration
+Hvis filteret `soccer.match_odds` ikke gir markeder, prøver appen også `soccer.matchOdds`. **Ingen odds** betyr at API-et svarte, men manglet kamper, markeder eller brukbare priser. Åpne Cloudbet i oversikten for detaljer. Deaktiverte utfall brukes aldri som referanse. Dersom alle utfall forblir deaktivert, spør Cloudbet om kontoen har tilgang til åpne 1X2-priser før kampstart via Feed API. Oppgi gjerne antall utfall og tidspunkt, aldri API-nøkkelen.
 
-### Frontend
+**Kontroller saldo** henter ordinære valutaer via Account API og viser positive saldoer separat. **Sjekk odds og konto** henter også kampen på nytt. Det kreves kontotilgang for saldo. Appen sender ingen ordre til Cloudbet. Du kan registrere en kvittering manuelt.
 
-- React
-- TypeScript
-- Vite
-- Responsive web interface
+### Betway
 
-### Development
+Betway er aktiv som standard. Sett BETWAY_ENABLED=false i backend/.env og start på nytt for å slå den av. Appen henter strukturerte data fra offentlige ligasider med curl, uten nettleser. Maksimalt 12 ligaer hentes per minutt med fire samtidige forespørsler. Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Eliteserien, Champions League og Europa League prioriteres når de er tilgjengelige. Andre ligaer roterer. Bare inneværende rundes priser brukes. Priskontroll henter kun den valgte ligaen.
 
-- Git / GitHub
-- Environment-based configuration
-- CSV import
-- Local persistent storage
+Svar med manglende serverdato eller minst 60 sekunders alder forkastes. Serverdato viser alderen på nettsvaret og kan ikke garantere at hver enkelt pris er oppdatert. Kontroller prisen i kupongen.
 
-## Key Features
+### BLACK med vanlig innlogging
 
-### Funded-Bookmaker Review Workflow
+1. Kjør `start-backend.command`. BLACK sjekker sesjonen som del av hver henting. Ved manglende eller avvist sesjon åpner den ett eget vindu. De andre kildene fortsetter mens du logger inn.
+2. Logg inn selv, fullfør eventuell tofaktor og åpne fotballodds. Når BLACK bekrefter synkronisering av prisstrømmen, lagres sesjonen lokalt og vinduet lukkes. Neste runde verifiserer oddsene.
+3. Hvis du lukker vinduet eller innloggingen feiler, åpne **BetInAsia BLACK** i oversikten og velg **Logg inn på BLACK**. Nettverksfeil og ukjente svar kan også kreve manuell bruk av knappen. Det kommer ikke et nytt vindu hvert minutt. Stopp henting lukker et aktivt innloggingsvindu.
 
-**Fetch latest odds** starts a backend monitor that fetches RedDice, Marathonbet,
-BetInAsia BLACK, Norsk Tipping and Coolbet directly. Each round is followed by a 60-second
-pause; the frontend reloads results every five seconds. **Stop monitoring** stops
-it. Closing the page does not stop monitoring while the backend remains running;
-restarting the backend requires starting monitoring again. Run one backend worker.
+Playwright bruker Chromium eller installert Google Chrome. Ingen passord skal skrives i terminalen. Innlogging i et annet nettleservindu påvirker ikke denne appen. Sett BETINASIA_ENABLED=false i backend/.env og start backend på nytt hvis du vil slå av BLACK.
 
-The frontend never requests The Odds API. Existing fresh Odds API data can serve
-as an optional backend comparison source, but its prices never become shortlist
-selections. No automated task refreshes that paid source. Its existing backend
-refresh endpoint remains available for deliberate reference updates only.
+Saldo vises bare i BLACK-detaljene dersom et entydig Funds-beløp i euro er synlig eller kan leses fra den tidligere konfigurerte kontomenyen under innlogging. Tallet er et øyeblikksbilde fra innlogging, lagres kun i minnet og brukes aldri til innsats. Appen sender ingen BLACK-ordre.
 
-Matches are discovered from bookmaker snapshots, including matches absent from
-The Odds API. Edge uses de-vigged comparison prices from at least three other
-bookmaker families, excluding the target itself. Complete direct 1X2 markets can
-provide those references. Positive edges up to 20% are shown; larger discrepancies
-and anomalous reference markets remain excluded. Small suggested stakes no longer
-hide an otherwise qualifying positive edge. Direct prices expire after five
-minutes; cached external reference data after thirty minutes.
+Sesjonsfilen `backend/data/accounts/betinasia/session_token` gir kontotilgang. Ikke del den. BETINASIA_SESSION_TOKEN fra miljøet eller backend/.env brukes bare som reserve hvis filen mangler eller har ugyldig format. Ved bytte under en mislykket henting prøver appen én gang med den nye verdien.
 
-**Coolbet now starts its own background browser automatically**, but the live
-test in this environment still reaches Coolbet's access-control page. See [COOLBET_SETUP.md](COOLBET_SETUP.md).
-The source reports errors and never falls back to paid target prices. BLACK still requires a valid local session token. Without BLACK or cached
-reference coverage, three public sources alone cannot supply three *other*
-references for a target. See [DIRECT_DATA_SETUP.md](DIRECT_DATA_SETUP.md) for the
-current workflow and [BETTING_SETUP.md](BETTING_SETUP.md) for legacy adapter details.
+**Spillforslag** vises når en kilde åpnes. Appen sammenligner fullstendige 1X2-markeder på samme lag og avspark fra inneværende runde. Minst tre andre kilder må være enige om kampidentiteten. Modellen fjerner margin, sjekker avvik og viser beste utfall per kamp med estimert edge over 0 og opptil 20 %. Forslag utløper ved neste runde, avspark eller når eldste pris blir 90 sekunder gammel. En estimert fordel er usikker. Historiske odds og demoer påvirker ikke resultatet.
 
-Bookmaker links open for manual placement. No bets are submitted by this app.
+## Kontosjekk og spillhistorikk
 
-### Market Analysis
+Åpne en bookmaker for å se kontostatus og de siste 30 registreringene. Running gjelder odds. Kontostatus og eventuelle saldoer er tidsstemplet separat. De er øyeblikksbilder.
 
-Odds from multiple bookmakers are converted into implied probabilities and adjusted to remove the bookmaker margin.
+**Sjekk odds og konto** ber om en ny pris for samme kamp, utfall, marked og avspark. Endret pris, manglende dekning eller utløpt forslag stopper kontrollen. For Norsk Tipping spør vi bare etter aktuell dag og for Marathonbet aktuell turnering. Kontosjekken kjører separat. Du må sjekke sluttprisen hos bookmakeren ved manuell innsending.
 
-The adjusted probabilities are combined to create a market consensus for each outcome.
+For Norsk Tipping, Betway, RedDice, Marathonbet og Polymarket uten API-tilgang åpner appen et eget kontovindu ved forespørsel. Logg inn der ved behov, og åpne kontomenyen hvis saldoen er skjult. Oppsettet gjenbruker en isolert nettleserprofil per kilde når nettstedet tillater det. Det er maksimalt ett kontovindu om gangen. Ved ny prissjekk innen ett minutt gjenbrukes en nylig avlest nettsaldo. Du kan alltid starte en ny kontroll manuelt. Manglende valuta eller utydelig beløp gir ingen saldo. Ingen av disse nettsidene sender spill på dine vegne gjennom appen.
 
-From this, Odds Insight calculates:
+**Lagre kvittering** registrerer et eksternt, allerede gjennomført spill fra priskontrollen med faktisk odds, innsats, valuta og kvitteringsnummer. Det lagres i lokal SQLite og merkes Egenregistrert. Det verken sender en ordre eller verifiserer kvitteringen hos bookmakeren. Kvitteringsnummeret må være unikt per bookmaker.
 
-- Consensus probability
-- Fair odds
-- Best available odds
-- Estimated edge
-- Bookmaker agreement
+## API-tilgang og ekte ordre
 
-This makes it possible to compare an offered price with the wider market rather than relying on a single bookmaker.
+Se `backend/.env.example` for variabelnavn. Hold alle nøkler og profilene i `backend/data/accounts` private. Start backend på nytt etter endring av API-innstillinger.
 
-### Real Odds Integration
+Polymarket støtter lesing av pUSD via CLOB med signeringsadresse, L2-nøkkel, API-hemmelighet, passfrase og signaturtype. Oppgi aldri lommebokens private nøkkel. Beløpet er sikkerhetsstillelse, og garanterer ikke tilgjengelig kjøpekraft. API-opplysningene må konfigureres separat fra vanlig innlogging.
 
-The backend can fetch current football odds through an external odds API.
+Betfair bruker den globale innloggingsløsningen og kontrollerer sesjonen med keepAlive hvert 15. minutt under aktiv henting. Ny sesjon holdes i minnet. BETFAIR_SESSION_TOKEN er valgfri. Betfair er eneste integrasjon med ordre via API. En forsinket nøkkel avvises.
 
-Multiple competitions are supported, including:
+For reelle ordrer må BETFAIR_LIVE være true, både appnøkkel og sesjon være satt, og du må angi kontovaluta, fast innsats i kontovaluta og faktisk provisjon i prosent. Standard er av. Hvert spill krever bekreftelse i oversikten. Appen sjekker valuta, tilgjengelig saldo, pris og likviditet før den forsøker en BACK-ordre med FILL_OR_KILL. Den forsøker bare én gang per marked. Uavklart svar sperrer nye forsøk, også etter omstart. Kontroller da ordrehistorikken hos Betfair. Automatisk avstemming er ikke implementert.
 
-- Premier League
-- La Liga
-- Serie A
-- Bundesliga
-- Ligue 1
-- Eliteserien
-- Champions League
-- Europa League
+Tidligere nettleserskript og gammel veiledning ligger i `legacy/` og er ikke en del av oppstarten. Gammel database er beholdt. Tidligere endepunkter for CSV, demo, kontosynkronisering, betalte odds og nettleserspill er ikke eksponert.
 
-The competitions used by the application can be configured through environment variables.
+## Utvikling
 
-API credentials are stored locally and are not included in this repository.
-
-### CSV Import
-
-The application also supports importing bookmaker odds from CSV files. Used as testing tool.
-
-Example:
-
-```csv
-fixture_id,league,kickoff,home_team,away_team,bookmaker,home_odds,draw_odds,away_odds
-ars-che-1,Premier League,2026-08-15T16:30:00Z,Arsenal,Chelsea,Bookmaker A,1.90,3.80,4.20
-```
-
-Sample data is available in the `sample-data/` directory.
-
-## Project Structure
-
-```text
-odds-insight/
-├── backend/                  # FastAPI backend and analysis logic
-├── frontend/                 # React + TypeScript frontend
-├── sample-data/              # Example data for testing
-├── start-backend.command     # macOS backend launcher
-├── start-frontend.command    # macOS frontend launcher
-├── .gitignore
-└── README.md
-```
-
-## Running the Project
-
-### Requirements
-
-- Python 3.11+
-- Node.js 20+
-- npm
-
-## Running the Project
-
-### Requirements
-
-- Python 3.11+
-- Node.js 20+
-- npm
-
-### 1. Start the Backend
-
-On macOS, run:
-
-```bash
-./start-backend.command
-```
-
-The script automatically creates a Python virtual environment if needed, installs the required dependencies and starts the FastAPI development server.
-
-The backend is available at:
-
-```text
-http://localhost:8000
-```
-
-Interactive API documentation:
-
-```text
-http://localhost:8000/docs
-```
-
-### 2. Start the Frontend
-
-Open a second terminal and run:
-
-```bash
-./start-frontend.command
-```
-
-The script installs the required frontend dependencies and starts the Vite development server.
-
-The application is available at:
-
-```text
-http://localhost:5173
-```
-
-## Configuration
-
-API keys and other environment-specific configuration are stored in `.env` files and are intentionally excluded from Git.
-
-An `.env.example` file can be used to document the required configuration without exposing real credentials.
-
-The application is designed primarily to run locally.
-
-## What I Learned
-
-Building Odds Insight gave me practical experience with:
-
-- Building REST APIs with FastAPI
-- Developing a frontend with React and TypeScript
-- Connecting frontend and backend applications
-- Integrating third-party APIs
-- Processing and transforming external data
-- Working with probability and odds calculations
-- Persistent data storage with SQLite
-- CSV parsing and data importing
-- Environment variables and API key management
-- Git and GitHub workflows
-- Designing and developing a full-stack application from an initial idea
-
-## Disclaimer
-
-Odds Insight is intended for software development, data analysis and educational purposes.
-
-The calculated probabilities are estimates derived from market prices. An estimated positive edge does not guarantee a profitable outcome, and the application does not place real-money bets.
-
-## Backend Checks
-
-From the project root, run:
-
-```bash
-backend/.venv/bin/python -m unittest discover -s backend/tests -v
-```
-
-These checks use an isolated temporary database and mocked provider responses.
-
-## RedDice i den eksisterende analysen
-
-RedDice vises i samme shortlist og samme kort som Coolbet. «Fetch latest odds» forsøker både Odds API og RedDice; feil i én kilde hindrer ikke analyse av tilgjengelige lagrede priser. «Scan saved odds» bruker begge kilder lokalt uten nye eksterne kall.
-
-Scrapede priser kobles til en entydig referansekamp med samme hjemme-/bortelag og nøyaktig kampstart. Noen norske landslagsnavn har eksplisitte engelske aliaser. Ukjente eller tvetydige kamper hoppes over. RedDice må oppfylle de samme eksisterende filtrene som Coolbet: minst tre referansebookmakere, matching av marked/linje, edge fra 3 til 20 prosent og beregnet innsats over €0,10. RedDice brukes ikke som referanse for sin egen edge.
-
-Automatisk RedDice-henting bruker Altenars JSON-endepunkt `GetEvents` direkte, uten nettleser eller innlogging. Den henter fotballoversikten på tvers av tilgjengelige ligaer og datoer (`sportId=66`, `timePeriod=0`), i stedet for kortlisten fra `GetTopEvents`. Live-test 29. september 2026 ga 2 964 gyldige 1X2-priser fra 988 kommende kamper i 140 ligaer/turneringer. Antall og dekning varierer med API-tilbudet. Bare verifiserte fulltid 1X2-markeder importeres automatisk; manuell DOM-import støtter fortsatt også halvmålslinjer. Ved API-feil eller uventet paginering beholdes tidligere priser med opprinnelig tidspunkt og synlig hentefeil.
-
-Trinnvis veiledning med eksportskript, importkommando og feilsøking: [RedDice-oppsett](REDDICE_SETUP.md).
-
-
-## Marathonbet via direkte API
-
-«Fetch latest odds» henter også Marathonbet fra `new.marathonbet.com/eag/event-line/api/v1/sports/11/containers/prematch`, etterfulgt av `/tournaments/{treeId}` for hver liga. Dette er nettsidens offentlige JSON-kilde, uten innlogging, cookies eller tokens. Hentingen bruker systemets `curl` (må være installert); HTTP-klienten `httpx` fikk 403 i live-testen. Ingen nettleser er nødvendig.
-
-Dekning: kommende fotballkamper på tvers av tilgjengelige ligaer, fulltid 1X2. Livekamper, øvrige idretter, handicap og over/under tas ikke inn. Prisene konverteres fra API-ets brøkformat til desimalodds. Live-test 29. september 2026 ga 3 117 priser fra 1 039 kamper i 116 ligaer. Ligaene hentes med opptil fire samtidige forespørsler og 120 sekunders samlet tidsgrense. Dette er et udokumentert nettsted-API som kan endres, ikke en garantert komplett feed.
-
-Marathonbet bruker samme kampmatching, referansekrav, edge- og ferskhetsfiltre som Reddice. Umatchede priser lagres og vurderes igjen ved senere skanning. Ved feil beholdes tidligere priser med opprinnelig tidspunkt og synlig hentefeil. En vellykket henting erstatter det tidligere API-uttrekket. Den eksisterende innstillingen `MARATHONBET_FEED_MATCHES_ACCOUNT` gjelder kun Marathonbet-feeden fra The Odds API, ikke denne direkte integrasjonen.
-
-Bare Marathonbet, uten Odds API-credits:
-
-```sh
-curl --fail-with-body -X POST http://127.0.0.1:8000/api/marathonbet/refresh
-```
-
-`GET /api/marathonbet/odds` viser lagrede priser, ferskhet og hentestatus. Det må gå minst ett minutt mellom hentinger. Start backend på nytt for å opprette de nye databasetabellene.
-
-## BetInAsia BLACK via WebSocket
-
-«Fetch latest odds» forsøker også BLACKs `cpricefeed`, med en sesjon som legges lokalt i `backend/.env`. Adapteren leser kommende fotballkamper fra hele den innledende strømmen, i grupper på 50, med fulltid 1X2 og bruker de samme analysefiltrene som de andre kildene. Manglende sesjon vises som hentefeil uten å hindre de andre kildene.
-
-**Status: live-verifisert 28. september 2026 med autentisert lokal sesjon: 138 priser fra 46 kommende kamper.** Prisene er oversiktspriser, ikke kupongbekreftede priser eller innsatsgrenser. Se [lokalt BLACK-oppsett](BETINASIA_SETUP.md). Tokenet skal ikke deles i chat eller Git.
-
-## Norsk Tipping via direkte API
-
-«Fetch latest odds» henter også åpne fulltid HUB-priser fra Norsk Tippings offentlige dagskupong for de neste 14 dagene (inkludert i dag). Ingen token eller innlogging kreves. Live-test 29. september 2026 ga 306 priser fra 102 kommende fotballkamper i 16 ligaer. Priser matches mot samme referansefeed og vurderes med samme filtre som Reddice og Marathonbet. Start backend på nytt etter oppdateringen. Se [Norsk Tipping-oppsett](NORSK_TIPPING_SETUP.md) for dekning, API-kommando og feilhåndtering.
-
-
-## Betway
-
-Betway er integrert i **Fetch latest odds**, automatisk overvåking og felles
-oddsanalyse. Hentingen leser strukturerte kampdata fra den offentlige
-[All-oversikten](https://betway.com/g/en/sports/cat/soccer/all), uten innlogging eller API-nøkkel.
-Adapteren går gjennom alle ligaene under All og henter kommende kamper med vanlig fulltid 1X2.
-Komprimerte svar og åtte samtidige ligaforespørsler ga omtrent 14 sekunder i live-testen
-29. september; faktisk tid varierer.
-Start backend på nytt for å opprette tabellene. Se [BETWAY_SETUP.md](BETWAY_SETUP.md).
-
-## Polymarket
-
-Polymarket er inkludert i **Fetch latest odds**, automatisk overvåking og felles
-oddsanalyse via Gamma (kampoversikt) og CLOB (aktuelle kjøpspriser), uten innlogging eller API-nøkkel.
-Adapteren henter kommende fulltid 1X2-kamper og konverterer kjøpsprisene til
-desimalodds med markedets takergebyr inkludert. Live-test 29. september 2026:
-1 980 priser fra 660 kamper i 56 ligaer. Se [Polymarket-oppsett](POLYMARKET_SETUP.md)
-for prisberegning, dekning, begrensninger og API-endepunkter.
-
-## Pinnacle som referansekilde
-
-**Fetch latest odds** henter også Pinnacles offentlige gjestefeed. Pinnacle
-bidrar bare til edge-beregningen for andre bookmakere og kan aldri bli en
-anbefalt spilldestinasjon. Fulltid 1X2, kampmatching og familiededuplisering
-bruker de samme analysereglene som øvrige sammenligningsdata.
-Gjestefeeden er mellomlagret i omtrent 15 minutter; kildealderen bevares og
-prisene utløper etter 30 minutter. Se [Pinnacle-oppsett](PINNACLE_SETUP.md).
-
-## Direktelenker fra recommendations
-
-Anbefalingskortene åpner den aktuelle kampen hos Betway, Marathonbet,
-Norsk Tipping, BetInAsia BLACK og Polymarket. Utfallet velges manuelt på kampsiden;
-lenkene plasserer ikke spill. «Copy selection» inkluderer også lenken.
-
-Rutene ble kontrollert mot offentlig nettstedskode 29. september 2026:
-Betway `/g/en/sports/event/{eventId}`, Marathonbet
-`/en/betting/event/{sportSlug}/{champSlug}/{matchSlug}` (slugs fra feeden),
-Norsk Tipping `/sport/oddsen?event={idfoevent}` og BLACK
-`/sportsbook#event-feed={eventId}` (nettsidens Share Event-format).
-Betway, Norsk Tipping og BLACK fungerer også med allerede lagrede kamp-ID-er;
-Marathonbet får lenken ved neste henting. Polymarket beholder lenken fra feeden.
-
-Kun HTTPS-lenker på riktig bookmakerdomene godtas. RedDice og Coolbet bruker
-fortsatt en tydelig merket generell lenke når ingen verifisert kamplenk er
-levert. Importerte direkteuttrekk kan angi `event_url`; ugyldige lenker fjernes
-uten at ellers gyldige odds går tapt.
-
-## Betfair Exchange som referansekilde
-
-**Fetch latest odds** starter også en vedvarende Betfair Exchange Stream API-
-forbindelse. Betfair bidrar bare til edge-beregningen, som Pinnacle, og blir
-aldri anbefalt bookmaker. Adapteren leser kommende fotballkamper med fulltid
-1X2 og beste back-priser; den krever lokal Live App Key og sesjonstoken.
-Se [Betfair-oppsett](BETFAIR_SETUP.md) for tilgang, dekningsgrenser og status.
-
-### Lokal kontosaldo
-
-Saldo for alle sidene i Recommendation kan registreres manuelt eller leses gjennom egne lokale,
-innloggede nettleserprofiler. Første oppsett krever at du velger og bekrefter saldofelt og valuta per side.
-Se [kontosaldo-guiden](ACCOUNT_BALANCES_SETUP.md) for installasjon, innlogging, synkronisering og frakobling.
-Start `sync-kontosaldo.command` for løpende lesing av alle konfigurerte kontoer i ett Terminal-vindu.
+Kjør `.venv/bin/python -m unittest discover -s backend/tests` fra roten og `npm run build` fra frontend. Testene i test_dashboard.py dekker den aktive appen. Eldre adaptertester bruker en egen testserver. De to testene som trenger Chromium er valgfrie og krever Playwright og RUN_LEGACY_BROWSER_TESTS=1.

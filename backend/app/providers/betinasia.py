@@ -4,14 +4,15 @@ import json
 import logging
 import os
 import ssl
-from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import certifi
 from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from .reddice import ReddiceQuote
-from ..config import DATA_DIR
+from dotenv import dotenv_values
+from ..config import DATA_DIR, ENV_PATH
 
 URL = 'https://black.betinasia.com/sportsbook'
 WS_URL = 'wss://black.betinasia.com/cpricefeed/'
@@ -19,16 +20,39 @@ WATCH_BATCH_SIZE = 50
 TOKEN_FILE = DATA_DIR / 'accounts' / 'betinasia' / 'session_token'
 
 
+class LoginRequired(RuntimeError):
+    """Only explicit session failures should prompt an interactive sign-in."""
+
+
+def session_denied(reason):
+    if not isinstance(reason, str):
+        return False
+    normalized = reason.strip().casefold().replace('_', ' ').replace('-', ' ')
+    return normalized in {'unauthorized', 'unauthorised', 'not authenticated', 'not logged in',
+                          'invalid session', 'session expired', 'expired session', 'invalid token',
+                          'token expired', 'expired token', 'authentication required', 'login required'}
+
+
 class BetInAsiaQuote(ReddiceQuote):
     source_url: str = URL
 
 
 def session_token():
+    """Read the latest locally supplied session without restarting the monitor."""
     try:
-        token = TOKEN_FILE.read_text().strip() if TOKEN_FILE.exists() else os.getenv('BETINASIA_SESSION_TOKEN', '').strip()
-    except OSError:
+        token = TOKEN_FILE.read_text(encoding='utf-8').strip()
+        if valid_token(token):
+            return token
+    except (OSError, UnicodeError):
+        pass
+    try:
+        token = os.getenv('BETINASIA_SESSION_TOKEN')
+        if token is None:
+            token = dotenv_values(ENV_PATH, interpolate=False).get('BETINASIA_SESSION_TOKEN')
+        token = (token or '').strip()
+        return token if valid_token(token) else ''
+    except (OSError, UnicodeError):
         return ''
-    return token if valid_token(token) else ''
 
 
 def valid_token(token):
@@ -54,14 +78,14 @@ def save_session_token(token):
     if not valid_token(token):
         raise ValueError('Ugyldig BLACK-token.')
     TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    temporary = Path(str(TOKEN_FILE) + '.tmp')
-    try:
-        fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, 'w') as handle:
-            handle.write(token + '\n')
-        os.replace(temporary, TOKEN_FILE)
-    finally:
-        temporary.unlink(missing_ok=True)
+    with NamedTemporaryFile(mode='w', dir=TOKEN_FILE.parent, delete=False) as temporary:
+        try:
+            temporary.write(token + '\n')
+            temporary.close()
+            os.replace(temporary.name, TOKEN_FILE)
+        finally:
+            if os.path.exists(temporary.name):
+                os.unlink(temporary.name)
 
 
 def upcoming(event, now):
@@ -91,6 +115,8 @@ class PriceStream:
                 raise ValueError('Invalid stream message')
             kind = message[0]
             if kind == 'error':
+                if any(session_denied(part) for part in message[1:]):
+                    raise LoginRequired('BLACK krever ny innlogging.')
                 raise ValueError('Stream error')
             if kind == 'synced':
                 self.synced = True
@@ -198,26 +224,47 @@ async def collect(socket):
     return quotes, skipped
 
 
+async def _snapshot(token):
+    from websockets.asyncio.client import connect
+    logger = logging.Logger('black-private-transport')
+    logger.disabled = True
+    async with connect(WS_URL + '?' + urlencode({'token': token, 'lang': 'en'}),
+                       origin='https://black.betinasia.com',
+                       ssl=ssl.create_default_context(cafile=certifi.where()), open_timeout=15,
+                       close_timeout=3, max_size=8 * 1024 * 1024, logger=logger) as socket:
+        return await collect(socket)
+
+
 async def fetch_quotes():
+    from websockets.exceptions import ConnectionClosed, InvalidStatus
     token = session_token()
     if not token:
-        raise RuntimeError('Legg BETINASIA_SESSION_TOKEN lokalt i backend/.env og start backend på nytt. Ikke del tokenet i chat.')
+        raise LoginRequired('BLACK mangler en innlogget sesjon.')
     try:
-        from websockets.asyncio.client import connect
-        # A private disabled logger prevents session-bearing URLs appearing in debug logs.
-        logger = logging.Logger('black-private-transport')
-        logger.disabled = True
         async with asyncio.timeout(120):
-            async with connect(WS_URL + '?' + urlencode({'token': token, 'lang': 'en'}),
-                               origin='https://black.betinasia.com', ssl=ssl.create_default_context(cafile=certifi.where()), open_timeout=15,
-                               close_timeout=3, max_size=8 * 1024 * 1024, logger=logger) as socket:
-                return await collect(socket)
-    except asyncio.CancelledError:
-        raise
+            try:
+                return await _snapshot(token)
+            except (ssl.SSLCertVerificationError, TimeoutError):
+                raise
+            except Exception:
+                # A login may have completed during the request. Never retry the same token.
+                latest = session_token()
+                if not latest or latest == token:
+                    raise
+            return await _snapshot(latest)
     except ssl.SSLCertVerificationError:
-        raise RuntimeError('BLACK: TLS-sertifikatet kunne ikke verifiseres. Oppdater certifi i backend-miljøet; tidligere odds er beholdt.') from None
+        raise RuntimeError('BLACK: TLS-sertifikatet kunne ikke verifiseres. Oppdater certifi.') from None
     except TimeoutError:
-        raise RuntimeError('BLACK: tilkobling eller synkronisering tok for lang tid. Tidligere odds er beholdt.') from None
+        raise RuntimeError('BLACK: tilkobling eller synkronisering tok for lang tid.') from None
+    except LoginRequired:
+        raise
+    except ConnectionClosed as exc:
+        if exc.rcvd and (exc.rcvd.code in (4001, 4401, 4403) or session_denied(exc.rcvd.reason)):
+            raise LoginRequired('BLACK krever ny innlogging.') from None
+        raise RuntimeError('BLACK lukket prisforbindelsen. Sjekk sesjonen hvis feilen fortsetter.') from None
+    except InvalidStatus as exc:
+        if exc.response.status_code in (401, 403):
+            raise LoginRequired('BLACK avviste tilgangen.') from None
+        raise RuntimeError('BLACK avviste prisforbindelsen.') from None
     except Exception:
-        # Never return server errors, connection URLs, account frames or credentials.
-        raise RuntimeError('BLACK-henting feilet eller ga ufullstendige data. Kontroller lokal sesjon; tidligere odds er beholdt.') from None
+        raise RuntimeError('BLACK-henting feilet eller ga ufullstendige data. Kontroller lokal sesjon.') from None

@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, patch
 from fastapi.testclient import TestClient
 from backend.app import database as db
-from backend.app.main import app
+from backend.tests.legacy_main import app
 from backend.app.providers.polymarket import normalize_api, fetch_quotes, fetch_book_prices
 from backend.app.recommendations import get_recommendations
 from backend.app.service import _insert_rows
@@ -123,8 +123,11 @@ class IntegrationTests(unittest.TestCase):
 
 
 class CurrentOrderBookTests(unittest.IsolatedAsyncioTestCase):
-    def events(self):
+    def events(self, kickoff=None):
         data = copy.deepcopy(FIXTURE)
+        data[0]['startTime'] = (kickoff or datetime.now(timezone.utc) + timedelta(hours=3)).isoformat()
+        for m in data[0]['markets']:
+            m['gameStartTime'] = data[0]['startTime']
         for i, m in enumerate(data[0]['markets']):
             m['clobTokenIds'] = json.dumps([str(100 + i), str(200 + i)])
         return data
@@ -135,7 +138,7 @@ class CurrentOrderBookTests(unittest.IsolatedAsyncioTestCase):
                     {'price': '.1', 'size': '0'}]} for i in range(3)]
 
     def test_old_gamma_metadata_does_not_expire_fresh_orderbook_prices(self):
-        data = self.events()
+        data = self.events(NOW + timedelta(hours=3))
         for market in data[0]['markets']:
             market['updatedAt'] = '2020-01-01T00:00:00Z'
             market['bestAsk'] = 0

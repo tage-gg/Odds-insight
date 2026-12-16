@@ -4,13 +4,12 @@ from typing import Any
 
 import httpx
 
-from ..config import (
-    ODDS_API_KEY,
-    ODDS_API_MARKETS,
-    ODDS_API_REGIONS,
-    ODDS_API_SPORTS,
-    ODDS_API_TOTAL_LINE,
-)
+# Retained only for legacy parser tests. No environment or account access.
+ODDS_API_KEY = None
+ODDS_API_MARKETS = "h2h,totals"
+ODDS_API_REGIONS = "uk,eu"
+ODDS_API_SPORTS = "soccer_epl"
+ODDS_API_TOTAL_LINE = 2.5
 
 logger = logging.getLogger(__name__)
 
