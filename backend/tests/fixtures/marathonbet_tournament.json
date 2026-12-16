@@ -1,0 +1,2490 @@
+{
+  "treeId": 6402497,
+  "sportCode": "Football",
+  "prematchEvents": [
+    {
+      "treeId": 30954203,
+      "name": "Czech Republic vs England",
+      "sportCode": "Football",
+      "seo": {
+        "sport": {
+          "treeId": 11,
+          "name": "Football"
+        },
+        "tournament": {
+          "treeId": 6402497,
+          "name": "UEFA Nations League"
+        },
+        "event": {
+          "treeId": 30954203,
+          "name": "Czech Republic vs England"
+        },
+        "sportSlug": "football",
+        "champSlug": "uefa-nations-league",
+        "matchSlug": "czech-republic-vs-england",
+        "product": "sport",
+        "slugEntityType": "MATCH"
+      },
+      "path": {
+        "sportTreeId": 11,
+        "tournamentTreeId": 6402497,
+        "eventTreeId": 30954203
+      },
+      "eventId": 28760098,
+      "live": false,
+      "displayTime": 1790707500000,
+      "matchScoreLabels": {
+        "main": {
+          "short": ""
+        },
+        "parts": [
+          {
+            "short": "1"
+          },
+          {
+            "short": "2"
+          }
+        ],
+        "overtime": {
+          "short": "ET"
+        },
+        "overtimes": [
+          {
+            "short": "1ET"
+          },
+          {
+            "short": "2ET"
+          }
+        ],
+        "penalty": {
+          "short": "P"
+        },
+        "total": {
+          "short": "T"
+        },
+        "partsFixed": true
+      },
+      "type": "Football",
+      "outrightFlagOnly": false,
+      "zeroMargin": false,
+      "hasBroadcasts": false,
+      "hasBroadcastExternalLink": false,
+      "hasH2H": true,
+      "header": "UEFA Nations League. League A. Group Stage",
+      "flag": "116888.png",
+      "chip": {
+        "name": "League A. Group Stage",
+        "chipCode": "6402504"
+      },
+      "homeTeam": {
+        "members": [
+          {
+            "memberId": 85743,
+            "memberCode": "1",
+            "name": "Czech Republic",
+            "role": "Team",
+            "competitor": "HOME",
+            "logo": "2755.png"
+          },
+          {
+            "memberId": 920162,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252625|62617",
+            "name": "Stepan",
+            "lastName": "Chaloupek",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 758474,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252625|62621",
+            "name": "Adam",
+            "lastName": "Karabec",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 757301,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252625|62622",
+            "name": "Adam",
+            "lastName": "Hlozek",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 652982,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252626|62624",
+            "name": "Pavel",
+            "lastName": "Sulc",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 425092,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252626|62629",
+            "name": "Vladimir",
+            "lastName": "Coufal",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 638107,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252626|62631",
+            "name": "Michal",
+            "lastName": "Sadilek",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 904025,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252626|62633",
+            "name": "Lukas",
+            "lastName": "Cerv",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 638107,
+            "memberCode": "ffffffac1b2d5e|1790499251189|540",
+            "name": "Michal",
+            "lastName": "Sadilek",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 757301,
+            "memberCode": "ffffffac1b2d5e|1790499251193|541",
+            "name": "Adam",
+            "lastName": "Hlozek",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 904025,
+            "memberCode": "ffffffac1b2d5e|1790499251198|542",
+            "name": "Lukas",
+            "lastName": "Cerv",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 425092,
+            "memberCode": "ffffffac1b2d5e|1790499251203|543",
+            "name": "Vladimir",
+            "lastName": "Coufal",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 758474,
+            "memberCode": "ffffffac1b2d5e|1790499251214|547",
+            "name": "Adam",
+            "lastName": "Karabec",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 920162,
+            "memberCode": "ffffffac1b2d5e|1790499251219|549",
+            "name": "Stepan",
+            "lastName": "Chaloupek",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 652982,
+            "memberCode": "ffffffac1b2d5e|1790499251229|552",
+            "name": "Pavel",
+            "lastName": "Sulc",
+            "role": "Player",
+            "competitor": "HOME"
+          }
+        ]
+      },
+      "awayTeam": {
+        "members": [
+          {
+            "memberId": 152040,
+            "memberCode": "3",
+            "name": "England",
+            "role": "Team",
+            "competitor": "AWAY",
+            "logo": "3247.png"
+          },
+          {
+            "memberId": 745030,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252625|62618",
+            "name": "Anthony",
+            "lastName": "Gordon",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 910011,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252625|62619",
+            "name": "Jarell",
+            "lastName": "Quansah",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 36427,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252625|62620",
+            "name": "Harry",
+            "lastName": "Kane",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 803760,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252626|62623",
+            "name": "Morgan",
+            "lastName": "Rogers",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 748142,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252626|62625",
+            "name": "Marc",
+            "lastName": "Guehi",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 709640,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252626|62626",
+            "name": "Jude",
+            "lastName": "Bellingham",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 498286,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252626|62627",
+            "name": "Trent",
+            "lastName": "Alexander-Arnold",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 513382,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252626|62628",
+            "name": "Dominic",
+            "lastName": "Calvert-Lewin",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 505851,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252626|62630",
+            "name": "Ezri",
+            "lastName": "Konsa",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 669759,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252626|62632",
+            "name": "Bukayo",
+            "lastName": "Saka",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 518541,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252626|62634",
+            "name": "Eberechi",
+            "lastName": "Eze",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 942699,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252626|62635",
+            "name": "Nico",
+            "lastName": "O'Reilly",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 807360,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252626|62636",
+            "name": "Elliot",
+            "lastName": "Anderson",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 944623,
+            "memberCode": "ffffffac1b2cfffffff6|1790499252626|62637",
+            "name": "Myles",
+            "lastName": "Lewis-Skelly",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 910011,
+            "memberCode": "ffffffac1b2d5e|1790499251165|533",
+            "name": "Jarell",
+            "lastName": "Quansah",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 505851,
+            "memberCode": "ffffffac1b2d5e|1790499251170|534",
+            "name": "Ezri",
+            "lastName": "Konsa",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 803760,
+            "memberCode": "ffffffac1b2d5e|1790499251173|535",
+            "name": "Morgan",
+            "lastName": "Rogers",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 498286,
+            "memberCode": "ffffffac1b2d5e|1790499251176|536",
+            "name": "Trent",
+            "lastName": "Alexander-Arnold",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 745030,
+            "memberCode": "ffffffac1b2d5e|1790499251181|537",
+            "name": "Anthony",
+            "lastName": "Gordon",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 748142,
+            "memberCode": "ffffffac1b2d5e|1790499251184|538",
+            "name": "Marc",
+            "lastName": "Guehi",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 942699,
+            "memberCode": "ffffffac1b2d5e|1790499251187|539",
+            "name": "Nico",
+            "lastName": "O'Reilly",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 513382,
+            "memberCode": "ffffffac1b2d5e|1790499251205|544",
+            "name": "Dominic",
+            "lastName": "Calvert-Lewin",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 944623,
+            "memberCode": "ffffffac1b2d5e|1790499251208|545",
+            "name": "Myles",
+            "lastName": "Lewis-Skelly",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 709640,
+            "memberCode": "ffffffac1b2d5e|1790499251211|546",
+            "name": "Jude",
+            "lastName": "Bellingham",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 36427,
+            "memberCode": "ffffffac1b2d5e|1790499251216|548",
+            "name": "Harry",
+            "lastName": "Kane",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 518541,
+            "memberCode": "ffffffac1b2d5e|1790499251222|550",
+            "name": "Eberechi",
+            "lastName": "Eze",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 669759,
+            "memberCode": "ffffffac1b2d5e|1790499251226|551",
+            "name": "Bukayo",
+            "lastName": "Saka",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 807360,
+            "memberCode": "ffffffac1b2d5e|1790499251232|553",
+            "name": "Elliot",
+            "lastName": "Anderson",
+            "role": "Player",
+            "competitor": "AWAY"
+          }
+        ]
+      },
+      "members": {
+        "1": {
+          "memberId": 85743,
+          "memberCode": "1",
+          "name": "Czech Republic",
+          "role": "Team",
+          "competitor": "HOME",
+          "logo": "2755.png"
+        },
+        "3": {
+          "memberId": 152040,
+          "memberCode": "3",
+          "name": "England",
+          "role": "Team",
+          "competitor": "AWAY",
+          "logo": "3247.png"
+        },
+        "ffffffac1b2d5e|1790499251181|537": {
+          "memberId": 745030,
+          "memberCode": "ffffffac1b2d5e|1790499251181|537",
+          "name": "Anthony",
+          "lastName": "Gordon",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790499251203|543": {
+          "memberId": 425092,
+          "memberCode": "ffffffac1b2d5e|1790499251203|543",
+          "name": "Vladimir",
+          "lastName": "Coufal",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790499251198|542": {
+          "memberId": 904025,
+          "memberCode": "ffffffac1b2d5e|1790499251198|542",
+          "name": "Lukas",
+          "lastName": "Cerv",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790499251219|549": {
+          "memberId": 920162,
+          "memberCode": "ffffffac1b2d5e|1790499251219|549",
+          "name": "Stepan",
+          "lastName": "Chaloupek",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790499251222|550": {
+          "memberId": 518541,
+          "memberCode": "ffffffac1b2d5e|1790499251222|550",
+          "name": "Eberechi",
+          "lastName": "Eze",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790499251170|534": {
+          "memberId": 505851,
+          "memberCode": "ffffffac1b2d5e|1790499251170|534",
+          "name": "Ezri",
+          "lastName": "Konsa",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790499251211|546": {
+          "memberId": 709640,
+          "memberCode": "ffffffac1b2d5e|1790499251211|546",
+          "name": "Jude",
+          "lastName": "Bellingham",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790499251216|548": {
+          "memberId": 36427,
+          "memberCode": "ffffffac1b2d5e|1790499251216|548",
+          "name": "Harry",
+          "lastName": "Kane",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790499251187|539": {
+          "memberId": 942699,
+          "memberCode": "ffffffac1b2d5e|1790499251187|539",
+          "name": "Nico",
+          "lastName": "O'Reilly",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790499251165|533": {
+          "memberId": 910011,
+          "memberCode": "ffffffac1b2d5e|1790499251165|533",
+          "name": "Jarell",
+          "lastName": "Quansah",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790499251205|544": {
+          "memberId": 513382,
+          "memberCode": "ffffffac1b2d5e|1790499251205|544",
+          "name": "Dominic",
+          "lastName": "Calvert-Lewin",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790499251232|553": {
+          "memberId": 807360,
+          "memberCode": "ffffffac1b2d5e|1790499251232|553",
+          "name": "Elliot",
+          "lastName": "Anderson",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790499251176|536": {
+          "memberId": 498286,
+          "memberCode": "ffffffac1b2d5e|1790499251176|536",
+          "name": "Trent",
+          "lastName": "Alexander-Arnold",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790499251229|552": {
+          "memberId": 652982,
+          "memberCode": "ffffffac1b2d5e|1790499251229|552",
+          "name": "Pavel",
+          "lastName": "Sulc",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790499251189|540": {
+          "memberId": 638107,
+          "memberCode": "ffffffac1b2d5e|1790499251189|540",
+          "name": "Michal",
+          "lastName": "Sadilek",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790499251226|551": {
+          "memberId": 669759,
+          "memberCode": "ffffffac1b2d5e|1790499251226|551",
+          "name": "Bukayo",
+          "lastName": "Saka",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790499251208|545": {
+          "memberId": 944623,
+          "memberCode": "ffffffac1b2d5e|1790499251208|545",
+          "name": "Myles",
+          "lastName": "Lewis-Skelly",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790499251214|547": {
+          "memberId": 758474,
+          "memberCode": "ffffffac1b2d5e|1790499251214|547",
+          "name": "Adam",
+          "lastName": "Karabec",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790499251173|535": {
+          "memberId": 803760,
+          "memberCode": "ffffffac1b2d5e|1790499251173|535",
+          "name": "Morgan",
+          "lastName": "Rogers",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790499251184|538": {
+          "memberId": 748142,
+          "memberCode": "ffffffac1b2d5e|1790499251184|538",
+          "name": "Marc",
+          "lastName": "Guehi",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790499251193|541": {
+          "memberId": 757301,
+          "memberCode": "ffffffac1b2d5e|1790499251193|541",
+          "name": "Adam",
+          "lastName": "Hlozek",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790499252626|62623": {
+          "memberId": 803760,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252626|62623",
+          "name": "Morgan",
+          "lastName": "Rogers",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790499252626|62634": {
+          "memberId": 518541,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252626|62634",
+          "name": "Eberechi",
+          "lastName": "Eze",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790499252626|62633": {
+          "memberId": 904025,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252626|62633",
+          "name": "Lukas",
+          "lastName": "Cerv",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790499252626|62625": {
+          "memberId": 748142,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252626|62625",
+          "name": "Marc",
+          "lastName": "Guehi",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790499252626|62636": {
+          "memberId": 807360,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252626|62636",
+          "name": "Elliot",
+          "lastName": "Anderson",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790499252626|62624": {
+          "memberId": 652982,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252626|62624",
+          "name": "Pavel",
+          "lastName": "Sulc",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790499252626|62635": {
+          "memberId": 942699,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252626|62635",
+          "name": "Nico",
+          "lastName": "O'Reilly",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790499252625|62622": {
+          "memberId": 757301,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252625|62622",
+          "name": "Adam",
+          "lastName": "Hlozek",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790499252626|62627": {
+          "memberId": 498286,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252626|62627",
+          "name": "Trent",
+          "lastName": "Alexander-Arnold",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790499252625|62621": {
+          "memberId": 758474,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252625|62621",
+          "name": "Adam",
+          "lastName": "Karabec",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790499252626|62626": {
+          "memberId": 709640,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252626|62626",
+          "name": "Jude",
+          "lastName": "Bellingham",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790499252626|62637": {
+          "memberId": 944623,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252626|62637",
+          "name": "Myles",
+          "lastName": "Lewis-Skelly",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790499252625|62620": {
+          "memberId": 36427,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252625|62620",
+          "name": "Harry",
+          "lastName": "Kane",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790499252626|62629": {
+          "memberId": 425092,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252626|62629",
+          "name": "Vladimir",
+          "lastName": "Coufal",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790499252626|62628": {
+          "memberId": 513382,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252626|62628",
+          "name": "Dominic",
+          "lastName": "Calvert-Lewin",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790499252625|62619": {
+          "memberId": 910011,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252625|62619",
+          "name": "Jarell",
+          "lastName": "Quansah",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790499252626|62630": {
+          "memberId": 505851,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252626|62630",
+          "name": "Ezri",
+          "lastName": "Konsa",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790499252625|62618": {
+          "memberId": 745030,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252625|62618",
+          "name": "Anthony",
+          "lastName": "Gordon",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790499252625|62617": {
+          "memberId": 920162,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252625|62617",
+          "name": "Stepan",
+          "lastName": "Chaloupek",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790499252626|62632": {
+          "memberId": 669759,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252626|62632",
+          "name": "Bukayo",
+          "lastName": "Saka",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790499252626|62631": {
+          "memberId": 638107,
+          "memberCode": "ffffffac1b2cfffffff6|1790499252626|62631",
+          "name": "Michal",
+          "lastName": "Sadilek",
+          "role": "Player",
+          "competitor": "HOME"
+        }
+      },
+      "marketsInfo": {
+        "marketsCount": 584
+      },
+      "mainMarketId": 3509340583,
+      "electedMarkets": [
+        {
+          "marketId": 3509340583,
+          "electedType": "Match_Result",
+          "cells": 3
+        },
+        {
+          "marketId": 3577785201,
+          "electedType": "Match_Handicap",
+          "cells": 2
+        },
+        {
+          "marketId": 3577785228,
+          "electedType": "Match_Total",
+          "cells": 2
+        },
+        {
+          "marketId": 3577785199,
+          "electedType": "Double_Chance",
+          "cells": 3
+        },
+        {
+          "electedType": "To_Qualify",
+          "cells": 2
+        }
+      ],
+      "markets": {
+        "3577785228": {
+          "marketId": 3577785228,
+          "model": "MTCH_TTLG",
+          "name": "Total Goals",
+          "state": "ACTIVE",
+          "selections": {
+            "8111439018": {
+              "selId": 8111439018,
+              "name": "Under 2.5",
+              "coeff": {
+                "id": 306831354600,
+                "price": {
+                  "n": 5,
+                  "d": 4
+                }
+              }
+            },
+            "8111438974": {
+              "selId": 8111438974,
+              "name": "Over 2.5",
+              "coeff": {
+                "id": 306831354573,
+                "price": {
+                  "n": 33,
+                  "d": 50
+                }
+              }
+            }
+          },
+          "electedType": "Match_Total"
+        },
+        "3577785199": {
+          "marketId": 3577785199,
+          "model": "MTCH_DC",
+          "name": "Result",
+          "state": "ACTIVE",
+          "selections": {
+            "8111439617": {
+              "selId": 8111439617,
+              "name": "Czech Republic to Win or England to Win",
+              "coeff": {
+                "id": 306831354947,
+                "price": {
+                  "n": 11,
+                  "d": 67
+                }
+              }
+            },
+            "8111438978": {
+              "selId": 8111438978,
+              "name": "England to Win or Draw",
+              "coeff": {
+                "id": 306831354577,
+                "price": {
+                  "n": 13,
+                  "d": 200
+                }
+              }
+            },
+            "8111439615": {
+              "selId": 8111439615,
+              "name": "Czech Republic to Win or Draw",
+              "coeff": {
+                "id": 306831354946,
+                "price": {
+                  "n": 13,
+                  "d": 5
+                }
+              }
+            }
+          },
+          "electedType": "Double_Chance"
+        },
+        "3577785201": {
+          "marketId": 3577785201,
+          "model": "MTCH_HB",
+          "name": "To Win Match with Handicap",
+          "state": "ACTIVE",
+          "selections": {
+            "8111438980": {
+              "selId": 8111438980,
+              "name": "England (-1.5)",
+              "coeff": {
+                "id": 306829222234,
+                "price": {
+                  "n": 9,
+                  "d": 10
+                }
+              }
+            },
+            "8111438983": {
+              "selId": 8111438983,
+              "name": "Czech Republic (+1.5)",
+              "coeff": {
+                "id": 306829222235,
+                "price": {
+                  "n": 9,
+                  "d": 10
+                }
+              }
+            }
+          },
+          "electedType": "Match_Handicap"
+        },
+        "3509340583": {
+          "marketId": 3509340583,
+          "model": "MTCH_R",
+          "name": "Match Result",
+          "state": "ACTIVE",
+          "selections": {
+            "7953345602": {
+              "selId": 7953345602,
+              "name": "Draw",
+              "coeff": {
+                "id": 306831354811,
+                "price": {
+                  "n": 93,
+                  "d": 20
+                }
+              }
+            },
+            "7953345600": {
+              "selId": 7953345600,
+              "name": "England to Win",
+              "coeff": {
+                "id": 306833178801,
+                "price": {
+                  "n": 8,
+                  "d": 25
+                }
+              }
+            },
+            "7953345601": {
+              "selId": 7953345601,
+              "name": "Czech Republic to Win",
+              "coeff": {
+                "id": 306833260332,
+                "price": {
+                  "n": 37,
+                  "d": 4
+                }
+              }
+            }
+          },
+          "electedType": "Match_Result"
+        }
+      },
+      "marketGroups": [
+        {
+          "groupType": "OneMarketGroup",
+          "marketGroupId": 1083053542,
+          "name": "Match Result",
+          "marketGroupViewType": {
+            "table": "DEFAULT_VIEW",
+            "cell": "UP"
+          },
+          "marketId": 3509340583,
+          "columnHeaders": [],
+          "rows": [
+            {
+              "rowLabel": "",
+              "cells": [
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 7953345601,
+                  "cellLabel": "1"
+                },
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 7953345602,
+                  "cellLabel": "X"
+                },
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 7953345600,
+                  "cellLabel": "2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupType": "OneMarketGroup",
+          "marketGroupId": 1151498187,
+          "name": "Total Goals",
+          "marketGroupViewType": {
+            "table": "TABLE_VIEW"
+          },
+          "marketId": 3577785228,
+          "columnHeaders": [],
+          "rows": [
+            {
+              "rowLabel": "",
+              "cells": [
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 8111439018,
+                  "cellLabel": "2.5",
+                  "cellTitle": "Under"
+                },
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 8111438974,
+                  "cellLabel": "2.5",
+                  "cellTitle": "Over"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupType": "OneMarketGroup",
+          "marketGroupId": 1151498160,
+          "name": "To Win Match with Handicap",
+          "marketGroupViewType": {
+            "table": "DEFAULT_VIEW",
+            "cell": "LEFT"
+          },
+          "marketId": 3577785201,
+          "columnHeaders": [],
+          "rows": [
+            {
+              "rowLabel": "",
+              "cells": [
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 8111438983,
+                  "cellLabel": "+1.5",
+                  "cellTitle": "Handicap 1"
+                },
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 8111438980,
+                  "cellLabel": "-1.5",
+                  "cellTitle": "Handicap 2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupType": "OneMarketGroup",
+          "marketGroupId": 1151498158,
+          "name": "Result",
+          "marketGroupViewType": {
+            "table": "DEFAULT_VIEW",
+            "cell": "UP"
+          },
+          "marketId": 3577785199,
+          "columnHeaders": [],
+          "rows": [
+            {
+              "rowLabel": "",
+              "cells": [
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 8111439615,
+                  "cellLabel": "1X"
+                },
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 8111439617,
+                  "cellLabel": "12"
+                },
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 8111438978,
+                  "cellLabel": "X2"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "eventPartMarkets": {
+        "partIds": {
+          "stringIds": []
+        },
+        "partMap": {}
+      }
+    },
+    {
+      "treeId": 30954208,
+      "name": "Spain vs Croatia",
+      "sportCode": "Football",
+      "seo": {
+        "sport": {
+          "treeId": 11,
+          "name": "Football"
+        },
+        "tournament": {
+          "treeId": 6402497,
+          "name": "UEFA Nations League"
+        },
+        "event": {
+          "treeId": 30954208,
+          "name": "Spain vs Croatia"
+        },
+        "sportSlug": "football",
+        "champSlug": "uefa-nations-league",
+        "matchSlug": "spain-vs-croatia",
+        "product": "sport",
+        "slugEntityType": "MATCH"
+      },
+      "path": {
+        "sportTreeId": 11,
+        "tournamentTreeId": 6402497,
+        "eventTreeId": 30954208
+      },
+      "eventId": 28760103,
+      "live": false,
+      "displayTime": 1790707500000,
+      "matchScoreLabels": {
+        "main": {
+          "short": ""
+        },
+        "parts": [
+          {
+            "short": "1"
+          },
+          {
+            "short": "2"
+          }
+        ],
+        "overtime": {
+          "short": "ET"
+        },
+        "overtimes": [
+          {
+            "short": "1ET"
+          },
+          {
+            "short": "2ET"
+          }
+        ],
+        "penalty": {
+          "short": "P"
+        },
+        "total": {
+          "short": "T"
+        },
+        "partsFixed": true
+      },
+      "type": "Football",
+      "outrightFlagOnly": false,
+      "zeroMargin": false,
+      "hasBroadcasts": false,
+      "hasBroadcastExternalLink": false,
+      "hasH2H": true,
+      "header": "UEFA Nations League. League A. Group Stage",
+      "flag": "116888.png",
+      "chip": {
+        "name": "League A. Group Stage",
+        "chipCode": "6402504"
+      },
+      "homeTeam": {
+        "members": [
+          {
+            "memberId": 152039,
+            "memberCode": "1",
+            "name": "Spain",
+            "role": "Team",
+            "competitor": "HOME",
+            "logo": "8458.png"
+          },
+          {
+            "memberId": 876286,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63693",
+            "name": "Dean",
+            "lastName": "Huijsen",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 64816,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63694",
+            "name": "Rodri",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 183091,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63695",
+            "name": "Aymeric",
+            "lastName": "Laporte",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 816179,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63696",
+            "name": "Nico",
+            "lastName": "Williams",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 878051,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63697",
+            "name": "Lamine",
+            "lastName": "Yamal",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 760280,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63698",
+            "name": "Alex",
+            "lastName": "Baena",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 532637,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63700",
+            "name": "Marc",
+            "lastName": "Cucurella",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 897076,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63703",
+            "name": "Fermin",
+            "lastName": "Lopez",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 752333,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63704",
+            "name": "Martin",
+            "lastName": "Zubimendi",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 432970,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63705",
+            "name": "Fabian",
+            "lastName": "Ruiz",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 497513,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63707",
+            "name": "Daniel",
+            "lastName": "Olmo",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 292714,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63710",
+            "name": "Alejandro",
+            "lastName": "Grimaldo",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 875395,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63711",
+            "name": "Marc",
+            "lastName": "Pubill",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 579601,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63712",
+            "name": "Ferran",
+            "lastName": "Torres",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 447769,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63714",
+            "name": "Mikel",
+            "lastName": "Merino",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 654358,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63715",
+            "name": "Mikel",
+            "lastName": "Oyarzabal",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 914269,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63718",
+            "name": "Pau",
+            "lastName": "Cubarsi",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 780350,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63721",
+            "name": "Pedro",
+            "lastName": "Gonzalez Lopez",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 654358,
+            "memberCode": "ffffffac1b2d5e|1790504746122|570",
+            "name": "Mikel",
+            "lastName": "Oyarzabal",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 183091,
+            "memberCode": "ffffffac1b2d5e|1790504746125|571",
+            "name": "Aymeric",
+            "lastName": "Laporte",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 816179,
+            "memberCode": "ffffffac1b2d5e|1790504746128|572",
+            "name": "Nico",
+            "lastName": "Williams",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 752333,
+            "memberCode": "ffffffac1b2d5e|1790504746131|573",
+            "name": "Martin",
+            "lastName": "Zubimendi",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 780350,
+            "memberCode": "ffffffac1b2d5e|1790504746140|576",
+            "name": "Pedro",
+            "lastName": "Gonzalez Lopez",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 897076,
+            "memberCode": "ffffffac1b2d5e|1790504746143|577",
+            "name": "Fermin",
+            "lastName": "Lopez",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 432970,
+            "memberCode": "ffffffac1b2d5e|1790504746146|578",
+            "name": "Fabian",
+            "lastName": "Ruiz",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 875395,
+            "memberCode": "ffffffac1b2d5e|1790504746152|580",
+            "name": "Marc",
+            "lastName": "Pubill",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 292714,
+            "memberCode": "ffffffac1b2d5e|1790504746157|582",
+            "name": "Alejandro",
+            "lastName": "Grimaldo",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 760280,
+            "memberCode": "ffffffac1b2d5e|1790504746164|584",
+            "name": "Alex",
+            "lastName": "Baena",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 579601,
+            "memberCode": "ffffffac1b2d5e|1790504746172|586",
+            "name": "Ferran",
+            "lastName": "Torres",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 532637,
+            "memberCode": "ffffffac1b2d5e|1790504746178|587",
+            "name": "Marc",
+            "lastName": "Cucurella",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 64816,
+            "memberCode": "ffffffac1b2d5e|1790504746181|588",
+            "name": "Rodri",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 876286,
+            "memberCode": "ffffffac1b2d5e|1790504746184|589",
+            "name": "Dean",
+            "lastName": "Huijsen",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 878051,
+            "memberCode": "ffffffac1b2d5e|1790504746195|593",
+            "name": "Lamine",
+            "lastName": "Yamal",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 914269,
+            "memberCode": "ffffffac1b2d5e|1790504746199|594",
+            "name": "Pau",
+            "lastName": "Cubarsi",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 497513,
+            "memberCode": "ffffffac1b2d5e|1790504746205|596",
+            "name": "Daniel",
+            "lastName": "Olmo",
+            "role": "Player",
+            "competitor": "HOME"
+          },
+          {
+            "memberId": 447769,
+            "memberCode": "ffffffac1b2d5e|1790504746208|597",
+            "name": "Mikel",
+            "lastName": "Merino",
+            "role": "Player",
+            "competitor": "HOME"
+          }
+        ]
+      },
+      "awayTeam": {
+        "members": [
+          {
+            "memberId": 85733,
+            "memberCode": "3",
+            "name": "Croatia",
+            "role": "Team",
+            "competitor": "AWAY",
+            "logo": "2687.png"
+          },
+          {
+            "memberId": 754683,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63692",
+            "name": "Luka",
+            "lastName": "Sucic",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 918825,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63699",
+            "name": "Petar",
+            "lastName": "Sucic",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 274945,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63701",
+            "name": "Mateo",
+            "lastName": "Kovacic",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 435942,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63702",
+            "name": "Ante",
+            "lastName": "Budimir",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 804480,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63706",
+            "name": "Igor",
+            "lastName": "Matanovic",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 291753,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63708",
+            "name": "Mario",
+            "lastName": "Pasalic",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 753715,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63709",
+            "name": "Josko",
+            "lastName": "Gvardiol",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 274944,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63713",
+            "name": "Ivan",
+            "lastName": "Perisic",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 920447,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63716",
+            "name": "Franjo",
+            "lastName": "Ivanovic",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 20585,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63717",
+            "name": "Luka",
+            "lastName": "Modric",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 214931,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63719",
+            "name": "Andrej",
+            "lastName": "Kramaric",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 299907,
+            "memberCode": "ffffffac1b2cfffffff6|1790504748281|63720",
+            "name": "Nikola",
+            "lastName": "Vlasic",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 291753,
+            "memberCode": "ffffffac1b2d5e|1790504746134|574",
+            "name": "Mario",
+            "lastName": "Pasalic",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 435942,
+            "memberCode": "ffffffac1b2d5e|1790504746137|575",
+            "name": "Ante",
+            "lastName": "Budimir",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 214931,
+            "memberCode": "ffffffac1b2d5e|1790504746149|579",
+            "name": "Andrej",
+            "lastName": "Kramaric",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 274944,
+            "memberCode": "ffffffac1b2d5e|1790504746154|581",
+            "name": "Ivan",
+            "lastName": "Perisic",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 274945,
+            "memberCode": "ffffffac1b2d5e|1790504746160|583",
+            "name": "Mateo",
+            "lastName": "Kovacic",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 754683,
+            "memberCode": "ffffffac1b2d5e|1790504746167|585",
+            "name": "Luka",
+            "lastName": "Sucic",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 753715,
+            "memberCode": "ffffffac1b2d5e|1790504746186|590",
+            "name": "Josko",
+            "lastName": "Gvardiol",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 804480,
+            "memberCode": "ffffffac1b2d5e|1790504746189|591",
+            "name": "Igor",
+            "lastName": "Matanovic",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 918825,
+            "memberCode": "ffffffac1b2d5e|1790504746192|592",
+            "name": "Petar",
+            "lastName": "Sucic",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 299907,
+            "memberCode": "ffffffac1b2d5e|1790504746202|595",
+            "name": "Nikola",
+            "lastName": "Vlasic",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 20585,
+            "memberCode": "ffffffac1b2d5e|1790504746210|598",
+            "name": "Luka",
+            "lastName": "Modric",
+            "role": "Player",
+            "competitor": "AWAY"
+          },
+          {
+            "memberId": 920447,
+            "memberCode": "ffffffac1b2d5e|1790504746213|599",
+            "name": "Franjo",
+            "lastName": "Ivanovic",
+            "role": "Player",
+            "competitor": "AWAY"
+          }
+        ]
+      },
+      "members": {
+        "1": {
+          "memberId": 152039,
+          "memberCode": "1",
+          "name": "Spain",
+          "role": "Team",
+          "competitor": "HOME",
+          "logo": "8458.png"
+        },
+        "3": {
+          "memberId": 85733,
+          "memberCode": "3",
+          "name": "Croatia",
+          "role": "Team",
+          "competitor": "AWAY",
+          "logo": "2687.png"
+        },
+        "ffffffac1b2d5e|1790504746131|573": {
+          "memberId": 752333,
+          "memberCode": "ffffffac1b2d5e|1790504746131|573",
+          "name": "Martin",
+          "lastName": "Zubimendi",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790504746122|570": {
+          "memberId": 654358,
+          "memberCode": "ffffffac1b2d5e|1790504746122|570",
+          "name": "Mikel",
+          "lastName": "Oyarzabal",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790504746140|576": {
+          "memberId": 780350,
+          "memberCode": "ffffffac1b2d5e|1790504746140|576",
+          "name": "Pedro",
+          "lastName": "Gonzalez Lopez",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790504746208|597": {
+          "memberId": 447769,
+          "memberCode": "ffffffac1b2d5e|1790504746208|597",
+          "name": "Mikel",
+          "lastName": "Merino",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790504746128|572": {
+          "memberId": 816179,
+          "memberCode": "ffffffac1b2d5e|1790504746128|572",
+          "name": "Nico",
+          "lastName": "Williams",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790504746164|584": {
+          "memberId": 760280,
+          "memberCode": "ffffffac1b2d5e|1790504746164|584",
+          "name": "Alex",
+          "lastName": "Baena",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790504746195|593": {
+          "memberId": 878051,
+          "memberCode": "ffffffac1b2d5e|1790504746195|593",
+          "name": "Lamine",
+          "lastName": "Yamal",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790504746154|581": {
+          "memberId": 274944,
+          "memberCode": "ffffffac1b2d5e|1790504746154|581",
+          "name": "Ivan",
+          "lastName": "Perisic",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790504746149|579": {
+          "memberId": 214931,
+          "memberCode": "ffffffac1b2d5e|1790504746149|579",
+          "name": "Andrej",
+          "lastName": "Kramaric",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790504746213|599": {
+          "memberId": 920447,
+          "memberCode": "ffffffac1b2d5e|1790504746213|599",
+          "name": "Franjo",
+          "lastName": "Ivanovic",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790504746178|587": {
+          "memberId": 532637,
+          "memberCode": "ffffffac1b2d5e|1790504746178|587",
+          "name": "Marc",
+          "lastName": "Cucurella",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790504746186|590": {
+          "memberId": 753715,
+          "memberCode": "ffffffac1b2d5e|1790504746186|590",
+          "name": "Josko",
+          "lastName": "Gvardiol",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790504746146|578": {
+          "memberId": 432970,
+          "memberCode": "ffffffac1b2d5e|1790504746146|578",
+          "name": "Fabian",
+          "lastName": "Ruiz",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790504746137|575": {
+          "memberId": 435942,
+          "memberCode": "ffffffac1b2d5e|1790504746137|575",
+          "name": "Ante",
+          "lastName": "Budimir",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790504746157|582": {
+          "memberId": 292714,
+          "memberCode": "ffffffac1b2d5e|1790504746157|582",
+          "name": "Alejandro",
+          "lastName": "Grimaldo",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790504746152|580": {
+          "memberId": 875395,
+          "memberCode": "ffffffac1b2d5e|1790504746152|580",
+          "name": "Marc",
+          "lastName": "Pubill",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790504746189|591": {
+          "memberId": 804480,
+          "memberCode": "ffffffac1b2d5e|1790504746189|591",
+          "name": "Igor",
+          "lastName": "Matanovic",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790504746125|571": {
+          "memberId": 183091,
+          "memberCode": "ffffffac1b2d5e|1790504746125|571",
+          "name": "Aymeric",
+          "lastName": "Laporte",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790504746205|596": {
+          "memberId": 497513,
+          "memberCode": "ffffffac1b2d5e|1790504746205|596",
+          "name": "Daniel",
+          "lastName": "Olmo",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790504746160|583": {
+          "memberId": 274945,
+          "memberCode": "ffffffac1b2d5e|1790504746160|583",
+          "name": "Mateo",
+          "lastName": "Kovacic",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790504746210|598": {
+          "memberId": 20585,
+          "memberCode": "ffffffac1b2d5e|1790504746210|598",
+          "name": "Luka",
+          "lastName": "Modric",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790504746134|574": {
+          "memberId": 291753,
+          "memberCode": "ffffffac1b2d5e|1790504746134|574",
+          "name": "Mario",
+          "lastName": "Pasalic",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790504746199|594": {
+          "memberId": 914269,
+          "memberCode": "ffffffac1b2d5e|1790504746199|594",
+          "name": "Pau",
+          "lastName": "Cubarsi",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790504746167|585": {
+          "memberId": 754683,
+          "memberCode": "ffffffac1b2d5e|1790504746167|585",
+          "name": "Luka",
+          "lastName": "Sucic",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790504746184|589": {
+          "memberId": 876286,
+          "memberCode": "ffffffac1b2d5e|1790504746184|589",
+          "name": "Dean",
+          "lastName": "Huijsen",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790504746202|595": {
+          "memberId": 299907,
+          "memberCode": "ffffffac1b2d5e|1790504746202|595",
+          "name": "Nikola",
+          "lastName": "Vlasic",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790504746192|592": {
+          "memberId": 918825,
+          "memberCode": "ffffffac1b2d5e|1790504746192|592",
+          "name": "Petar",
+          "lastName": "Sucic",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2d5e|1790504746181|588": {
+          "memberId": 64816,
+          "memberCode": "ffffffac1b2d5e|1790504746181|588",
+          "name": "Rodri",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790504746143|577": {
+          "memberId": 897076,
+          "memberCode": "ffffffac1b2d5e|1790504746143|577",
+          "name": "Fermin",
+          "lastName": "Lopez",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2d5e|1790504746172|586": {
+          "memberId": 579601,
+          "memberCode": "ffffffac1b2d5e|1790504746172|586",
+          "name": "Ferran",
+          "lastName": "Torres",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63694": {
+          "memberId": 64816,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63694",
+          "name": "Rodri",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63695": {
+          "memberId": 183091,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63695",
+          "name": "Aymeric",
+          "lastName": "Laporte",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63696": {
+          "memberId": 816179,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63696",
+          "name": "Nico",
+          "lastName": "Williams",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63697": {
+          "memberId": 878051,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63697",
+          "name": "Lamine",
+          "lastName": "Yamal",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63692": {
+          "memberId": 754683,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63692",
+          "name": "Luka",
+          "lastName": "Sucic",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63693": {
+          "memberId": 876286,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63693",
+          "name": "Dean",
+          "lastName": "Huijsen",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63706": {
+          "memberId": 804480,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63706",
+          "name": "Igor",
+          "lastName": "Matanovic",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63707": {
+          "memberId": 497513,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63707",
+          "name": "Daniel",
+          "lastName": "Olmo",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63708": {
+          "memberId": 291753,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63708",
+          "name": "Mario",
+          "lastName": "Pasalic",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63709": {
+          "memberId": 753715,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63709",
+          "name": "Josko",
+          "lastName": "Gvardiol",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63702": {
+          "memberId": 435942,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63702",
+          "name": "Ante",
+          "lastName": "Budimir",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63703": {
+          "memberId": 897076,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63703",
+          "name": "Fermin",
+          "lastName": "Lopez",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63704": {
+          "memberId": 752333,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63704",
+          "name": "Martin",
+          "lastName": "Zubimendi",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63705": {
+          "memberId": 432970,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63705",
+          "name": "Fabian",
+          "lastName": "Ruiz",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63720": {
+          "memberId": 299907,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63720",
+          "name": "Nikola",
+          "lastName": "Vlasic",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63721": {
+          "memberId": 780350,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63721",
+          "name": "Pedro",
+          "lastName": "Gonzalez Lopez",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63700": {
+          "memberId": 532637,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63700",
+          "name": "Marc",
+          "lastName": "Cucurella",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63701": {
+          "memberId": 274945,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63701",
+          "name": "Mateo",
+          "lastName": "Kovacic",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63717": {
+          "memberId": 20585,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63717",
+          "name": "Luka",
+          "lastName": "Modric",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63718": {
+          "memberId": 914269,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63718",
+          "name": "Pau",
+          "lastName": "Cubarsi",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63719": {
+          "memberId": 214931,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63719",
+          "name": "Andrej",
+          "lastName": "Kramaric",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63713": {
+          "memberId": 274944,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63713",
+          "name": "Ivan",
+          "lastName": "Perisic",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63714": {
+          "memberId": 447769,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63714",
+          "name": "Mikel",
+          "lastName": "Merino",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63715": {
+          "memberId": 654358,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63715",
+          "name": "Mikel",
+          "lastName": "Oyarzabal",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63716": {
+          "memberId": 920447,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63716",
+          "name": "Franjo",
+          "lastName": "Ivanovic",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63698": {
+          "memberId": 760280,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63698",
+          "name": "Alex",
+          "lastName": "Baena",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63699": {
+          "memberId": 918825,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63699",
+          "name": "Petar",
+          "lastName": "Sucic",
+          "role": "Player",
+          "competitor": "AWAY"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63710": {
+          "memberId": 292714,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63710",
+          "name": "Alejandro",
+          "lastName": "Grimaldo",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63711": {
+          "memberId": 875395,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63711",
+          "name": "Marc",
+          "lastName": "Pubill",
+          "role": "Player",
+          "competitor": "HOME"
+        },
+        "ffffffac1b2cfffffff6|1790504748281|63712": {
+          "memberId": 579601,
+          "memberCode": "ffffffac1b2cfffffff6|1790504748281|63712",
+          "name": "Ferran",
+          "lastName": "Torres",
+          "role": "Player",
+          "competitor": "HOME"
+        }
+      },
+      "marketsInfo": {
+        "marketsCount": 586
+      },
+      "mainMarketId": 3509340616,
+      "electedMarkets": [
+        {
+          "marketId": 3509340616,
+          "electedType": "Match_Result",
+          "cells": 3
+        },
+        {
+          "marketId": 3577798559,
+          "electedType": "Match_Handicap",
+          "cells": 2
+        },
+        {
+          "marketId": 3577798588,
+          "electedType": "Match_Total",
+          "cells": 2
+        },
+        {
+          "marketId": 3577798558,
+          "electedType": "Double_Chance",
+          "cells": 3
+        },
+        {
+          "electedType": "To_Qualify",
+          "cells": 2
+        }
+      ],
+      "markets": {
+        "3577798588": {
+          "marketId": 3577798588,
+          "model": "MTCH_TTLG",
+          "name": "Total Goals",
+          "state": "ACTIVE",
+          "selections": {
+            "8111470410": {
+              "selId": 8111470410,
+              "name": "Over 3.5",
+              "coeff": {
+                "id": 306834047964,
+                "price": {
+                  "n": 113,
+                  "d": 100
+                }
+              }
+            },
+            "8111469656": {
+              "selId": 8111469656,
+              "name": "Under 3.5",
+              "coeff": {
+                "id": 306831066839,
+                "price": {
+                  "n": 37,
+                  "d": 50
+                }
+              }
+            }
+          },
+          "electedType": "Match_Total"
+        },
+        "3509340616": {
+          "marketId": 3509340616,
+          "model": "MTCH_R",
+          "name": "Match Result",
+          "state": "ACTIVE",
+          "selections": {
+            "7953345696": {
+              "selId": 7953345696,
+              "name": "Croatia to Win",
+              "coeff": {
+                "id": 306834047847,
+                "price": {
+                  "n": 11,
+                  "d": 1
+                }
+              }
+            },
+            "7953345697": {
+              "selId": 7953345697,
+              "name": "Spain to Win",
+              "coeff": {
+                "id": 306825433168,
+                "price": {
+                  "n": 6,
+                  "d": 25
+                }
+              }
+            },
+            "7953345698": {
+              "selId": 7953345698,
+              "name": "Draw",
+              "coeff": {
+                "id": 306830951747,
+                "price": {
+                  "n": 61,
+                  "d": 10
+                }
+              }
+            }
+          },
+          "electedType": "Match_Result"
+        },
+        "3577798559": {
+          "marketId": 3577798559,
+          "model": "MTCH_HB",
+          "name": "To Win Match with Handicap",
+          "state": "ACTIVE",
+          "selections": {
+            "8111469635": {
+              "selId": 8111469635,
+              "name": "Spain (-1.5)",
+              "coeff": {
+                "id": 306833151417,
+                "price": {
+                  "n": 31,
+                  "d": 50
+                }
+              }
+            },
+            "8111469625": {
+              "selId": 8111469625,
+              "name": "Croatia (+1.5)",
+              "coeff": {
+                "id": 306833151408,
+                "price": {
+                  "n": 27,
+                  "d": 20
+                }
+              }
+            }
+          },
+          "electedType": "Match_Handicap"
+        },
+        "3577798558": {
+          "marketId": 3577798558,
+          "model": "MTCH_DC",
+          "name": "Result",
+          "state": "ACTIVE",
+          "selections": {
+            "8111469741": {
+              "selId": 8111469741,
+              "name": "Croatia to Win or Draw",
+              "coeff": {
+                "id": 306833151460,
+                "price": {
+                  "n": 17,
+                  "d": 5
+                }
+              }
+            },
+            "8111470358": {
+              "selId": 8111470358,
+              "name": "Spain to Win or Croatia to Win",
+              "coeff": {
+                "id": 306825433563,
+                "price": {
+                  "n": 11,
+                  "d": 94
+                }
+              }
+            },
+            "8111470356": {
+              "selId": 8111470356,
+              "name": "Spain to Win or Draw",
+              "coeff": {
+                "id": 306825433561,
+                "price": {
+                  "n": 1,
+                  "d": 20
+                }
+              }
+            }
+          },
+          "electedType": "Double_Chance"
+        }
+      },
+      "marketGroups": [
+        {
+          "groupType": "OneMarketGroup",
+          "marketGroupId": 1083058380,
+          "name": "Match Result",
+          "marketGroupViewType": {
+            "table": "DEFAULT_VIEW",
+            "cell": "UP"
+          },
+          "marketId": 3509340616,
+          "columnHeaders": [],
+          "rows": [
+            {
+              "rowLabel": "",
+              "cells": [
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 7953345697,
+                  "cellLabel": "1"
+                },
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 7953345698,
+                  "cellLabel": "X"
+                },
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 7953345696,
+                  "cellLabel": "2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupType": "OneMarketGroup",
+          "marketGroupId": 1151516352,
+          "name": "Total Goals",
+          "marketGroupViewType": {
+            "table": "TABLE_VIEW"
+          },
+          "marketId": 3577798588,
+          "columnHeaders": [],
+          "rows": [
+            {
+              "rowLabel": "",
+              "cells": [
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 8111469656,
+                  "cellLabel": "3.5",
+                  "cellTitle": "Under"
+                },
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 8111470410,
+                  "cellLabel": "3.5",
+                  "cellTitle": "Over"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupType": "OneMarketGroup",
+          "marketGroupId": 1151516323,
+          "name": "To Win Match with Handicap",
+          "marketGroupViewType": {
+            "table": "DEFAULT_VIEW",
+            "cell": "LEFT"
+          },
+          "marketId": 3577798559,
+          "columnHeaders": [],
+          "rows": [
+            {
+              "rowLabel": "",
+              "cells": [
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 8111469635,
+                  "cellLabel": "-1.5",
+                  "cellTitle": "Handicap 1"
+                },
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 8111469625,
+                  "cellLabel": "+1.5",
+                  "cellTitle": "Handicap 2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupType": "OneMarketGroup",
+          "marketGroupId": 1151516322,
+          "name": "Result",
+          "marketGroupViewType": {
+            "table": "DEFAULT_VIEW",
+            "cell": "UP"
+          },
+          "marketId": 3577798558,
+          "columnHeaders": [],
+          "rows": [
+            {
+              "rowLabel": "",
+              "cells": [
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 8111470356,
+                  "cellLabel": "1X"
+                },
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 8111470358,
+                  "cellLabel": "12"
+                },
+                {
+                  "cellType": "SelectionCell",
+                  "selId": 8111469741,
+                  "cellLabel": "X2"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "eventPartMarkets": {
+        "partIds": {
+          "stringIds": []
+        },
+        "partMap": {}
+      }
+    }
+  ]
+}

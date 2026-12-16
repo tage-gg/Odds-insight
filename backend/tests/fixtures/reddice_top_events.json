@@ -1,0 +1,223 @@
+{
+  "markets": [
+    {
+      "oddIds": [
+        4436450070,
+        4436450071,
+        4436450072
+      ],
+      "headerName": "1x2",
+      "typeId": 1,
+      "sportMarketId": 70472,
+      "id": 1711928317,
+      "name": "1x2"
+    },
+    {
+      "oddIds": [
+        4436451600,
+        4436451601,
+        4436451602
+      ],
+      "headerName": "1x2",
+      "typeId": 1,
+      "sportMarketId": 70472,
+      "id": 1711928768,
+      "name": "1x2"
+    }
+  ],
+  "odds": [
+    {
+      "typeId": 1,
+      "price": 1.4167,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 46202,
+      "isDBB": true,
+      "id": 4436450070,
+      "name": "1"
+    },
+    {
+      "typeId": 2,
+      "price": 4.75,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4436450071,
+      "name": "Uavgjort"
+    },
+    {
+      "typeId": 3,
+      "price": 7.5,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 46211,
+      "isDBB": true,
+      "id": 4436450072,
+      "name": "2"
+    },
+    {
+      "typeId": 1,
+      "price": 6.6667,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 46226,
+      "isDBB": true,
+      "id": 4436451600,
+      "name": "1"
+    },
+    {
+      "typeId": 2,
+      "price": 5.0,
+      "isMB": false,
+      "oddStatus": 0,
+      "isDBB": true,
+      "id": 4436451601,
+      "name": "Uavgjort"
+    },
+    {
+      "typeId": 3,
+      "price": 1.4286,
+      "isMB": false,
+      "oddStatus": 0,
+      "competitorId": 46195,
+      "isDBB": true,
+      "id": 4436451602,
+      "name": "2"
+    }
+  ],
+  "events": [
+    {
+      "score": [],
+      "marketIds": [
+        1711928317
+      ],
+      "isBooked": true,
+      "isParlay": false,
+      "offers": [
+        {
+          "type": 5
+        },
+        {
+          "type": 6
+        }
+      ],
+      "code": 3320,
+      "hasStream": false,
+      "extId": "fp32_ar:match:605171",
+      "sc": 18668,
+      "mc": 413,
+      "rc": false,
+      "pId": 32,
+      "et": 0,
+      "hasStats": true,
+      "competitorIds": [
+        46202,
+        46211
+      ],
+      "sportId": 66,
+      "catId": 1133,
+      "champId": 5098,
+      "status": 0,
+      "startDate": "2026-09-27T18:45:00Z",
+      "id": 16926548,
+      "name": "Tyskland vs. Greece"
+    },
+    {
+      "score": [],
+      "marketIds": [
+        1711928768
+      ],
+      "isBooked": true,
+      "isParlay": false,
+      "offers": [
+        {
+          "type": 5
+        },
+        {
+          "type": 6
+        }
+      ],
+      "code": 3673,
+      "hasStream": false,
+      "extId": "fp32_ar:match:605168",
+      "sc": 18059,
+      "mc": 415,
+      "rc": false,
+      "pId": 32,
+      "et": 0,
+      "hasStats": true,
+      "competitorIds": [
+        46226,
+        46195
+      ],
+      "sportId": 66,
+      "catId": 1133,
+      "champId": 5098,
+      "status": 0,
+      "startDate": "2026-09-27T16:00:00Z",
+      "id": 16895694,
+      "name": "Serbia vs. Nederland"
+    }
+  ],
+  "sports": [
+    {
+      "catIds": [
+        1133
+      ],
+      "typeId": 1,
+      "iconName": "soccer",
+      "hasLiveEvents": false,
+      "id": 66,
+      "name": "Fotball"
+    }
+  ],
+  "categories": [
+    {
+      "champIds": [
+        5098
+      ],
+      "iso": "",
+      "hasLiveEvents": false,
+      "id": 1133,
+      "name": "Europa"
+    }
+  ],
+  "champs": [
+    {
+      "offers": [
+        {
+          "type": 6
+        }
+      ],
+      "hasLiveEvents": false,
+      "id": 5098,
+      "name": "UEFA Nations League"
+    }
+  ],
+  "competitors": [
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "GER",
+      "id": 46202,
+      "name": "Tyskland"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "GRE",
+      "id": 46211,
+      "name": "Greece"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "SRB",
+      "id": 46226,
+      "name": "Serbia"
+    },
+    {
+      "hasConfigJersey": true,
+      "abbreviation": "NED",
+      "id": 46195,
+      "name": "Nederland"
+    }
+  ]
+}

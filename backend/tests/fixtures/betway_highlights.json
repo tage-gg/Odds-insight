@@ -1,0 +1,186 @@
+{
+  "events": {
+    "17265258": {
+      "Version": 6,
+      "Id": 17265258,
+      "GroupName": "Nations League",
+      "SubCategoryName": "UEFA International Competitions",
+      "CategoryCName": "soccer",
+      "CategoryName": "Football",
+      "HomeTeamName": "Turkey",
+      "AwayTeamName": "Italy",
+      "EventName": "Turkey - Italy",
+      "Milliseconds": 1790621100000,
+      "Date": "09/28/2026",
+      "Time": "18:45",
+      "MarketCount": 0,
+      "Markets": [
+        641050819
+      ],
+      "CouponMarketId": [
+        641050819
+      ],
+      "FilterMarkets": {
+        "win-draw-win": 641050819
+      },
+      "IsSuspended": false,
+      "LiveStreamingMobileStatus": null,
+      "LiveStreamingProviderType": null,
+      "LiveStreamingDesktopStatus": null,
+      "IsOutright": false,
+      "FeedId": 68931480,
+      "SuperTournamentCName": null,
+      "SuperTournamentName": null,
+      "MarketGroups": {
+        "main-markets": {
+          "GroupName": "Main Markets",
+          "MarketIds": [
+            641050819
+          ]
+        }
+      },
+      "IsLive": false,
+      "IsPremium": false,
+      "HomeTeamCName": "turkey",
+      "AwayTeamCName": "italy",
+      "GroupCName": "uefa-nations-league",
+      "SubCategoryCName": "uefa-international-competitions",
+      "VenueTime": null,
+      "Venue": "",
+      "Title": null,
+      "IsLiveTraded": true,
+      "AmericanFormat": false,
+      "NeutralVenue": false,
+      "SurfaceCName": null,
+      "SurfaceName": "",
+      "SportVariationCName": null,
+      "SportVariationName": "",
+      "SportsRadarId": 68931480,
+      "IsVirtual": false,
+      "IsBetBuilderSupported": true
+    }
+  },
+  "markets": {
+    "641050819": {
+      "Version": 4,
+      "Id": 641050819,
+      "Title": "Win/Draw/Win",
+      "IsSuspended": false,
+      "Handicap": 0,
+      "Headers": [
+        "Turkey",
+        "Draw",
+        "Italy"
+      ],
+      "Outcomes": [
+        [
+          2645886489,
+          2645886490,
+          2645886491
+        ]
+      ],
+      "EventId": 17265258,
+      "EachWayActive": false,
+      "EachWayFractionDen": 1,
+      "EachWayPosition": 1,
+      "OutcomeGroups": {
+        "home": {
+          "outcomes": [
+            2645886489
+          ]
+        },
+        "draw": {
+          "outcomes": [
+            2645886490
+          ]
+        },
+        "away": {
+          "outcomes": [
+            2645886491
+          ]
+        }
+      },
+      "TypeCName": "win-draw-win",
+      "TemplateId": 1,
+      "MarketGroupCName": "main-markets",
+      "MarketGroupName": "Main Markets",
+      "CashOutActive": true,
+      "FixedPriceAvailable": true,
+      "StartingPriceAvailable": false,
+      "AmericanFormat": false,
+      "CouponHeaders": [
+        "Home",
+        "Draw",
+        "Away"
+      ],
+      "SituationIndex": null,
+      "IsBetBuilderSupported": true,
+      "MarketCName": "win-draw-win"
+    }
+  },
+  "outcomes": {
+    "2645886489": {
+      "Version": 16,
+      "Id": 2645886489,
+      "IsDisplay": true,
+      "IsActive": true,
+      "OddsDecimal": 2.625,
+      "OddsDecimalDisplay": "2.62",
+      "OddsNum": 13,
+      "OddsDen": 8,
+      "EventId": 17265258,
+      "MarketId": 641050819,
+      "ColumnId": 0,
+      "RowId": 0,
+      "GroupCName": null,
+      "BetName": "Turkey",
+      "CouponName": "Home",
+      "HandicapDisplay": "",
+      "Handicap": null,
+      "SortIndex": 1,
+      "TeamCName": "1"
+    },
+    "2645886490": {
+      "Version": 7,
+      "Id": 2645886490,
+      "IsDisplay": true,
+      "IsActive": true,
+      "OddsDecimal": 3.5,
+      "OddsDecimalDisplay": "3.50",
+      "OddsNum": 5,
+      "OddsDen": 2,
+      "EventId": 17265258,
+      "MarketId": 641050819,
+      "ColumnId": 1,
+      "RowId": 0,
+      "GroupCName": null,
+      "BetName": "Draw",
+      "CouponName": "Draw",
+      "HandicapDisplay": "",
+      "Handicap": null,
+      "SortIndex": 2,
+      "TeamCName": "x"
+    },
+    "2645886491": {
+      "Version": 13,
+      "Id": 2645886491,
+      "IsDisplay": true,
+      "IsActive": true,
+      "OddsDecimal": 2.5,
+      "OddsDecimalDisplay": "2.50",
+      "OddsNum": 6,
+      "OddsDen": 4,
+      "EventId": 17265258,
+      "MarketId": 641050819,
+      "ColumnId": 2,
+      "RowId": 0,
+      "GroupCName": null,
+      "BetName": "Italy",
+      "CouponName": "Away",
+      "HandicapDisplay": "",
+      "Handicap": null,
+      "SortIndex": 3,
+      "TeamCName": "2"
+    }
+  }
+}

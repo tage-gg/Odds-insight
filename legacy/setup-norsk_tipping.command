@@ -1,0 +1,18 @@
+#!/bin/zsh
+cd "$(dirname "$0")/../backend" || exit 1
+if [[ ! -x .venv/bin/python ]]; then
+    print 'Python-miljøet mangler. Kjør start-backend.command først.'
+    read -r '?Trykk Enter for å lukke.'
+    exit 1
+fi
+print 'Norsk Tipping: oppsett av lokal saldolesing.'
+print 'Logg inn selv i nettleservinduet som åpnes. Ikke del passord eller tofaktorkoder.'
+print 'Når du ser saldoen: la vinduet stå åpent og gi beskjed i chatten.'
+print 'Vent med å trykke Enter i oppsettet til saldofeltene er bekreftet.'
+.venv/bin/python -m app.account_sync setup norsk_tipping
+result=$?
+if (( result != 0 )); then
+    print 'Oppsettet ble ikke fullført.'
+fi
+read -r '?Trykk Enter for å lukke.'
+exit "$result"

@@ -1,95 +1,17 @@
-import type {
-    Fixture,
-    MatchResultSaveResult,
-    PaperBotRunRequest,
-    PaperBotRunResult,
-    PaperPortfolio,
-} from './types';
-
-const API = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
-
-async function check(r: Response) {
-    if (!r.ok) {
-        const b = await r.json().catch(() => ({}));
-        throw new Error(b.detail ?? `Request failed: ${r.status}`);
-    }
-    return r;
+const base = (import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '')) + '/api'
+export async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(base + path, {cache:'no-store', signal:AbortSignal.timeout(40000), ...options})
+  const data = await response.json()
+  if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Forespørselen feilet.')
+  return data
 }
-
-export async function getFixtures(): Promise<Fixture[]> {
-    return (await check(await fetch(`${API}/api/fixtures`))).json();
-}
-
-export async function uploadCsv(file: File) {
-    const f = new FormData();
-    f.append('file', file);
-    return (await check(await fetch(`${API}/api/import/csv`, { method: 'POST', body: f }))).json();
-}
-
-export async function resetDemo() {
-    await check(await fetch(`${API}/api/reset-demo`, { method: 'POST' }));
-}
-
-export async function refreshRealOdds() {
-    return (await check(await fetch(`${API}/api/refresh-real-odds`, { method: 'POST' }))).json();
-}
-
-export async function getPaperPortfolio(): Promise<PaperPortfolio> {
-    return (await check(await fetch(`${API}/api/paper-bot`))).json();
-}
-
-export async function runPaperBot(
-    request: PaperBotRunRequest
-): Promise<PaperBotRunResult> {
-    return (
-        await check(
-            await fetch(`${API}/api/paper-bot/run`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(request),
-            })
-        )
-    ).json();
-}
-
-export async function resetPaperBot(
-    startingBankroll: number
-): Promise<PaperPortfolio> {
-    return (
-        await check(
-            await fetch(`${API}/api/paper-bot/reset`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    starting_bankroll: startingBankroll,
-                }),
-            })
-        )
-    ).json();
-}
-
-export async function saveMatchResult(
-    fixtureId: string,
-    homeScore: number,
-    awayScore: number
-): Promise<MatchResultSaveResult> {
-    return (
-        await check(
-            await fetch(`${API}/api/match-results`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    fixture_id: fixtureId,
-                    home_score: homeScore,
-                    away_score: awayScore,
-                }),
-            })
-        )
-    ).json();
-}
+export type Source = {id:string; name:string; state:string; updated:string|null; error:string|null}
+export type Status = {black_login_pending:boolean; black_message:string|null; running:boolean; refreshing:boolean; sources:Source[]; problem:string|null;
+  completed:string|null; next_fetch:string|null; interval:number; live:boolean}
+type Ticket = {amount:string; currency:string}
+export type Pick = {link:string|null;id:string; home:string; away:string; kickoff:string; selection:string; odds:number;
+  edge:number; expires:string; references:number}
+export type Account = {method:string; pending:boolean; message:string; checked:string|null;
+  funds:{amount:string;currency:string;observed:string}|null}
+export type Details = {account:Account|null;funds:{amount:string;currency:string;observed:string}|null; ticket:Ticket|null; picks:Pick[]; commission:number|null;
+  orders:{created:string; fixture?:string; selection:string; odds:number; stake:string; currency:string; status:string; receipt?:string}[]}

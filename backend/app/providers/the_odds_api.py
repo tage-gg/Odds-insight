@@ -1,14 +1,17 @@
+import logging
+from datetime import datetime, timezone
 from typing import Any
 
 import httpx
 
-from ..config import (
-    ODDS_API_KEY,
-    ODDS_API_MARKETS,
-    ODDS_API_REGIONS,
-    ODDS_API_SPORTS,
-    ODDS_API_TOTAL_LINE,
-)
+# Retained only for legacy parser tests. No environment or account access.
+ODDS_API_KEY = None
+ODDS_API_MARKETS = "h2h,totals"
+ODDS_API_REGIONS = "uk,eu"
+ODDS_API_SPORTS = "soccer_epl"
+ODDS_API_TOTAL_LINE = 2.5
+
+logger = logging.getLogger(__name__)
 
 ODDS_API_BASE_URL = "https://api.the-odds-api.com/v4"
 
@@ -61,6 +64,8 @@ async def fetch_football_odds() -> list[dict[str, Any]]:
         "markets": markets,
         "oddsFormat": "decimal",
         "dateFormat": "iso",
+        "includeLinks": "true",
+        "includeSids": "true",
     }
 
     events: list[dict[str, Any]] = []
@@ -76,6 +81,19 @@ async def fetch_football_odds() -> list[dict[str, Any]]:
                 continue
 
             if response.status_code != 200:
+                try:
+                    error = response.json()
+                except ValueError:
+                    error = {}
+                if isinstance(error, dict) and error.get("error_code") == "OUT_OF_USAGE_CREDITS":
+                    message = (
+                        "The Odds API: Du er tom for API-credits. "
+                        "Vent til kvoten fornyes, eller sjekk abonnementet ditt. "
+                        "Du kan fortsatt bruke Scan saved odds uten API-credits."
+                    )
+                    # Log only our message, never a request URL containing the API key.
+                    logger.warning(message)
+                    raise RuntimeError(message)
                 raise RuntimeError(
                     "Odds API error "
                     f"{response.status_code} for {sport}: "
@@ -179,6 +197,22 @@ def _extract_total_prices(
     return over_odds, under_odds
 
 
+def _quote_updated_at(bookmaker, markets):
+    timestamps = []
+    for market in markets:
+        if market is None:
+            continue
+        value = market.get("last_update") or bookmaker.get("last_update")
+        try:
+            timestamp = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+            if timestamp.tzinfo is None:
+                return None
+            timestamps.append(timestamp.astimezone(timezone.utc))
+        except (TypeError, ValueError):
+            return None
+    return min(timestamps).isoformat() if timestamps else None
+
+
 def convert_odds_api_to_rows(
     events: list[dict[str, Any]],
 ) -> list[tuple]:
@@ -241,6 +275,9 @@ def convert_odds_api_to_rows(
                     else None,
                     over_odds,
                     under_odds,
+                    _quote_updated_at(bookmaker, [
+                        h2h_market, totals_market if over_odds and under_odds else None,
+                    ]),
                 )
             )
 

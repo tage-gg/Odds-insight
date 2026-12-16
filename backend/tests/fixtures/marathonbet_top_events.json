@@ -1,0 +1,431 @@
+{
+  "items": [
+    {
+      "treeId": 11,
+      "name": "Football",
+      "sportCode": "Football",
+      "seo": {
+        "sport": {
+          "treeId": 11,
+          "name": "Football"
+        },
+        "sportSlug": "football",
+        "product": "sport",
+        "slugEntityType": "SPORT"
+      },
+      "path": {
+        "sportTreeId": 11
+      },
+      "emoji": "103667.png",
+      "logo": "106123.png",
+      "hasLiveEvents": false,
+      "events": [
+        {
+          "treeId": 30221691,
+          "name": "Denmark vs Wales",
+          "sportCode": "Football",
+          "seo": {
+            "sport": {
+              "treeId": 11,
+              "name": "Football"
+            },
+            "tournament": {
+              "treeId": 6402497,
+              "name": "UEFA Nations League"
+            },
+            "event": {
+              "treeId": 30221691,
+              "name": "Denmark vs Wales"
+            },
+            "sportSlug": "football",
+            "champSlug": "uefa-nations-league",
+            "matchSlug": "denmark-vs-wales",
+            "product": "sport",
+            "slugEntityType": "MATCH"
+          },
+          "path": {
+            "sportTreeId": 11,
+            "tournamentTreeId": 6402497,
+            "eventTreeId": 30221691
+          },
+          "eventId": 28236971,
+          "live": false,
+          "displayTime": 1790524800000,
+          "matchScoreLabels": {
+            "main": {
+              "short": ""
+            },
+            "parts": [
+              {
+                "short": "1"
+              },
+              {
+                "short": "2"
+              }
+            ],
+            "overtime": {
+              "short": "ET"
+            },
+            "overtimes": [
+              {
+                "short": "1ET"
+              },
+              {
+                "short": "2ET"
+              }
+            ],
+            "penalty": {
+              "short": "P"
+            },
+            "total": {
+              "short": "T"
+            },
+            "partsFixed": true
+          },
+          "type": "Football",
+          "outrightFlagOnly": false,
+          "zeroMargin": false,
+          "hasBroadcasts": false,
+          "hasBroadcastExternalLink": false,
+          "hasH2H": true,
+          "header": "UEFA Nations League. League A. Group Stage",
+          "flag": "116888.png",
+          "chip": {
+            "name": "League A. Group Stage",
+            "chipCode": "6402504"
+          },
+          "homeTeam": {
+            "members": [
+              {
+                "memberId": 85742,
+                "memberCode": "1",
+                "name": "Denmark",
+                "role": "Team",
+                "competitor": "HOME",
+                "logo": "2857.png"
+              }
+            ]
+          },
+          "awayTeam": {
+            "members": [
+              {
+                "memberId": 85756,
+                "memberCode": "3",
+                "name": "Wales",
+                "role": "Team",
+                "competitor": "AWAY",
+                "logo": "9689.png"
+              }
+            ]
+          },
+          "marketsInfo": {
+            "marketsCount": 484
+          },
+          "mainMarketId": 3440830412,
+          "electedMarkets": [
+            {
+              "marketId": 3440830412,
+              "electedType": "Match_Result",
+              "cells": 3
+            },
+            {
+              "marketId": 3497762105,
+              "electedType": "Match_Handicap",
+              "cells": 2
+            },
+            {
+              "marketId": 3497762129,
+              "electedType": "Match_Total",
+              "cells": 2
+            },
+            {
+              "marketId": 3497762104,
+              "electedType": "Double_Chance",
+              "cells": 3
+            },
+            {
+              "electedType": "To_Qualify",
+              "cells": 2
+            }
+          ],
+          "markets": {
+            "3497762129": {
+              "marketId": 3497762129,
+              "model": "MTCH_TTLG",
+              "name": "Total Goals",
+              "state": "ACTIVE",
+              "selections": {
+                "7926574672": {
+                  "selId": 7926574672,
+                  "name": "Under 2.5",
+                  "coeff": {
+                    "id": 306277795329,
+                    "price": {
+                      "n": 53,
+                      "d": 50
+                    }
+                  }
+                },
+                "7926574629": {
+                  "selId": 7926574629,
+                  "name": "Over 2.5",
+                  "coeff": {
+                    "id": 306193839704,
+                    "price": {
+                      "n": 39,
+                      "d": 50
+                    }
+                  }
+                }
+              },
+              "electedType": "Match_Total"
+            },
+            "3440830412": {
+              "marketId": 3440830412,
+              "model": "MTCH_R",
+              "name": "Match Result",
+              "state": "ACTIVE",
+              "selections": {
+                "7794997755": {
+                  "selId": 7794997755,
+                  "name": "Wales to Win",
+                  "coeff": {
+                    "id": 306280657163,
+                    "price": {
+                      "n": 31,
+                      "d": 5
+                    }
+                  }
+                },
+                "7794997757": {
+                  "selId": 7794997757,
+                  "name": "Draw",
+                  "coeff": {
+                    "id": 306269505923,
+                    "price": {
+                      "n": 37,
+                      "d": 10
+                    }
+                  }
+                },
+                "7794997756": {
+                  "selId": 7794997756,
+                  "name": "Denmark to Win",
+                  "coeff": {
+                    "id": 306269505819,
+                    "price": {
+                      "n": 47,
+                      "d": 100
+                    }
+                  }
+                }
+              },
+              "electedType": "Match_Result"
+            },
+            "3497762104": {
+              "marketId": 3497762104,
+              "model": "MTCH_DC",
+              "name": "Result",
+              "state": "ACTIVE",
+              "selections": {
+                "7926575247": {
+                  "selId": 7926575247,
+                  "name": "Denmark to Win or Wales to Win",
+                  "coeff": {
+                    "id": 306134273878,
+                    "price": {
+                      "n": 11,
+                      "d": 50
+                    }
+                  }
+                },
+                "7926575245": {
+                  "selId": 7926575245,
+                  "name": "Denmark to Win or Draw",
+                  "coeff": {
+                    "id": 306269506049,
+                    "price": {
+                      "n": 9,
+                      "d": 79
+                    }
+                  }
+                },
+                "7926574632": {
+                  "selId": 7926574632,
+                  "name": "Wales to Win or Draw",
+                  "coeff": {
+                    "id": 306269505696,
+                    "price": {
+                      "n": 181,
+                      "d": 100
+                    }
+                  }
+                }
+              },
+              "electedType": "Double_Chance"
+            },
+            "3497762105": {
+              "marketId": 3497762105,
+              "model": "MTCH_HB",
+              "name": "To Win Match with Handicap",
+              "state": "ACTIVE",
+              "selections": {
+                "7926574528": {
+                  "selId": 7926574528,
+                  "name": "Denmark (-1)",
+                  "coeff": {
+                    "id": 306269505634,
+                    "price": {
+                      "n": 37,
+                      "d": 50
+                    }
+                  }
+                },
+                "7926574518": {
+                  "selId": 7926574518,
+                  "name": "Wales (+1)",
+                  "coeff": {
+                    "id": 306269505628,
+                    "price": {
+                      "n": 11,
+                      "d": 10
+                    }
+                  }
+                }
+              },
+              "electedType": "Match_Handicap"
+            }
+          },
+          "marketGroups": [
+            {
+              "groupType": "OneMarketGroup",
+              "marketGroupId": 511818324,
+              "name": "Match Result",
+              "marketGroupViewType": {
+                "table": "DEFAULT_VIEW",
+                "cell": "UP"
+              },
+              "marketId": 3440830412,
+              "columnHeaders": [],
+              "rows": [
+                {
+                  "rowLabel": "",
+                  "cells": [
+                    {
+                      "cellType": "SelectionCell",
+                      "selId": 7794997756,
+                      "cellLabel": "1"
+                    },
+                    {
+                      "cellType": "SelectionCell",
+                      "selId": 7794997757,
+                      "cellLabel": "X"
+                    },
+                    {
+                      "cellType": "SelectionCell",
+                      "selId": 7794997755,
+                      "cellLabel": "2"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "groupType": "OneMarketGroup",
+              "marketGroupId": 568750041,
+              "name": "Total Goals",
+              "marketGroupViewType": {
+                "table": "TABLE_VIEW"
+              },
+              "marketId": 3497762129,
+              "columnHeaders": [],
+              "rows": [
+                {
+                  "rowLabel": "",
+                  "cells": [
+                    {
+                      "cellType": "SelectionCell",
+                      "selId": 7926574672,
+                      "cellLabel": "2.5",
+                      "cellTitle": "Under"
+                    },
+                    {
+                      "cellType": "SelectionCell",
+                      "selId": 7926574629,
+                      "cellLabel": "2.5",
+                      "cellTitle": "Over"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "groupType": "OneMarketGroup",
+              "marketGroupId": 568750017,
+              "name": "To Win Match with Handicap",
+              "marketGroupViewType": {
+                "table": "DEFAULT_VIEW",
+                "cell": "LEFT"
+              },
+              "marketId": 3497762105,
+              "columnHeaders": [],
+              "rows": [
+                {
+                  "rowLabel": "",
+                  "cells": [
+                    {
+                      "cellType": "SelectionCell",
+                      "selId": 7926574528,
+                      "cellLabel": "-1.0",
+                      "cellTitle": "Handicap 1"
+                    },
+                    {
+                      "cellType": "SelectionCell",
+                      "selId": 7926574518,
+                      "cellLabel": "+1.0",
+                      "cellTitle": "Handicap 2"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "groupType": "OneMarketGroup",
+              "marketGroupId": 568750016,
+              "name": "Result",
+              "marketGroupViewType": {
+                "table": "DEFAULT_VIEW",
+                "cell": "UP"
+              },
+              "marketId": 3497762104,
+              "columnHeaders": [],
+              "rows": [
+                {
+                  "rowLabel": "",
+                  "cells": [
+                    {
+                      "cellType": "SelectionCell",
+                      "selId": 7926575245,
+                      "cellLabel": "1X"
+                    },
+                    {
+                      "cellType": "SelectionCell",
+                      "selId": 7926575247,
+                      "cellLabel": "12"
+                    },
+                    {
+                      "cellType": "SelectionCell",
+                      "selId": 7926574632,
+                      "cellLabel": "X2"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemId": "11"
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+[
+  {
+    "id": "1102602",
+    "active": true,
+    "closed": false,
+    "archived": false,
+    "tags": [
+      {
+        "slug": "sports"
+      },
+      {
+        "slug": "games"
+      },
+      {
+        "slug": "soccer"
+      },
+      {
+        "slug": "ukraine-premier-liha"
+      }
+    ],
+    "startTime": "2026-10-12T10:00:00Z",
+    "teams": [
+      {
+        "name": "FK Livyi Bereh",
+        "ordering": "home"
+      },
+      {
+        "name": "FK Zorya Luhansk",
+        "ordering": "away"
+      }
+    ],
+    "series": [
+      {
+        "title": "Ukraine Premier Liha"
+      }
+    ],
+    "markets": [
+      {
+        "id": "5120358",
+        "slug": "ukr1-liv-zor-2026-10-12-liv",
+        "sportsMarketType": "moneyline",
+        "marketMetadata": {
+          "opticOddsFixtureId": "20261012D7AF9AC9",
+          "opticOddsMarketId": "moneyline_3-way",
+          "opticOddsMarketName": "Moneyline 3-Way",
+          "opticOddsSelection": "FK Livyi Bereh",
+          "opticOddsSelectionLine": "home",
+          "opticOddsTeamId": "A15A2B5C0070"
+        },
+        "active": true,
+        "closed": false,
+        "archived": false,
+        "acceptingOrders": true,
+        "enableOrderBook": true,
+        "outcomes": "[\"Yes\", \"No\"]",
+        "gameStartTime": "2026-10-12 10:00:00+00",
+        "description": "In the upcoming game, scheduled for October 12, 2026\nIf FK Livyi Bereh wins, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf the game is postponed, this market will remain open until the game has been completed.\nIf the game is canceled entirely, with no make-up game, this market will resolve \"No\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nThe primary resolution source for this market is the official statistics of the event as recognized by the governing body or event organizers. However, if the governing body or event organizers have not published final match statistics within 2 hours after the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used instead. All markets will settle based on the official final result as recognized by the governing body or event organizers. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to \"Draw\" where applicable.",
+        "updatedAt": "2026-09-29T09:54:39.250673Z",
+        "bestAsk": 0.95,
+        "outcomePrices": "[\"0.485\", \"0.515\"]",
+        "feesEnabled": true,
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.05,
+          "takerOnly": true,
+          "rebateRate": 0.15
+        }
+      },
+      {
+        "id": "5120359",
+        "slug": "ukr1-liv-zor-2026-10-12-draw",
+        "sportsMarketType": "moneyline",
+        "marketMetadata": {
+          "opticOddsFixtureId": "20261012D7AF9AC9",
+          "opticOddsMarketId": "moneyline_3-way",
+          "opticOddsMarketName": "Moneyline 3-Way",
+          "opticOddsSelection": "Draw",
+          "opticOddsSelectionLine": "draw"
+        },
+        "active": true,
+        "closed": false,
+        "archived": false,
+        "acceptingOrders": true,
+        "enableOrderBook": true,
+        "outcomes": "[\"Yes\", \"No\"]",
+        "gameStartTime": "2026-10-12 10:00:00+00",
+        "description": "In the upcoming game, scheduled for October 12, 2026\nIf the game ends in a draw, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf the game is postponed, this market will remain open until the game has been completed.\nIf the game is canceled entirely, with no make-up game, this market will resolve to \"Yes\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nThe primary resolution source for this market is the official statistics of the event as recognized by the governing body or event organizers. However, if the governing body or event organizers have not published final match statistics within 2 hours after the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used instead. All markets will settle based on the official final result as recognized by the governing body or event organizers. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to \"Draw\" where applicable.",
+        "updatedAt": "2026-09-29T09:54:39.250673Z",
+        "bestAsk": 0.97,
+        "outcomePrices": "[\"0.5\", \"0.5\"]",
+        "feesEnabled": true,
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.05,
+          "takerOnly": true,
+          "rebateRate": 0.15
+        }
+      },
+      {
+        "id": "5120360",
+        "slug": "ukr1-liv-zor-2026-10-12-zor",
+        "sportsMarketType": "moneyline",
+        "marketMetadata": {
+          "opticOddsFixtureId": "20261012D7AF9AC9",
+          "opticOddsMarketId": "moneyline_3-way",
+          "opticOddsMarketName": "Moneyline 3-Way",
+          "opticOddsSelection": "FK Zorya Luhansk",
+          "opticOddsSelectionLine": "away",
+          "opticOddsTeamId": "C80C42E87C41"
+        },
+        "active": true,
+        "closed": false,
+        "archived": false,
+        "acceptingOrders": true,
+        "enableOrderBook": true,
+        "outcomes": "[\"Yes\", \"No\"]",
+        "gameStartTime": "2026-10-12 10:00:00+00",
+        "description": "In the upcoming game, scheduled for October 12, 2026\nIf FK Zorya Luhansk wins, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf the game is postponed, this market will remain open until the game has been completed.\nIf the game is canceled entirely, with no make-up game, this market will resolve \"No\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nThe primary resolution source for this market is the official statistics of the event as recognized by the governing body or event organizers. However, if the governing body or event organizers have not published final match statistics within 2 hours after the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used instead. All markets will settle based on the official final result as recognized by the governing body or event organizers. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to \"Draw\" where applicable.",
+        "updatedAt": "2026-09-29T09:54:39.250673Z",
+        "bestAsk": 0.96,
+        "outcomePrices": "[\"0.49\", \"0.51\"]",
+        "feesEnabled": true,
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.05,
+          "takerOnly": true,
+          "rebateRate": 0.15
+        }
+      }
+    ],
+    "slug": "ukr1-liv-zor-2026-10-12"
+  }
+]
