@@ -1,66 +1,14 @@
 import asyncio
 import copy
 import json
-import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
-from fastapi.testclient import TestClient
-from backend.app import database as db
-from backend.tests.legacy_main import app
-from backend.app.providers.betway import normalize_api, extract_snapshot, fetch_quotes, request_payload, normalize_league, extract_league, extract_leagues, ALL_URL, GROUP_PREFIX
-from backend.app.recommendations import get_recommendations
-from backend.app.service import _insert_rows
-from backend.app.bookmakers import reference_family, is_funded_bookmaker, safe_link
+from backend.app.providers.betway import fetch_quotes, request_payload, normalize_league, extract_league, extract_leagues, ALL_URL, GROUP_PREFIX
 
 NOW = datetime(2026, 9, 28, 10, tzinfo=timezone.utc)
-FIXTURE = json.loads((Path(__file__).parent / 'fixtures/betway_highlights.json').read_text())
-
-
-class ParserTests(unittest.TestCase):
-    def test_recorded_response(self):
-        quotes, skipped = normalize_api(FIXTURE, NOW)
-        self.assertEqual((len(quotes), skipped), (3, 0))
-        self.assertEqual([q.selection for q in quotes], ['Turkey', 'Uavgjort', 'Italy'])
-        self.assertEqual(quotes[0].decimal_odds, 2.625)
-        self.assertEqual(quotes[0].kickoff.isoformat(), '2026-09-28T18:45:00+00:00')
-        self.assertEqual(reference_family('Betway UK'), 'betway')
-        self.assertTrue(is_funded_bookmaker('Betway'))
-        self.assertIsNone(safe_link('betway', 'https://betway.com.evil.test/'))
-
-    def test_ineligible_events_and_markets(self):
-        for table, field, value in [
-            ('events', 'IsLive', True), ('events', 'IsVirtual', True),
-            ('events', 'IsOutright', True), ('events', 'IsSuspended', True),
-            ('events', 'CategoryCName', 'tennis'), ('events', 'Milliseconds', 1),
-            ('markets', 'TypeCName', 'first-half-win-draw-win'),
-            ('markets', 'IsSuspended', True), ('markets', 'EventId', 1),
-            ('outcomes', 'IsActive', False), ('outcomes', 'IsDisplay', False),
-            ('outcomes', 'OddsDecimal', True), ('outcomes', 'OddsDecimal', float('nan')),
-            ('outcomes', 'OddsDecimal', 1), ('outcomes', 'MarketId', 1),
-            ('outcomes', 'BetName', 'Wrong team')]:
-            with self.subTest(table=table, field=field):
-                data = copy.deepcopy(FIXTURE)
-                next(iter(data[table].values()))[field] = value
-                self.assertEqual(normalize_api(data, NOW), ([], 1))
-        data = copy.deepcopy(FIXTURE)
-        data['outcomes'].pop(next(iter(data['outcomes'])))
-        self.assertEqual(normalize_api(data, NOW), ([], 1))
-
-    def test_flight_extraction_split_chunks_duplicate_and_unknown_format(self):
-        record = '2e:' + json.dumps(['$', '$L57', None, {'initialData': {'emos': FIXTURE}}]) + '\n'
-        def html(chunks):
-            return ''.join('<script>self.__next_f.push(' + json.dumps([1, c]) + ')</script>' for c in chunks)
-        self.assertEqual(extract_snapshot(html([record[:50], record[50:]])), FIXTURE)
-        self.assertEqual(extract_snapshot(html([record, record])), FIXTURE)
-        changed = copy.deepcopy(FIXTURE)
-        next(iter(changed['outcomes'].values()))['OddsDecimal'] = 9
-        with self.assertRaises(ValueError):
-            extract_snapshot(html([record, '30:' + json.dumps({'emos': changed})]))
-        with self.assertRaises(ValueError):
-            extract_snapshot('<html>Access denied</html>')
 
 
 class FetchTests(unittest.IsolatedAsyncioTestCase):
@@ -126,60 +74,6 @@ class FetchTests(unittest.IsolatedAsyncioTestCase):
             with patch('asyncio.create_subprocess_exec', return_value=process):
                 with self.assertRaisesRegex(RuntimeError, f'HTTP 404 for {page}'):
                     await request_payload(url)
-
-
-class IntegrationTests(unittest.TestCase):
-    def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.original = db.DATA_DIR, db.DATABASE_PATH
-        db.DATA_DIR = Path(self.temp.name)
-        db.DATABASE_PATH = db.DATA_DIR / 'test.db'
-        db.initialize_database()
-        self.client = TestClient(app)
-        self.clock = patch('backend.app.betway.utcnow', return_value=NOW)
-        self.clock.start()
-        self.quotes, _ = normalize_api(FIXTURE, NOW)
-
-    def tearDown(self):
-        self.clock.stop()
-        db.DATA_DIR, db.DATABASE_PATH = self.original
-        self.temp.cleanup()
-
-    def refresh(self, quotes):
-        with patch('backend.app.betway.fetch_quotes', new=AsyncMock(return_value=(quotes, 0))):
-            return self.client.post('/api/betway/refresh')
-
-    def test_refresh_failure_preserves_prices_and_rate_limits(self):
-        self.assertEqual(self.refresh(self.quotes).status_code, 200)
-        self.assertEqual(self.refresh(self.quotes).status_code, 429)
-        with db.database() as c:
-            c.execute('UPDATE betway_sync SET last_attempt=NULL')
-        with patch('backend.app.betway.fetch_quotes', new=AsyncMock(side_effect=RuntimeError('HTTP failed'))):
-            self.assertEqual(self.client.post('/api/betway/refresh').status_code, 502)
-        feed = self.client.get('/api/betway/odds').json()
-        self.assertEqual(len(feed['quotes']), 3)
-        self.assertEqual(feed['status']['error'], 'HTTP failed')
-        self.assertEqual(feed['quotes'][0]['observed_at'], self.quotes[0].model_dump(mode='json')['observed_at'])
-
-    def test_success_replaces_snapshot_and_shared_analysis_uses_betway(self):
-        self.assertEqual(self.refresh(self.quotes).status_code, 200)
-        q = self.quotes[0].model_copy(update={'decimal_odds': 2.4})
-        with db.database() as c:
-            c.execute('UPDATE betway_sync SET last_attempt=NULL')
-        self.assertEqual(self.refresh([q]).status_code, 200)
-        self.assertEqual(len(self.client.get('/api/betway/odds').json()['quotes']), 1)
-        _insert_rows([('ref', q.league, q.kickoff.isoformat(), q.home_team, q.away_team, name,
-                      2., 3.4, 4., 2.5, 1.9, 1.9, NOW.isoformat()) for name in ['Ref A', 'Ref B', 'Ref C']], source='live')
-        with db.database() as c:
-            c.execute('UPDATE odds SET captured_at=?', (NOW.isoformat(),))
-        feed = get_recommendations(NOW)
-        self.assertEqual(len(feed.recommendations), 1)
-        self.assertEqual(feed.recommendations[0].bookmaker_id, 'betway')
-        self.assertEqual(feed.recommendations[0].quote_source, 'betway:public-overview')
-        self.assertEqual(get_recommendations(NOW + timedelta(minutes=6)).recommendations, [])
-        with db.database() as c:
-            c.execute("DELETE FROM odds WHERE bookmaker='Ref C'")
-        self.assertEqual(get_recommendations(NOW).recommendations, [])
 
 
 LEAGUE = json.loads((Path(__file__).parent / 'fixtures/betway_league.json').read_text())

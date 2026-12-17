@@ -11,7 +11,8 @@ from fastapi import HTTPException
 
 from .database import database
 from .account_api import betfair_session, SessionExpired
-from .providers.betfair import catalogue, utcnow, ReddiceQuote, URL, BetfairError
+from .providers.betfair import catalogue, utcnow, URL, BetfairError
+from .models import MarketQuote
 
 
 credentials = betfair_session.credentials
@@ -90,7 +91,7 @@ async def fetch_quotes():
                 if ladder.keys() != meta['selections'].keys():
                     continue
                 for sid, label in meta['selections'].items():
-                    quotes.append(ReddiceQuote(id=f'betfair:{mid}:{sid}', event_id=f'betfair:{mid}',
+                    quotes.append(MarketQuote(id=f'betfair:{mid}:{sid}', event_id=f'betfair:{mid}',
                         home_team=meta['home'], away_team=meta['away'], league=meta['league'],
                         kickoff=meta['kickoff'], market='1X2', selection=label,
                         decimal_odds=ladder[sid]['price'], observed_at=observed, source_url=URL))

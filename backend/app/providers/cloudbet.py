@@ -7,7 +7,7 @@ from decimal import Decimal
 
 import httpx
 
-from .reddice import ReddiceQuote
+from ..models import MarketQuote
 
 BASE = 'https://sports-api.cloudbet.com/pub/'
 MARKET = 'soccer.match_odds'
@@ -73,7 +73,7 @@ def parse_event(event, stamp, league=''):
         prices[outcome] = row['price']
     if prices.keys() != names.keys():
         return []
-    return [ReddiceQuote(id=f'cloudbet:{eid}:{side}', event_id=f'cloudbet:{eid}',
+    return [MarketQuote(id=f'cloudbet:{eid}:{side}', event_id=f'cloudbet:{eid}',
             league=(event.get('competition') or {}).get('name') or league or 'Fotball',
             home_team=home, away_team=away, kickoff=kickoff, market='1X2',
             selection=name, decimal_odds=prices[side], observed_at=stamp,

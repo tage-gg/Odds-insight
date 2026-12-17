@@ -5,7 +5,7 @@ import os
 import re
 from urllib.parse import urlsplit
 
-from .accounts import parse_amount
+from .balances import parse_amount
 from .config import DATA_DIR
 from .providers.betinasia import URL, save_session_token, token_from_websocket
 

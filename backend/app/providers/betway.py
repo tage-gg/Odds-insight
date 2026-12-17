@@ -11,7 +11,7 @@ from email.utils import parsedate_to_datetime
 from datetime import datetime, timedelta, timezone
 from math import isfinite
 
-from .reddice import ReddiceQuote
+from ..models import MarketQuote
 
 URL = 'https://betway.com/g/en/sports'
 ALL_URL = URL + '/cat/soccer/all'
@@ -52,104 +52,14 @@ def response_time(headers, now):
         raise UnavailableLeague('Betway mangler en fersk serverdato.') from None
 
 
-class BetwayQuote(ReddiceQuote):
+class BetwayQuote(MarketQuote):
     source_url: str = URL
-
-
-def extract_snapshot(html):
-    chunks = re.findall(r'self\.__next_f\.push\((\[1,.*?\])\)</script>', html, re.DOTALL)
-    stream = ''.join(json.loads(chunk)[1] for chunk in chunks)
-    tables = {key: {} for key in ('events', 'markets', 'outcomes')}
-    found = False
-
-    def walk(value):
-        nonlocal found
-        if isinstance(value, dict):
-            emos = value.get('emos')
-            if isinstance(emos, dict):
-                found = True
-                for key in tables:
-                    if not isinstance(emos.get(key), dict):
-                        raise ValueError('Unknown Betway table')
-                    for identity, row in emos[key].items():
-                        old = tables[key].get(identity)
-                        if old is not None and old != row:
-                            raise ValueError('Conflicting Betway snapshots')
-                        tables[key][identity] = row
-            for child in value.values():
-                walk(child)
-        elif isinstance(value, list):
-            for child in value:
-                walk(child)
-
-    for line in stream.splitlines():
-        try:
-            value = json.loads(line.split(':', 1)[1])
-        except (ValueError, IndexError):
-            continue  # Flight module references and text records are not JSON data.
-        walk(value)
-    if not found:
-        raise ValueError('Missing Betway snapshot')
-    return tables
 
 
 def identifier(value):
     if type(value) is not int or value <= 0:
         raise ValueError('Invalid Betway ID')
     return value
-
-
-def normalize_api(payload, now=None):
-    if isinstance(payload, dict) and 'scoreboards' in payload:
-        return normalize_league(payload, now)
-    now = now or datetime.now(timezone.utc)
-    if not isinstance(payload, dict) or any(not isinstance(payload.get(k), dict) for k in ('events', 'markets', 'outcomes')):
-        raise ValueError('Unknown Betway snapshot')
-    quotes, skipped = [], 0
-    for key, event in payload['events'].items():
-        try:
-            eid = identifier(event['Id'])
-            if str(eid) != key or event['CategoryCName'] != 'soccer':
-                raise ValueError('Not football')
-            if any(event[k] is not False for k in ('IsLive', 'IsOutright', 'IsVirtual', 'IsSuspended')):
-                raise ValueError('Not open prematch football')
-            if type(event['Milliseconds']) is not int:
-                raise ValueError('Invalid kickoff')
-            kickoff = datetime.fromtimestamp(event['Milliseconds'] / 1000, timezone.utc)
-            if not now < kickoff <= now + timedelta(days=180):
-                raise ValueError('Not upcoming')
-            home, away, league = (event[k] for k in ('HomeTeamName', 'AwayTeamName', 'GroupName'))
-            if not all(isinstance(v, str) and v.strip() for v in (home, away, league)) or home.casefold() == away.casefold():
-                raise ValueError('Invalid teams or league')
-            mid = identifier(event['FilterMarkets']['win-draw-win'])
-            market = payload['markets'][str(mid)]
-            if (mid not in event['Markets'] or market['Id'] != mid or market['EventId'] != eid
-                    or market['TypeCName'] != 'win-draw-win' or market['MarketCName'] != 'win-draw-win'
-                    or market['Title'] != 'Win/Draw/Win' or market['Handicap'] != 0
-                    or market['IsSuspended'] is not False):
-                raise ValueError('Not full-time match result')
-            groups = market['OutcomeGroups']
-            if set(groups) != {'home', 'draw', 'away'} or any(len(groups[k]['outcomes']) != 1 for k in groups):
-                raise ValueError('Incomplete 1X2')
-            ids = [identifier(groups[k]['outcomes'][0]) for k in ('home', 'draw', 'away')]
-            if len(set(ids)) != 3 or market['Outcomes'] != [ids]:
-                raise ValueError('Ambiguous outcomes')
-            batch = []
-            for oid, name, label in zip(ids, (home, 'Draw', away), (home, 'Uavgjort', away)):
-                outcome = payload['outcomes'][str(oid)]
-                if (outcome['Id'] != oid or outcome['EventId'] != eid or outcome['MarketId'] != mid
-                        or outcome['BetName'] != name or outcome['IsDisplay'] is not True or outcome['IsActive'] is not True):
-                    raise ValueError('Inactive or mismatched outcome')
-                price = outcome['OddsDecimal']
-                if type(price) not in (float, int) or not isfinite(price) or not 1 < price <= 1000:
-                    raise ValueError('Invalid price')
-                batch.append(BetwayQuote(id=f'betway:{eid}:{mid}:{oid}', event_id=f'betway:{eid}',
-                    league=league, home_team=home, away_team=away, kickoff=kickoff,
-                    market='1X2', selection=label, decimal_odds=price, observed_at=now))
-            quotes.extend(batch)
-        except (KeyError, TypeError, ValueError, OverflowError, OSError):
-            skipped += 1
-    return quotes, skipped
 
 
 def extract_league(html, field="matchEmos"):

@@ -30,3 +30,6 @@ PROJECT_GUIDE.md
 
 # Private account browser sessions and local balance selectors
 backend/data/accounts/
+
+# TypeScript build metadata
+*.tsbuildinfo

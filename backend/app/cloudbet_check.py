@@ -3,7 +3,7 @@ import asyncio
 from collections import Counter
 from datetime import datetime, timezone, timedelta
 
-from . import config
+from . import config  # Load backend/.env before checking the feed key.
 from .providers import cloudbet as feed
 
 

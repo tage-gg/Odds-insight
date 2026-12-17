@@ -1,88 +1,18 @@
-"""Fetch public RedDice/Altenar odds JSON; retain DOM parsing for manual imports."""
-import httpx
-import hashlib
-import re
+"""Public RedDice/Altenar football prices."""
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+import httpx
+
+from ..models import MarketQuote
 
 URL = 'https://www.reddice.com/no/sports/odds'
 API_URL = 'https://sb2frontend-altenar2.biahosted.com/api/widget/GetEvents'
 OSLO = ZoneInfo('Europe/Oslo')
 
 
-class ReddiceQuote(BaseModel):
-    model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
-    id: str
-    event_id: str
-    league: str
-    home_team: str
-    away_team: str
-    kickoff: AwareDatetime
-    market: str
-    selection: str
-    decimal_odds: float = Field(gt=1, le=1000)
-    observed_at: AwareDatetime
+class ReddiceQuote(MarketQuote):
     source_url: str = URL
-    event_url: str | None = None
-
-
-def normalize_cards(cards, now=None):
-    now = now or datetime.now(timezone.utc)
-    local = now.astimezone(OSLO)
-    quotes = {}
-    skipped = 0
-    for card in cards:
-        try:
-            if card['sport'] != 'soccer' or len(card['teams']) != 2 or not all(card['teams']) or not card['league']:
-                raise ValueError('Unrecognized fixture')
-            match = re.fullmatch(r'(\d{2})/(\d{2})\s*•\s*(\d{2}):(\d{2})', card['date'])
-            if not match:
-                raise ValueError('Live or unknown date')
-            day, month, hour, minute = map(int, match.groups())
-            # No year is displayed: accept only the nearest date within 180 days.
-            candidates = []
-            for year in (local.year - 1, local.year, local.year + 1):
-                try:
-                    candidates.append(datetime(year, month, day, hour, minute, tzinfo=OSLO))
-                except ValueError:
-                    pass
-            kickoff = min(candidates, key=lambda value: abs((value - local).total_seconds()))
-            if not now < kickoff <= now + timedelta(days=180):
-                raise ValueError('Not an upcoming event')
-            # Reject ambiguous or nonexistent local times at DST transitions.
-            if kickoff.replace(fold=1).utcoffset() != kickoff.utcoffset():
-                raise ValueError('Ambiguous local kickoff')
-            home, away = card['teams']
-            event_id = hashlib.sha256(f'{card["league"]}|{home}|{away}|{kickoff.isoformat()}'.encode()).hexdigest()[:24]
-            before = len(quotes)
-            for market in card['markets']:
-                labels = [item['label'] for item in market]
-                is_h2h = labels == ['1', 'Uavgjort', '2']
-                total_labels = [re.fullmatch(r'(Over|Under) (\d+\.5)', label) for label in labels]
-                is_total = (len(labels) == 2 and all(total_labels)
-                            and total_labels[0][1] == 'Over' and total_labels[1][1] == 'Under'
-                            and total_labels[0][2] == total_labels[1][2])
-                if not is_h2h and not is_total:
-                    continue
-                for item in market:
-                    if item['disabled'] or not re.fullmatch(r'\d+[.,]\d+', item['price']):
-                        continue
-                    selection = {'1': home, 'Uavgjort': 'Uavgjort', '2': away}.get(item['label'], item['label'])
-                    quote_id = hashlib.sha256(f'{event_id}|{item["label"]}'.encode()).hexdigest()[:32]
-                    try:
-                        quote = ReddiceQuote(id=quote_id, event_id=event_id, league=card['league'],
-                            home_team=home, away_team=away, kickoff=kickoff, market='1X2' if is_h2h else 'Totalt',
-                            selection=selection, decimal_odds=float(item['price'].replace(',', '.')), observed_at=now)
-                    except ValueError:
-                        continue
-                    quotes[quote_id] = quote
-            if before == len(quotes):
-                skipped += 1
-        except (ValueError, KeyError, TypeError):
-            skipped += 1
-    return list(quotes.values()), skipped
 
 
 def normalize_api(payload, now=None):

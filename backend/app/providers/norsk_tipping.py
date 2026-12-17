@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import httpx
-from .reddice import ReddiceQuote
+from ..models import MarketQuote
 
 URL = 'https://www.norsk-tipping.no/sport/oddsen'
 API_URL = URL + '/sportsbook/services/content/get'
@@ -16,7 +16,7 @@ DAYS_AHEAD = 14
 MAX_CONCURRENT_DAYS = 3
 
 
-class NorskTippingQuote(ReddiceQuote):
+class NorskTippingQuote(MarketQuote):
     source_url: str = URL
 
 

@@ -10,7 +10,7 @@ import certifi
 from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-from .reddice import ReddiceQuote
+from ..models import MarketQuote
 from dotenv import dotenv_values
 from ..config import DATA_DIR, ENV_PATH
 
@@ -33,7 +33,7 @@ def session_denied(reason):
                           'token expired', 'expired token', 'authentication required', 'login required'}
 
 
-class BetInAsiaQuote(ReddiceQuote):
+class BetInAsiaQuote(MarketQuote):
     source_url: str = URL
 
 

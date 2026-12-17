@@ -15,7 +15,3 @@ if not _black_from_shell:
 
 DATA_DIR = BASE_DIR / "data"
 DATABASE_PATH = DATA_DIR / "odds.db"
-
-# Provider lists Marathon Bet with a UK domain. Enable only after confirming
-# that its prices and markets match this user's marathonbet.com account.
-MARATHONBET_FEED_MATCHES_ACCOUNT = os.getenv("MARATHONBET_FEED_MATCHES_ACCOUNT", "false").lower() == "true"

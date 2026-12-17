@@ -5,7 +5,6 @@ from pathlib import Path
 
 from backend.app.event_links import event_link, marathon_event_url
 from backend.app.providers.reddice import ReddiceQuote
-from backend.app.providers.reddice_mapping import map_quotes
 from backend.app.providers.marathonbet import normalize_api
 
 NOW = datetime(2026, 9, 29, 10, tzinfo=timezone.utc)
@@ -26,22 +25,15 @@ class EventLinksTests(unittest.TestCase):
             with self.subTest(book=book):
                 q=self.quote(identity)
                 self.assertEqual(event_link(book,q),expected)
-                fixtures={'f':dict(fixture_id='f',home_team='Home',away_team='Away',kickoff=q.kickoff.isoformat())}
-                mapped=map_quotes([{'payload':q.model_dump_json()}],fixtures,bookmaker_id=book)
-                self.assertEqual(mapped[0].event_url,expected)
 
-    def test_untrusted_links_do_not_drop_valid_odds(self):
+    def test_untrusted_links_are_rejected(self):
         q=self.quote('api:123',event_url='https://reddice.com.evil.example/event/123')
         self.assertIsNone(event_link('reddice',q))
-        fixtures={'f':dict(fixture_id='f',home_team='Home',away_team='Away',kickoff=q.kickoff.isoformat())}
-        mapped=map_quotes([{'payload':q.model_dump_json()}],fixtures)
-        self.assertEqual(len(mapped),1)
-        self.assertIsNone(mapped[0].event_url)
         for identity in ('betway:12/../34','betway:12?outcome=evil','betway:0'):
             self.assertIsNone(event_link('betway',self.quote(identity)))
 
     def test_explicit_provider_links_and_legacy_polymarket_survive(self):
-        for book,url in [('coolbet','https://www.coolbet.com/example-event'),
+        for book,url in [('marathonbet','https://new.marathonbet.com/example-event'),
                          ('reddice','https://www.reddice.com/example-event')]:
             self.assertEqual(event_link(book,self.quote('id',event_url=url)),url)
         url='https://polymarket.com/event/example-match'
