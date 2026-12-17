@@ -77,8 +77,29 @@ Betfair bruker den globale innloggingsløsningen og kontrollerer sesjonen med ke
 
 For reelle ordrer må BETFAIR_LIVE være true, både appnøkkel og sesjon være satt, og du må angi kontovaluta, fast innsats i kontovaluta og faktisk provisjon i prosent. Standard er av. Hvert spill krever bekreftelse i oversikten. Appen sjekker valuta, tilgjengelig saldo, pris og likviditet før den forsøker en BACK-ordre med FILL_OR_KILL. Den forsøker bare én gang per marked. Uavklart svar sperrer nye forsøk, også etter omstart. Kontroller da ordrehistorikken hos Betfair. Automatisk avstemming er ikke implementert.
 
-Tidligere nettleserskript og gammel veiledning ligger i `legacy/` og er ikke en del av oppstarten. Gammel database er beholdt. Tidligere endepunkter for CSV, demo, kontosynkronisering, betalte odds og nettleserspill er ikke eksponert.
-
 ## Utvikling
 
-Kjør `.venv/bin/python -m unittest discover -s backend/tests` fra roten og `npm run build` fra frontend. Testene i test_dashboard.py dekker den aktive appen. Eldre adaptertester bruker en egen testserver. De to testene som trenger Chromium er valgfrie og krever Playwright og RUN_LEGACY_BROWSER_TESTS=1.
+| Fil under `backend/app/` | Ansvar |
+| --- | --- |
+| `main.py` | Lokale API-ruter og oppstart |
+| `monitor.py` | Aktive kilder, tidsgrenser og henterunder |
+| `providers/` og `models.py` | Kildespesifikke adaptere og felles format for odds (`MarketQuote`) |
+| `team_names.py` og `shortlist.py` | Kampmatching, ferskhet, valg av referanser og beregning av edge |
+| `analysis.py` | Marginfjerning, avviksfilter og gjennomsnitt av 1X2-sannsynligheter |
+| `session_checks.py`, `account_api.py`, `account_window.py` og `balances.py` | Kontokontroll og saldolesing |
+| `exchange.py` og `play_log.py` | Betfair, priskontroll og spillhistorikk |
+
+### Modell A
+
+Hver referanse får foreløpig lik vekt. Kilden som vurderes holdes utenfor beregningen. For hver kilde deler vi de inverse oddsene på summen av de tre inverse oddsene. Deretter tar vi gjennomsnittet per utfall. Fair odds er 1 delt på estimert sannsynlighet. Likviditet, historisk presisjon, oddsbevegelser og korrelasjon inngår foreløpig ikke i sannsynlighetsberegningen.
+
+### Kontroller fra prosjektroten
+
+```sh
+.venv/bin/python -m unittest discover -s backend/tests
+npm --prefix frontend run build
+```
+
+Frontend ligger i `frontend/src/`. API-kall og responstyper ligger i `api.ts`. Se [kampmatching](backend/TEAM_MATCHING.md) for reglene om lagnavn.
+
+[Arkivet](legacy/README.md) inneholder tidligere løsninger og tester. Appen bruker ingen filer derfra. Eksisterende SQLite-data beholdes, inkludert historikken fra Marathonbet.

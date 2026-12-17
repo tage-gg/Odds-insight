@@ -4,7 +4,7 @@ import json
 import re
 from datetime import datetime, timedelta, timezone
 
-from .reddice import ReddiceQuote
+from ..models import MarketQuote
 from ..event_links import marathon_event_url
 
 URL = 'https://new.marathonbet.com/en/betting'
@@ -13,7 +13,7 @@ API_URL = API_BASE + '/sports/11/containers/prematch'
 MAX_CONCURRENT_REQUESTS = 4
 
 
-class MarathonQuote(ReddiceQuote):
+class MarathonQuote(MarketQuote):
     source_url: str = URL
 
 

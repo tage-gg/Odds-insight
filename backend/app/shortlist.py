@@ -3,10 +3,9 @@ from collections import defaultdict
 from datetime import timedelta
 from hashlib import sha256
 
-from .analysis import normalize_odds, _analyse_match_outcomes
+from .analysis import consensus
 from .team_names import team_key
 from .event_links import event_link
-from .bookmakers import BOOKMAKERS
 
 MAX_AGE = timedelta(seconds=90)
 
@@ -36,27 +35,23 @@ def shortlist(snapshots, now, commission=None):
         if len(markets) < 4:
             continue
         expires = min(key[2], min(group[0].observed_at for group in markets.values()) + MAX_AGE)
+        prices = {name: tuple(q.decimal_odds for q in group) for name, group in markets.items()}
         for target, offers in markets.items():
-            rows, probabilities = [], []
-            for name, group in markets.items():
-                if name != target:
-                    h, d, a = (q.decimal_odds for q in group)
-                    rows.append(dict(bookmaker=name, home_odds=h, draw_odds=d, away_odds=a))
-                    probabilities.append(normalize_odds(h, d, a)[:3])
-            outcomes = _analyse_match_outcomes(rows, probabilities)
-            if any(o.anomaly for o in outcomes):
+            references = [row for name, row in prices.items() if name != target]
+            probabilities = consensus(references)
+            if probabilities is None:
                 continue
             best = None
-            for q, outcome in zip(offers, outcomes):
-                fee = (commission or 0) if target == 'betfair' else 0
-                edge = outcome.consensus_probability * (1 + (q.decimal_odds - 1) * (1 - fee)) - 1
+            fee = (commission or 0) if target == 'betfair' else 0
+            for q, probability in zip(offers, probabilities):
+                edge = probability * (1 + (q.decimal_odds - 1) * (1 - fee)) - 1
                 if 0 < edge <= .20 and (best is None or edge > best['edge']):
                     identity = (target, q.id, q.observed_at, q.decimal_odds, key, edge)
                     best = dict(id=sha256(repr(identity).encode()).hexdigest(), source=target,
                                 quote_id=q.id, home=q.home_team, away=q.away_team, kickoff=q.kickoff,
-                                link=event_link(target, q) if target in BOOKMAKERS else None,
+                                link=event_link(target, q),
                                 selection=q.selection, odds=q.decimal_odds, edge=edge,
-                                references=len(rows), expires=expires)
+                                references=len(references), expires=expires)
             if best:
                 result[target].append(best)
     return {name: sorted(items, key=lambda item: -item['edge']) for name, items in result.items()}

@@ -9,13 +9,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
-from fastapi.testclient import TestClient
-from backend.app import database as db
-from backend.tests.legacy_main import app
 from backend.app.providers.betinasia import (PriceStream, collect, fetch_quotes,
                                             save_session_token, session_token, token_from_websocket)
-from backend.app.recommendations import get_recommendations
-from backend.app.service import _insert_rows
 
 NOW = datetime(2026, 9, 26, 19, tzinfo=timezone.utc)
 ID = '2026-09-26,375,432'
@@ -202,40 +197,3 @@ class ConnectionTests(unittest.IsolatedAsyncioTestCase):
                 await fetch_quotes()
             self.assertNotIn('test-private-value', str(error.exception))
             self.assertIsNone(error.exception.__cause__)
-
-
-class IntegrationTests(unittest.TestCase):
-    def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.original = db.DATA_DIR, db.DATABASE_PATH
-        db.DATA_DIR = Path(self.temp.name); db.DATABASE_PATH = db.DATA_DIR / 'test.db'
-        db.initialize_database()
-        self.client = TestClient(app)
-        self.clock = patch('backend.app.betinasia.utcnow', return_value=NOW); self.clock.start()
-
-    def tearDown(self):
-        self.clock.stop()
-        db.DATA_DIR, db.DATABASE_PATH = self.original
-        self.temp.cleanup()
-
-    def test_refresh_matching_error_preservation_and_rate_limit(self):
-        s = state(); quotes, _ = s.quotes(s.watch_list(NOW), NOW)
-        quotes = [quotes[0].model_copy(update={'decimal_odds': 2.4})]
-        with patch('backend.app.betinasia.fetch_quotes', new=AsyncMock(return_value=(quotes, 0))):
-            self.assertEqual(self.client.post('/api/betinasia/refresh').status_code, 200)
-            self.assertEqual(self.client.post('/api/betinasia/refresh').status_code, 429)
-        q = quotes[0]
-        _insert_rows([('ref', q.league, q.kickoff.isoformat(), q.home_team, q.away_team, name,
-                      2., 3.4, 4., 2.5, 1.9, 1.9, NOW.isoformat()) for name in ['Ref A', 'Ref B', 'Ref C']], source='live')
-        with db.database() as c:
-            c.execute('UPDATE odds SET captured_at=?', (NOW.isoformat(),))
-            c.execute('UPDATE betinasia_sync SET last_attempt=NULL')
-        picks = get_recommendations(NOW).recommendations
-        self.assertEqual(len(picks), 1)
-        self.assertEqual((picks[0].bookmaker_id, picks[0].quote_source), ('betinasia', 'betinasia:cpricefeed'))
-        with patch('backend.app.betinasia.fetch_quotes', new=AsyncMock(side_effect=RuntimeError('Expired session'))):
-            self.assertEqual(self.client.post('/api/betinasia/refresh').status_code, 502)
-        stored = self.client.get('/api/betinasia/odds').json()
-        self.assertEqual(len(stored['quotes']), 1)
-        self.assertEqual(stored['status']['error'], 'Expired session')
-        self.assertEqual(get_recommendations(NOW + timedelta(minutes=6)).recommendations, [])

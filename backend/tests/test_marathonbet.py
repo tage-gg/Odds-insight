@@ -1,17 +1,11 @@
 import copy
 import json
-import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
-from fastapi.testclient import TestClient
-from backend.app import database as db
-from backend.tests.legacy_main import app
 from backend.app.providers.marathonbet import normalize_api, fetch_quotes, request_payload, tournament_ids
-from backend.app.recommendations import get_recommendations
-from backend.app.service import _insert_rows
 
 NOW = datetime(2026, 9, 26, 19, tzinfo=timezone.utc)
 FIXTURE = json.loads((Path(__file__).parent / 'fixtures/marathonbet_top_events.json').read_text())
@@ -118,57 +112,3 @@ class FetchTests(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaisesRegex(RuntimeError, f'HTTP {status}'):
                     await request_payload()
                 self.assertEqual(spawn.call_count, attempts)
-
-
-class IntegrationTests(unittest.TestCase):
-    def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.original = db.DATA_DIR, db.DATABASE_PATH
-        db.DATA_DIR = Path(self.temp.name)
-        db.DATABASE_PATH = db.DATA_DIR / 'test.db'
-        db.initialize_database()
-        self.client = TestClient(app)
-        self.clock = patch('backend.app.marathonbet.utcnow', return_value=NOW)
-        self.clock.start()
-        self.quotes, _ = normalize_api(FIXTURE, NOW)
-
-    def tearDown(self):
-        self.clock.stop()
-        db.DATA_DIR, db.DATABASE_PATH = self.original
-        self.temp.cleanup()
-
-    def refresh(self, quotes):
-        with patch('backend.app.marathonbet.fetch_quotes', new=AsyncMock(return_value=(quotes, 0))):
-            return self.client.post('/api/marathonbet/refresh')
-
-    def test_refresh_failure_preserves_prices_and_rate_limits(self):
-        self.assertEqual(self.refresh(self.quotes).status_code, 200)
-        self.assertEqual(self.refresh(self.quotes).status_code, 429)
-        with db.database() as c:
-            c.execute('UPDATE marathonbet_sync SET last_attempt=NULL')
-        with patch('backend.app.marathonbet.fetch_quotes', new=AsyncMock(side_effect=RuntimeError('HTTP failed'))):
-            self.assertEqual(self.client.post('/api/marathonbet/refresh').status_code, 502)
-        feed = self.client.get('/api/marathonbet/odds').json()
-        self.assertEqual(len(feed['quotes']), 3)
-        self.assertEqual(feed['status']['error'], 'HTTP failed')
-        self.assertEqual(feed['quotes'][0]['observed_at'], self.quotes[0].model_dump(mode='json')['observed_at'])
-
-    def test_success_replaces_snapshot_and_shared_analysis_uses_marathon(self):
-        self.assertEqual(self.refresh(self.quotes).status_code, 200)
-        q = self.quotes[0].model_copy(update={'decimal_odds': 2.4})
-        with db.database() as c:
-            c.execute('UPDATE marathonbet_sync SET last_attempt=NULL')
-        self.assertEqual(self.refresh([q]).status_code, 200)
-        self.assertEqual(len(self.client.get('/api/marathonbet/odds').json()['quotes']), 1)
-        _insert_rows([('ref', q.league, q.kickoff.isoformat(), q.home_team, q.away_team, name,
-                      2., 3.4, 4., 2.5, 1.9, 1.9, NOW.isoformat()) for name in ['Ref A', 'Ref B', 'Ref C']], source='live')
-        with db.database() as c:
-            c.execute('UPDATE odds SET captured_at=?', (NOW.isoformat(),))
-        feed = get_recommendations(NOW)
-        self.assertEqual(len(feed.recommendations), 1)
-        self.assertEqual(feed.recommendations[0].bookmaker_id, 'marathonbet')
-        self.assertEqual(feed.recommendations[0].quote_source, 'marathonbet:public-api')
-        self.assertEqual(get_recommendations(NOW + timedelta(minutes=6)).recommendations, [])
-        with db.database() as c:
-            c.execute("DELETE FROM odds WHERE bookmaker='Ref C'")
-        self.assertEqual(get_recommendations(NOW).recommendations, [])

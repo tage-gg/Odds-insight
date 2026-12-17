@@ -3,9 +3,15 @@ import asyncio
 import os
 import re
 
-from .account_sync import (BETWAY_CASH_CONFIG, MARATHON_AVAILABLE_CONFIG, NORSK_TIPPING_SALDO_CONFIG,
-                           POLYMARKET_CASH_CONFIG, parse_norsk_tipping_saldo, valid_url)
-from .accounts import parse_amount
+from .balances import (
+    BETWAY_CASH_CONFIG,
+    MARATHON_AVAILABLE_CONFIG,
+    NORSK_TIPPING_SALDO_CONFIG,
+    POLYMARKET_CASH_CONFIG,
+    parse_amount,
+    parse_norsk_tipping_saldo,
+)
+from .bookmakers import safe_link
 from .config import DATA_DIR
 
 
@@ -21,7 +27,7 @@ async def visible(item):
 
 
 async def inspect_account(key, page, config):
-    if not valid_url(key, page.url):
+    if not safe_link(key, page.url):
         return None
     if key == 'betway':
         menu = page.locator(config['authenticated_selector'])
@@ -196,12 +202,12 @@ async def check(key, *, on_status=None):
                 while not page.is_closed():
                     try:
                         result = await inspect_account(key, page, config)
-                        if key == 'reddice' and result == (None, None) and valid_url(key, page.url):
+                        if key == 'reddice' and result == (None, None) and safe_link(key, page.url):
                             confirmed = result
                             if on_status:
                                 on_status('Innlogging bekreftet. Åpne kontomenyen for å vise saldo, eller lukk vinduet.')
                                 on_status = None
-                        elif result and valid_url(key, page.url):
+                        elif result and safe_link(key, page.url):
                             return result
                     except Exception:
                         # A redirect during login can invalidate a locator.

@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from math import isfinite
 
 import httpx
-from .reddice import ReddiceQuote
+from ..models import MarketQuote
 
 URL = 'https://polymarket.com/sports/soccer/games'
 API_URL = 'https://gamma-api.polymarket.com/events/keyset'
@@ -22,7 +22,7 @@ BOOK_BATCH_SIZE = 100
 MAX_BOOK_REQUESTS = 4
 
 
-class PolymarketQuote(ReddiceQuote):
+class PolymarketQuote(MarketQuote):
     source_url: str = URL
 
 

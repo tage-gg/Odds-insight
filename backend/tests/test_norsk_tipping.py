@@ -1,18 +1,12 @@
 import copy
 import json
-import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
+from unittest.mock import patch
 
 import httpx
-from fastapi.testclient import TestClient
-from backend.app import database as db
-from backend.tests.legacy_main import app
 from backend.app.providers.norsk_tipping import API_URL, fetch_quotes, normalize_api
-from backend.app.recommendations import get_recommendations
-from backend.app.service import _insert_rows
 
 NOW = datetime(2026, 9, 28, 12, tzinfo=timezone.utc)
 FIXTURE = json.loads((Path(__file__).parent / 'fixtures/norsk_tipping_events.json').read_text())
@@ -119,47 +113,3 @@ class FetchTests(unittest.IsolatedAsyncioTestCase):
                 await self.fetch_responses([httpx.Response(200, json=first), response])
         with self.assertRaises(RuntimeError):
             await self.fetch_responses([httpx.Response(200, json={'data': []}), httpx.Response(200, json={'data': []})])
-
-
-class IntegrationTests(unittest.TestCase):
-    def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.original = db.DATA_DIR, db.DATABASE_PATH
-        db.DATA_DIR = Path(self.temp.name); db.DATABASE_PATH = db.DATA_DIR / 'test.db'
-        db.initialize_database(); self.client = TestClient(app)
-        self.clock = patch('backend.app.norsk_tipping.utcnow', return_value=NOW); self.clock.start()
-        self.quotes, _ = normalize_api(FIXTURE, NOW)
-
-    def tearDown(self):
-        self.clock.stop(); db.DATA_DIR, db.DATABASE_PATH = self.original; self.temp.cleanup()
-
-    def refresh(self, quotes):
-        with patch('backend.app.norsk_tipping.fetch_quotes', new=AsyncMock(return_value=(quotes, 0))):
-            return self.client.post('/api/norsk_tipping/refresh')
-
-    def test_refresh_error_preserves_prices_and_limits_retry(self):
-        self.assertEqual(self.refresh(self.quotes).status_code, 200)
-        self.assertEqual(self.refresh(self.quotes).status_code, 429)
-        with db.database() as c: c.execute('UPDATE norsk_tipping_sync SET last_attempt=NULL')
-        with patch('backend.app.norsk_tipping.fetch_quotes', new=AsyncMock(side_effect=RuntimeError('API failed'))):
-            self.assertEqual(self.client.post('/api/norsk_tipping/refresh').status_code, 502)
-        feed = self.client.get('/api/norsk_tipping/odds').json()
-        self.assertEqual(len(feed['quotes']), 3)
-        self.assertEqual(feed['status']['error'], 'API failed')
-        self.assertEqual(feed['quotes'][0]['observed_at'], NOW.isoformat().replace('+00:00', 'Z'))
-
-    def test_replace_and_shared_analysis_matching_and_freshness(self):
-        self.refresh(self.quotes)
-        q = self.quotes[0].model_copy(update={'decimal_odds': 2.4})
-        with db.database() as c: c.execute('UPDATE norsk_tipping_sync SET last_attempt=NULL')
-        self.assertEqual(self.refresh([q]).status_code, 200)
-        self.assertEqual(len(self.client.get('/api/norsk_tipping/odds').json()['quotes']), 1)
-        _insert_rows([('ref', q.league, q.kickoff.isoformat(), q.home_team, q.away_team, name,
-                      2., 3.4, 4., 2.5, 1.9, 1.9, NOW.isoformat()) for name in ['Ref A', 'Ref B', 'Ref C']], source='live')
-        with db.database() as c: c.execute('UPDATE odds SET captured_at=?', (NOW.isoformat(),))
-        picks = get_recommendations(NOW).recommendations
-        self.assertEqual(len(picks), 1)
-        self.assertEqual((picks[0].bookmaker_id, picks[0].quote_source), ('norsk_tipping', 'norsk_tipping:public-api'))
-        self.assertEqual(get_recommendations(NOW + timedelta(minutes=6)).recommendations, [])
-        with db.database() as c: c.execute("DELETE FROM odds WHERE bookmaker='Ref C'")
-        self.assertEqual(get_recommendations(NOW).recommendations, [])
